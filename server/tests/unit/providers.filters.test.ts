@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { buildProviderSearchWhere } from '../../src/modules/providers/providers.filters';
+import { upsertProviderProfileSchema } from '../../src/modules/providers/providers.schema';
+
+describe('Provider Search Filter Builder & Validation Schema', () => {
+  it('always enforces active, complete, non-suspended provider eligibility', () => {
+    const where = buildProviderSearchWhere({});
+
+    expect(where.AND).toEqual(
+      expect.arrayContaining([
+        { activeStatus: true },
+        { serviceArea: { not: '' } },
+        { contactPhone: { not: '' } },
+        { bioDescription: { not: '' } },
+        { servicesOffered: { not: '' } },
+        { user: { accountStatus: 'ACTIVE' } },
+        { category: { activeStatus: true } },
+      ])
+    );
+  });
+
+  it('adds category, area, and keyword conditions when supplied', () => {
+    const where = buildProviderSearchWhere({
+      category: 'plumbing',
+      area: 'DHA',
+      q: 'pipe',
+    });
+
+    expect(where.AND).toEqual(
+      expect.arrayContaining([
+        {
+          category: {
+            activeStatus: true,
+            OR: [{ slug: 'plumbing' }, { id: 'plumbing' }],
+          },
+        },
+        { serviceArea: { contains: 'DHA' } },
+        {
+          OR: [
+            { user: { name: { contains: 'pipe' } } },
+            { servicesOffered: { contains: 'pipe' } },
+            { bioDescription: { contains: 'pipe' } },
+            { serviceArea: { contains: 'pipe' } },
+            { category: { name: { contains: 'pipe' } } },
+          ],
+        },
+      ])
+    );
+  });
+
+  it('rejects provider profile payload missing required fields', () => {
+    const invalid = upsertProviderProfileSchema.safeParse({
+      categoryId: '',
+      bioDescription: 'Short',
+      servicesOffered: '',
+      serviceArea: '',
+      contactPhone: '123',
+    });
+
+    expect(invalid.success).toBe(false);
+    if (!invalid.success) {
+      const fields = invalid.error.issues.map((issue) => issue.path[0]);
+      expect(fields).toEqual(
+        expect.arrayContaining([
+          'categoryId',
+          'bioDescription',
+          'servicesOffered',
+          'serviceArea',
+          'contactPhone',
+        ])
+      );
+    }
+  });
+
+  it('accepts valid provider profile payload and normalizes blank availabilityNote to null', () => {
+    const valid = upsertProviderProfileSchema.safeParse({
+      categoryId: 'cat_123',
+      bioDescription: 'Licensed residential plumber with 8 years of experience.',
+      servicesOffered: 'Pipe repair, tap installation, drain cleaning',
+      serviceArea: 'DHA Phase 5',
+      contactPhone: '0300-1234567',
+      availabilityStatus: 'AVAILABLE',
+      availabilityNote: '   ',
+    });
+
+    expect(valid.success).toBe(true);
+    if (valid.success) {
+      expect(valid.data.availabilityNote).toBeNull();
+      expect(valid.data.activeStatus).toBe(true);
+    }
+  });
+});

@@ -1,0 +1,2 @@
+# Feature modules will be implemented incrementally in Milestones M1–M5:
+# auth/ (M1), categories/ & providers/ (M2), requests/ (M3), reviews/ (M4), admin/ (M5)

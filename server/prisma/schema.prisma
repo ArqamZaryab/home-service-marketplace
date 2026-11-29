@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  BUSY
+  UNAVAILABLE
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String
+  email         String        @unique
+  phone         String?
+  passwordHash  String
+  role          UserRole      @default(CUSTOMER)
+  accountStatus AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  providerProfile     ProviderProfile?
+  customerRequests    ServiceRequest[]     @relation("CustomerRequests")
+  reviews             Review[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([role])
+  @@index([accountStatus])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model ServiceCategory {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  slug         String   @unique
+  description  String
+  activeStatus Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  providerProfiles ProviderProfile[]
+
+  @@index([activeStatus])
+}
+
+model ProviderProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId         String
+  category           ServiceCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  bioDescription     String
+  servicesOffered    String
+  serviceArea        String
+  contactPhone       String
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
+  availabilityNote   String?
+  activeStatus       Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  serviceRequests ServiceRequest[]
+  reviews         Review[]
+
+  @@index([categoryId])
+  @@index([serviceArea])
+  @@index([activeStatus])
+}
+
+model ServiceRequest {
+  id                 String        @id @default(cuid())
+  customerId         String
+  customer           User          @relation("CustomerRequests", fields: [customerId], references: [id], onDelete: Restrict)
+  providerId         String
+  provider           ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  serviceDescription String
+  preferredTime      String
+  contactPhone       String
+  serviceAddress     String
+  status             RequestStatus @default(PENDING)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  review Review?
+
+  @@index([customerId])
+  @@index([providerId])
+  @@index([status])
+}
+
+model Review {
+  id         String          @id @default(cuid())
+  requestId  String          @unique
+  request    ServiceRequest  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   User            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  providerId String
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  rating     Int
+  comment    String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  @@index([providerId])
+  @@index([customerId])
+}
