@@ -23,7 +23,7 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
           <div className="mt-4">
             <Link
               to="/"
-              className="text-sm font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+              className="text-sm font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline"
             >
               Return to Home
             </Link>

@@ -8,36 +8,51 @@ export interface AlertProps {
   title?: string;
   children: ReactNode;
   className?: string;
+  surface?: 'light' | 'dark';
 }
 
-const ALERT_STYLES: Record<
+const LIGHT_ALERT_STYLES: Record<
   AlertVariant,
   { container: string; icon: typeof Info; iconLabel: string }
 > = {
   info: {
-    container: 'border-emerald-200 bg-[#D1FAE5]/45 text-[#064E3B]',
+    container: 'border-[#D5DFEC] bg-[#EBF0F6] text-[#0F1E33]',
     icon: Info,
     iconLabel: 'Information',
   },
   success: {
-    container: 'border-emerald-300 bg-[#D1FAE5]/75 text-[#064E3B]',
+    container: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
     icon: CheckCircle2,
     iconLabel: 'Success',
   },
   warning: {
-    container: 'border-amber-200 bg-amber-50 text-amber-900',
+    container: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
     icon: AlertCircle,
     iconLabel: 'Warning',
   },
   error: {
-    container: 'border-red-200 bg-red-50 text-red-900',
+    container: 'border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]',
     icon: XCircle,
     iconLabel: 'Error',
   },
 };
 
-export function Alert({ variant = 'info', title, children, className = '' }: AlertProps) {
-  const { container, icon: Icon, iconLabel } = ALERT_STYLES[variant];
+const DARK_ALERT_STYLES: Record<AlertVariant, string> = {
+  info: 'border-[#C89B3C]/35 bg-[#0B1626]/80 text-[#FAF9F6]',
+  success: 'border-[#86EFAC]/35 bg-[#143326] text-[#F0FDF4]',
+  warning: 'border-[#C89B3C]/50 bg-[#2A2010] text-[#FEF3C7]',
+  error: 'border-[#FCA5A5]/40 bg-[#3B1219] text-[#FEE2E2]',
+};
+
+export function Alert({
+  variant = 'info',
+  title,
+  children,
+  className = '',
+  surface = 'light',
+}: AlertProps) {
+  const { container: lightContainer, icon: Icon, iconLabel } = LIGHT_ALERT_STYLES[variant];
+  const container = surface === 'dark' ? DARK_ALERT_STYLES[variant] : lightContainer;
   const role = variant === 'error' || variant === 'warning' ? 'alert' : 'status';
 
   return (

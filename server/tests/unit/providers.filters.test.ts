@@ -34,14 +34,14 @@ describe('Provider Search Filter Builder & Validation Schema', () => {
             OR: [{ slug: 'plumbing' }, { id: 'plumbing' }],
           },
         },
-        { serviceArea: { contains: 'DHA' } },
+        { serviceArea: { contains: 'DHA', mode: 'insensitive' } },
         {
           OR: [
-            { user: { name: { contains: 'pipe' } } },
-            { servicesOffered: { contains: 'pipe' } },
-            { bioDescription: { contains: 'pipe' } },
-            { serviceArea: { contains: 'pipe' } },
-            { category: { name: { contains: 'pipe' } } },
+            { user: { name: { contains: 'pipe', mode: 'insensitive' } } },
+            { servicesOffered: { contains: 'pipe', mode: 'insensitive' } },
+            { bioDescription: { contains: 'pipe', mode: 'insensitive' } },
+            { serviceArea: { contains: 'pipe', mode: 'insensitive' } },
+            { category: { name: { contains: 'pipe', mode: 'insensitive' } } },
           ],
         },
       ])
@@ -86,7 +86,18 @@ describe('Provider Search Filter Builder & Validation Schema', () => {
     expect(valid.success).toBe(true);
     if (valid.success) {
       expect(valid.data.availabilityNote).toBeNull();
-      expect(valid.data.activeStatus).toBe(true);
+      expect('activeStatus' in valid.data).toBe(false);
     }
+
+    const withActiveStatus = upsertProviderProfileSchema.safeParse({
+      categoryId: 'cat_123',
+      bioDescription: 'Licensed residential plumber with 8 years of experience.',
+      servicesOffered: 'Pipe repair, tap installation, drain cleaning',
+      serviceArea: 'DHA Phase 5',
+      contactPhone: '0300-1234567',
+      availabilityStatus: 'AVAILABLE',
+      activeStatus: true,
+    });
+    expect(withActiveStatus.success).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageContainer } from '../../../components/layout';
-import { Alert, Card, Spinner } from '../../../components/ui';
+import { Alert, Card, Skeleton, useToast } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { fetchCategories } from '../../../services/categories.api';
 import {
@@ -16,14 +16,15 @@ import type {
 import { ProviderProfileForm } from '../components/ProviderProfileForm';
 
 export function ProviderProfilePage() {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [profile, setProfile] = useState<ProviderOwnProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token) {
+    if (!isAuthenticated) {
       return;
     }
 
@@ -31,7 +32,7 @@ export function ProviderProfilePage() {
     setIsLoading(true);
     setLoadError(null);
 
-    Promise.all([fetchCategories(), fetchMyProviderProfile(token)])
+    Promise.all([fetchCategories(), fetchMyProviderProfile()])
       .then(([catRes, profRes]) => {
         if (active) {
           setCategories(catRes.data.categories);
@@ -56,14 +57,18 @@ export function ProviderProfilePage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [isAuthenticated]);
 
   const handleSave = async (payload: UpsertProviderProfileRequest) => {
-    if (!token) {
+    if (!isAuthenticated) {
       throw new Error('Authentication session expired.');
     }
-    const res = await saveMyProviderProfile(token, payload);
+    const res = await saveMyProviderProfile(payload);
     setProfile(res.data.provider);
+    showToast({
+      type: 'success',
+      message: 'Provider listing changes published.',
+    });
   };
 
   return (
@@ -71,20 +76,20 @@ export function ProviderProfilePage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center rounded-full bg-[#D1FAE5]/75 px-3 py-1 text-xs font-semibold text-[#064E3B]">
+            <span className="inline-flex items-center rounded-full bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#0F1E33]">
               Provider Settings
             </span>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A]">
+            <h1 className="mt-1.5 font-serif-display text-2xl font-bold tracking-tight text-[#0F172A]">
               Manage Provider Profile
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Keep your category, services, service area, and availability accurate for customers.
+            <p className="mt-1 text-sm text-[#475569]">
+              Keep your category, services, service area, and availability accurate for homeowners.
             </p>
           </div>
           {profile && profile.isComplete && profile.activeStatus && (
             <Link
               to={`/providers/${encodeURIComponent(profile.id)}`}
-              className="inline-flex items-center rounded-lg border border-emerald-200 bg-[#D1FAE5]/50 px-3.5 py-2 text-sm font-semibold text-[#064E3B] transition-colors hover:bg-[#D1FAE5]"
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D5DFEC] bg-[#EBF0F6]/80 px-3.5 py-2 text-sm font-semibold text-[#0F1E33] transition-colors hover:border-[#1B365D]/40 hover:bg-[#EBF0F6]"
             >
               View Public Listing
             </Link>
@@ -92,10 +97,13 @@ export function ProviderProfilePage() {
         </div>
 
         {isLoading && (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-600">
-            <Spinner size="md" label="Loading provider profile" />
-            <span>Loading your profile...</span>
-          </div>
+          <Card role="status" aria-live="polite" className="space-y-4 p-6 sm:p-8">
+            <span className="sr-only">Loading your profile...</span>
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-11 w-full rounded-lg" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-11 w-full rounded-lg" />
+          </Card>
         )}
 
         {!isLoading && loadError && (
@@ -114,9 +122,9 @@ export function ProviderProfilePage() {
             )}
 
             {profile && profile.isComplete && !profile.activeStatus && (
-              <Alert variant="info" title="Listing Hidden">
-                Your profile is currently hidden from public search. Check &ldquo;List my profile
-                publicly&rdquo; below to make it visible again.
+              <Alert variant="warning" title="Listing Deactivated">
+                Your provider listing is currently deactivated and hidden from public search.
+                Please contact an administrator to restore visibility.
               </Alert>
             )}
 

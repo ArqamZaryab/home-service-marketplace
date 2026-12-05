@@ -6,6 +6,7 @@ export interface AccessTokenPayload {
   sub: string;
   role: UserRole;
   email: string;
+  tokenVersion: number;
 }
 
 export function signAccessToken(payload: AccessTokenPayload): string {
@@ -23,7 +24,9 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     decoded === null ||
     typeof decoded.sub !== 'string' ||
     typeof decoded.role !== 'string' ||
-    typeof decoded.email !== 'string'
+    typeof decoded.email !== 'string' ||
+    typeof decoded.tokenVersion !== 'number' ||
+    !Number.isInteger(decoded.tokenVersion)
   ) {
     throw new Error('Invalid token payload.');
   }
@@ -32,5 +35,6 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
     sub: decoded.sub,
     role: decoded.role as UserRole,
     email: decoded.email,
+    tokenVersion: decoded.tokenVersion,
   };
 }

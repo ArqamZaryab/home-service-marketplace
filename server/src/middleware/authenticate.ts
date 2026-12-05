@@ -1,10 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
 import { authService } from '../modules/auth/auth.service';
+import { AUTH_COOKIE_NAME } from '../utils/authCookie';
 import { UnauthorizedError } from '../utils/errors';
 import { verifyAccessToken } from '../utils/jwt';
 
 /**
- * Verifies the Bearer JWT token and attaches the active authenticated user to req.user.
+ * Verifies the HttpOnly JWT session cookie and attaches the active authenticated user to req.user.
  */
 export async function authenticate(
   req: Request,
@@ -12,12 +13,9 @@ export async function authenticate(
   next: NextFunction
 ): Promise<void> {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedError('Authentication token is missing.');
-    }
+    const rawCookie: unknown = req.cookies?.[AUTH_COOKIE_NAME];
+    const token = typeof rawCookie === 'string' ? rawCookie.trim() : '';
 
-    const token = authHeader.slice('Bearer '.length).trim();
     if (!token) {
       throw new UnauthorizedError('Authentication token is missing.');
     }
@@ -29,7 +27,7 @@ export async function authenticate(
       throw new UnauthorizedError('Invalid or expired authentication token.');
     }
 
-    const user = await authService.getCurrentUser(payload.sub);
+    const user = await authService.verifySessionUser(payload.sub, payload.tokenVersion);
     req.user = {
       id: user.id,
       name: user.name,

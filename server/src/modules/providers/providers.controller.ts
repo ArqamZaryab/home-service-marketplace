@@ -10,10 +10,10 @@ import { providersService } from './providers.service';
 export const providersController = {
   async search(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const providers = await providersService.searchProviders(
+      const result = await providersService.searchProviders(
         req.query as unknown as ProviderSearchQuery
       );
-      sendSuccess(res, { providers }, 'Providers retrieved successfully.');
+      sendSuccess(res, result, 'Providers retrieved successfully.');
     } catch (error) {
       next(error);
     }

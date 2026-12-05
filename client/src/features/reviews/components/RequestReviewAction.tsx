@@ -27,18 +27,18 @@ export function RequestReviewAction({
   onReviewChanged,
   onError,
 }: RequestReviewActionProps) {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleSave = async (payload: { rating: number; comment: string }) => {
-    if (!token) {
+    if (!isAuthenticated) {
       throw new Error('Authentication is required.');
     }
 
     if (initialReview) {
-      const res = await updateReview(token, initialReview.id, payload);
+      const res = await updateReview(initialReview.id, payload);
       const r = res.data.review;
       onReviewChanged({
         id: r.id,
@@ -48,7 +48,7 @@ export function RequestReviewAction({
         updatedAt: r.updatedAt,
       });
     } else {
-      const res = await createReview(token, {
+      const res = await createReview({
         requestId,
         ...payload,
       });
@@ -64,13 +64,13 @@ export function RequestReviewAction({
   };
 
   const handleConfirmDelete = async () => {
-    if (!token || !initialReview) {
+    if (!isAuthenticated || !initialReview) {
       return;
     }
 
     setIsDeleting(true);
     try {
-      await deleteReview(token, initialReview.id);
+      await deleteReview(initialReview.id);
       onReviewChanged(null);
       setIsDeleteOpen(false);
     } catch (error: unknown) {
@@ -84,10 +84,10 @@ export function RequestReviewAction({
   };
 
   return (
-    <div className="rounded-xl border border-emerald-200/80 bg-[#F8FAFC] p-4">
+    <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4">
       {!initialReview ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-[#475569]">
             Job completed! Share a rating and review for <strong className="text-[#0F172A]">{providerName}</strong>.
           </p>
           <Button size="sm" onClick={() => setIsModalOpen(true)}>
@@ -98,7 +98,7 @@ export function RequestReviewAction({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#064E3B]">Your Review:</span>
+              <span className="text-xs font-semibold text-[#0F1E33]">Your Review:</span>
               <StarRating rating={initialReview.rating} reviewCount={1} />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -118,7 +118,7 @@ export function RequestReviewAction({
               </Button>
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-slate-700">{initialReview.comment}</p>
+          <p className="text-xs leading-relaxed text-[#475569]">{initialReview.comment}</p>
         </div>
       )}
 

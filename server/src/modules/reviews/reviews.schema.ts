@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createPaginationQuerySchema } from '../../utils/pagination';
 
 const ratingSchema = z
   .number({
@@ -15,14 +16,18 @@ const commentSchema = z
   .min(5, 'Review comment must be at least 5 characters.')
   .max(1000, 'Review comment must be 1000 characters or fewer.');
 
-export const createReviewSchema = z.object({
-  requestId: z
-    .string({ required_error: 'Service request is required.' })
-    .trim()
-    .min(1, 'Service request is required.'),
-  rating: ratingSchema,
-  comment: commentSchema,
-});
+export const reviewsListQuerySchema = createPaginationQuerySchema(10);
+
+export const createReviewSchema = z
+  .object({
+    requestId: z
+      .string({ required_error: 'Service request is required.' })
+      .trim()
+      .min(1, 'Service request is required.'),
+    rating: ratingSchema,
+    comment: commentSchema,
+  })
+  .strict();
 
 export const updateReviewSchema = z
   .object({
@@ -33,5 +38,6 @@ export const updateReviewSchema = z
     message: 'Provide a rating or comment to update.',
   });
 
+export type ReviewsListQuery = z.infer<typeof reviewsListQuerySchema>;
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 export type UpdateReviewInput = z.infer<typeof updateReviewSchema>;

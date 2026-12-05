@@ -26,19 +26,18 @@ export function loginUser(
   });
 }
 
-export function logoutUser(token: string | null): Promise<ApiEnvelope<null>> {
+export function logoutUser(): Promise<ApiEnvelope<null>> {
   return httpRequest<null>('/auth/logout', {
     method: 'POST',
-    token,
   });
 }
 
 export function fetchCurrentUser(
-  token: string
+  options: { suppressUnauthorizedHandler?: boolean } = {}
 ): Promise<ApiEnvelope<{ user: AuthUser }>> {
   return httpRequest<{ user: AuthUser }>('/auth/me', {
     method: 'GET',
-    token,
+    suppressUnauthorizedHandler: options.suppressUnauthorizedHandler,
   });
 }
 

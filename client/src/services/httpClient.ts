@@ -24,9 +24,39 @@ export class ApiClientError extends Error {
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
+const AUTH_EXCLUDED_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+];
+
+let unauthorizedHandler: (() => void) | null = null;
+let unauthorizedNotifying = false;
+
+/**
+ * Registers a global handler invoked once per tick when an authenticated request
+ * receives HTTP 401 Unauthorized on a non-auth endpoint.
+ */
+export function setUnauthorizedHandler(handler: (() => void) | null): () => void {
+  unauthorizedHandler = handler;
+  return () => {
+    if (unauthorizedHandler === handler) {
+      unauthorizedHandler = null;
+    }
+  };
+}
+
+function isAuthEndpoint(normalizedPath: string): boolean {
+  const pathWithoutQuery = normalizedPath.split('?')[0];
+  return AUTH_EXCLUDED_PATHS.includes(pathWithoutQuery);
+}
+
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
-  token?: string | null;
+  signal?: AbortSignal;
+  suppressUnauthorizedHandler?: boolean;
 }
 
 /**
@@ -36,22 +66,47 @@ export async function httpRequest<T>(
   path: string,
   options: RequestOptions = {}
 ): Promise<ApiEnvelope<T>> {
-  const { body, headers, token, ...rest } = options;
+  const {
+    body,
+    headers,
+    signal,
+    suppressUnauthorizedHandler = false,
+    ...rest
+  } = options;
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
   const requestHeaders = new Headers(headers);
   if (body !== undefined && !requestHeaders.has('Content-Type')) {
     requestHeaders.set('Content-Type', 'application/json');
   }
-  if (token) {
-    requestHeaders.set('Authorization', `Bearer ${token}`);
+  if (!requestHeaders.has('X-Requested-With')) {
+    requestHeaders.set('X-Requested-With', 'XMLHttpRequest');
   }
 
   const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...rest,
+    credentials: 'include',
     headers: requestHeaders,
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal,
   });
+
+  if (
+    response.status === 401 &&
+    !suppressUnauthorizedHandler &&
+    !isAuthEndpoint(normalizedPath) &&
+    unauthorizedHandler &&
+    !unauthorizedNotifying
+  ) {
+    unauthorizedNotifying = true;
+    try {
+      unauthorizedHandler();
+    } finally {
+      queueMicrotask(() => {
+        unauthorizedNotifying = false;
+      });
+    }
+  }
 
   let payload: Partial<ApiEnvelope<T>> | null = null;
   const contentType = response.headers.get('content-type') || '';

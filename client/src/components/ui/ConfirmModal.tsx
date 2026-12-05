@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { Button } from './Button';
 
 export interface ConfirmModalProps {
@@ -27,20 +28,14 @@ export function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isConfirming) {
-        onCancel();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isConfirming, onCancel]);
+  useFocusTrap({
+    isOpen,
+    isLocked: isConfirming,
+    onEscape: onCancel,
+    containerRef: dialogRef,
+  });
 
   if (!isOpen) {
     return null;
@@ -48,17 +43,21 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1626]/65 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
       aria-describedby="confirm-modal-description"
     >
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
-        <h2 id="confirm-modal-title" className="text-lg font-semibold text-slate-900">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-2xl focus:outline-none"
+      >
+        <h2 id="confirm-modal-title" className="text-lg font-semibold text-[#0F172A]">
           {title}
         </h2>
-        <p id="confirm-modal-description" className="mt-2 text-sm text-slate-600">
+        <p id="confirm-modal-description" className="mt-2 text-sm text-[#475569]">
           {description}
         </p>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

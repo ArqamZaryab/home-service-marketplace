@@ -1,7 +1,11 @@
 import type { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '../../utils/errors';
 import { sendSuccess } from '../../utils/response';
-import type { CreateReviewInput, UpdateReviewInput } from './reviews.schema';
+import type {
+  CreateReviewInput,
+  ReviewsListQuery,
+  UpdateReviewInput,
+} from './reviews.schema';
 import { reviewsService } from './reviews.service';
 
 export const reviewsController = {
@@ -22,8 +26,11 @@ export const reviewsController = {
 
   async listByProvider(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const reviews = await reviewsService.listProviderReviews(req.params.providerId);
-      sendSuccess(res, { reviews }, 'Provider reviews retrieved successfully.');
+      const result = await reviewsService.listProviderReviews(
+        req.params.providerId,
+        req.query as unknown as ReviewsListQuery
+      );
+      sendSuccess(res, result, 'Provider reviews retrieved successfully.');
     } catch (error) {
       next(error);
     }

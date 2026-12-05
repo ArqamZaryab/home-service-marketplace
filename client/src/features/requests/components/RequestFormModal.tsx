@@ -1,5 +1,7 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Textarea } from '../../../components/Textarea';
 import { Alert, Button, Input } from '../../../components/ui';
+import { useFocusTrap } from '../../../hooks/useFocusTrap';
 import { ApiClientError } from '../../../services/httpClient';
 import type { CreateServiceRequestPayload } from '../../../types/request.types';
 
@@ -32,8 +34,7 @@ export function RequestFormModal({
   onClose,
   onSubmit,
 }: RequestFormModalProps) {
-  const descriptionId = useId();
-  const addressId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const [serviceDescription, setServiceDescription] = useState('');
   const [preferredTime, setPreferredTime] = useState('');
@@ -43,6 +44,13 @@ export function RequestFormModal({
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useFocusTrap({
+    isOpen,
+    isLocked: isSubmitting,
+    onEscape: onClose,
+    containerRef: dialogRef,
+  });
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -50,16 +58,7 @@ export function RequestFormModal({
     setContactPhone((prev) => prev || defaultPhone || '');
     setFieldErrors({});
     setServerError(null);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, defaultPhone, isSubmitting, onClose]);
+  }, [isOpen, defaultPhone]);
 
   if (!isOpen) {
     return null;
@@ -136,19 +135,23 @@ export function RequestFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1626]/65 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="request-modal-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div className="mb-5 border-b border-slate-100 pb-4">
-          <h2 id="request-modal-title" className="text-xl font-bold tracking-tight text-[#0F172A]">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-2xl focus:outline-none"
+      >
+        <div className="mb-5 border-b border-[#E5E3DC] pb-4">
+          <h2 id="request-modal-title" className="font-serif-display text-xl font-bold tracking-tight text-[#0F172A]">
             Request Service
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#475569]">
             Send a {categoryName} service request to <strong className="text-[#0F172A]">{providerName}</strong>. Your
-            address and phone are shared privately only with this provider.
+            address and phone are shared privately only with this specialist.
           </p>
         </div>
 
@@ -159,34 +162,17 @@ export function RequestFormModal({
             </Alert>
           )}
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={descriptionId} className="text-sm font-medium text-[#0F172A]">
-              Service Description{' '}
-              <span className="ml-1 text-red-700" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <textarea
-              id={descriptionId}
-              name="serviceDescription"
-              rows={3}
-              placeholder="Describe the issue or task you need help with."
-              value={serviceDescription}
-              onChange={(e) => setServiceDescription(e.target.value)}
-              aria-invalid={Boolean(fieldErrors.serviceDescription)}
-              disabled={isSubmitting}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#0F172A] shadow-sm transition-all duration-200 placeholder:text-slate-400 focus:border-[#047857] focus:outline-none focus:ring-4 focus:ring-[#10B981]/20 ${
-                fieldErrors.serviceDescription
-                  ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-            {fieldErrors.serviceDescription && (
-              <p role="alert" className="text-xs font-medium text-red-700">
-                {fieldErrors.serviceDescription}
-              </p>
-            )}
-          </div>
+          <Textarea
+            label="Service Description"
+            name="serviceDescription"
+            rows={3}
+            placeholder="Describe the issue or task you need help with."
+            value={serviceDescription}
+            onChange={(e) => setServiceDescription(e.target.value)}
+            error={fieldErrors.serviceDescription}
+            required
+            disabled={isSubmitting}
+          />
 
           <Input
             label="Preferred Date / Time"
@@ -212,34 +198,17 @@ export function RequestFormModal({
             disabled={isSubmitting}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={addressId} className="text-sm font-medium text-[#0F172A]">
-              Private Service Address{' '}
-              <span className="ml-1 text-red-700" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <textarea
-              id={addressId}
-              name="serviceAddress"
-              rows={2}
-              placeholder="Enter street address and neighborhood (never shown publicly)."
-              value={serviceAddress}
-              onChange={(e) => setServiceAddress(e.target.value)}
-              aria-invalid={Boolean(fieldErrors.serviceAddress)}
-              disabled={isSubmitting}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#0F172A] shadow-sm transition-all duration-200 placeholder:text-slate-400 focus:border-[#047857] focus:outline-none focus:ring-4 focus:ring-[#10B981]/20 ${
-                fieldErrors.serviceAddress
-                  ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
-                  : 'border-slate-300 bg-white hover:border-slate-400'
-              }`}
-            />
-            {fieldErrors.serviceAddress && (
-              <p role="alert" className="text-xs font-medium text-red-700">
-                {fieldErrors.serviceAddress}
-              </p>
-            )}
-          </div>
+          <Textarea
+            label="Private Service Address"
+            name="serviceAddress"
+            rows={2}
+            placeholder="Enter street address and neighborhood (never shown publicly)."
+            value={serviceAddress}
+            onChange={(e) => setServiceAddress(e.target.value)}
+            error={fieldErrors.serviceAddress}
+            required
+            disabled={isSubmitting}
+          />
 
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>

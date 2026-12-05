@@ -15,7 +15,6 @@ export interface AuthUser {
 
 export interface AuthPayload {
   user: AuthUser;
-  token: string;
 }
 
 export interface LoginRequest {

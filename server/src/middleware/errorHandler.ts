@@ -1,6 +1,8 @@
+import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/errors';
+import { logger } from '../utils/logger';
 import { sendError } from '../utils/response';
 
 /**
@@ -8,7 +10,7 @@ import { sendError } from '../utils/response';
  */
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -31,8 +33,24 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') {
+      sendError(res, 'Resource conflict.', 409);
+      return;
+    }
+    if (err.code === 'P2025') {
+      sendError(res, 'Requested resource was not found.', 404);
+      return;
+    }
+    if (err.code === 'P2003') {
+      sendError(res, 'Invalid resource reference.', 400);
+      return;
+    }
+  }
+
   if (process.env.NODE_ENV !== 'test') {
-    console.error('Unhandled server error:', err);
+    const log = req.log ?? logger;
+    log.error({ err, requestId: req.id }, 'Unhandled request error');
   }
 
   sendError(res, 'An unexpected internal error occurred.', 500);

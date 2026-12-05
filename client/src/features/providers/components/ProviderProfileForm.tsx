@@ -1,4 +1,5 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Textarea } from '../../../components/Textarea';
 import { Alert, Button, Input, Select } from '../../../components/ui';
 import type { ServiceCategory } from '../../../types/category.types';
 import type {
@@ -27,10 +28,6 @@ export function ProviderProfileForm({
   initialProfile,
   onSave,
 }: ProviderProfileFormProps) {
-  const bioId = useId();
-  const servicesId = useId();
-  const activeId = useId();
-
   const [categoryId, setCategoryId] = useState(initialProfile?.category.id ?? '');
   const [bioDescription, setBioDescription] = useState(
     initialProfile?.bioDescription ?? ''
@@ -45,9 +42,6 @@ export function ProviderProfileForm({
   );
   const [availabilityNote, setAvailabilityNote] = useState(
     initialProfile?.availabilityNote ?? ''
-  );
-  const [activeStatus, setActiveStatus] = useState(
-    initialProfile?.activeStatus ?? true
   );
 
   const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
@@ -64,7 +58,6 @@ export function ProviderProfileForm({
       setContactPhone(initialProfile.contactPhone);
       setAvailabilityStatus(initialProfile.availabilityStatus);
       setAvailabilityNote(initialProfile.availabilityNote ?? '');
-      setActiveStatus(initialProfile.activeStatus);
     }
   }, [initialProfile]);
 
@@ -116,7 +109,6 @@ export function ProviderProfileForm({
         contactPhone: contactPhone.trim(),
         availabilityStatus,
         availabilityNote: availabilityNote.trim() || null,
-        activeStatus,
       });
       setSuccessMessage('Your provider profile has been saved.');
     } catch (error: unknown) {
@@ -151,7 +143,7 @@ export function ProviderProfileForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {serverError && (
         <Alert variant="error" title="Save Failed">
           {serverError}
@@ -163,7 +155,17 @@ export function ProviderProfileForm({
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Section 1: Category & Bio */}
+      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
+        <div className="border-b border-[#E5E3DC] pb-2.5">
+          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
+            1. Category &amp; Bio
+          </h2>
+          <p className="text-xs text-[#475569]">
+            Select your primary trade and summarize your background for local homeowners.
+          </p>
+        </div>
+
         <Select
           label="Primary Service Category"
           name="categoryId"
@@ -179,6 +181,42 @@ export function ProviderProfileForm({
           }))}
         />
 
+        <Textarea
+          label="Bio & Experience"
+          name="bioDescription"
+          rows={4}
+          placeholder="Describe your experience, tools, and types of jobs you handle."
+          value={bioDescription}
+          onChange={(e) => setBioDescription(e.target.value)}
+          error={fieldErrors.bioDescription}
+          required
+          disabled={isSubmitting}
+        />
+      </section>
+
+      {/* Section 2: Services & Coverage Area */}
+      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
+        <div className="border-b border-[#E5E3DC] pb-2.5">
+          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
+            2. Services &amp; Coverage Area
+          </h2>
+          <p className="text-xs text-[#475569]">
+            List the jobs you handle and the neighborhoods you cover.
+          </p>
+        </div>
+
+        <Textarea
+          label="Services Offered"
+          name="servicesOffered"
+          rows={2}
+          placeholder="e.g., Pipe leak repair, tap installation, drain unblocking"
+          value={servicesOffered}
+          onChange={(e) => setServicesOffered(e.target.value)}
+          error={fieldErrors.servicesOffered}
+          required
+          disabled={isSubmitting}
+        />
+
         <Input
           label="Service Area"
           name="serviceArea"
@@ -189,111 +227,56 @@ export function ProviderProfileForm({
           required
           disabled={isSubmitting}
         />
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Section 3: Contact & Availability */}
+      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
+        <div className="border-b border-[#E5E3DC] pb-2.5">
+          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
+            3. Contact &amp; Availability
+          </h2>
+          <p className="text-xs text-[#475569]">
+            Set your public business contact and current scheduling status.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Business Contact Phone"
+            name="contactPhone"
+            type="tel"
+            placeholder="e.g., 0300-1234567"
+            value={contactPhone}
+            onChange={(e) => setContactPhone(e.target.value)}
+            error={fieldErrors.contactPhone}
+            required
+            disabled={isSubmitting}
+          />
+
+          <Select
+            label="Availability Status"
+            name="availabilityStatus"
+            value={availabilityStatus}
+            onChange={(e) => setAvailabilityStatus(e.target.value as AvailabilityStatus)}
+            disabled={isSubmitting}
+            options={[
+              { value: 'AVAILABLE', label: 'Available' },
+              { value: 'BUSY', label: 'Busy' },
+              { value: 'UNAVAILABLE', label: 'Unavailable' },
+            ]}
+          />
+        </div>
+
         <Input
-          label="Business Contact Phone"
-          name="contactPhone"
-          type="tel"
-          placeholder="e.g., 0300-1234567"
-          value={contactPhone}
-          onChange={(e) => setContactPhone(e.target.value)}
-          error={fieldErrors.contactPhone}
-          required
+          label="Availability Note (Optional)"
+          name="availabilityNote"
+          placeholder="e.g., Mon–Sat, 9:00 AM – 6:00 PM"
+          value={availabilityNote}
+          onChange={(e) => setAvailabilityNote(e.target.value)}
+          error={fieldErrors.availabilityNote}
           disabled={isSubmitting}
         />
-
-        <Select
-          label="Availability Status"
-          name="availabilityStatus"
-          value={availabilityStatus}
-          onChange={(e) => setAvailabilityStatus(e.target.value as AvailabilityStatus)}
-          disabled={isSubmitting}
-          options={[
-            { value: 'AVAILABLE', label: 'Available' },
-            { value: 'BUSY', label: 'Busy' },
-            { value: 'UNAVAILABLE', label: 'Unavailable' },
-          ]}
-        />
-      </div>
-
-      <Input
-        label="Availability Note (Optional)"
-        name="availabilityNote"
-        placeholder="e.g., Mon–Sat, 9:00 AM – 6:00 PM"
-        value={availabilityNote}
-        onChange={(e) => setAvailabilityNote(e.target.value)}
-        error={fieldErrors.availabilityNote}
-        disabled={isSubmitting}
-      />
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={servicesId} className="text-sm font-medium text-[#0F172A]">
-          Services Offered <span className="ml-1 text-red-700" aria-hidden="true">*</span>
-        </label>
-        <textarea
-          id={servicesId}
-          name="servicesOffered"
-          rows={2}
-          placeholder="e.g., Pipe leak repair, tap installation, drain unblocking"
-          value={servicesOffered}
-          onChange={(e) => setServicesOffered(e.target.value)}
-          aria-invalid={Boolean(fieldErrors.servicesOffered)}
-          disabled={isSubmitting}
-          className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#0F172A] shadow-sm transition-all duration-200 placeholder:text-slate-400 focus:border-[#047857] focus:outline-none focus:ring-4 focus:ring-[#10B981]/20 ${
-            fieldErrors.servicesOffered
-              ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
-              : 'border-slate-300 bg-white hover:border-slate-400'
-          }`}
-        />
-        {fieldErrors.servicesOffered && (
-          <p role="alert" className="text-xs font-medium text-red-700">
-            {fieldErrors.servicesOffered}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={bioId} className="text-sm font-medium text-[#0F172A]">
-          Bio &amp; Experience <span className="ml-1 text-red-700" aria-hidden="true">*</span>
-        </label>
-        <textarea
-          id={bioId}
-          name="bioDescription"
-          rows={4}
-          placeholder="Describe your experience, tools, and types of jobs you handle."
-          value={bioDescription}
-          onChange={(e) => setBioDescription(e.target.value)}
-          aria-invalid={Boolean(fieldErrors.bioDescription)}
-          disabled={isSubmitting}
-          className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#0F172A] shadow-sm transition-all duration-200 placeholder:text-slate-400 focus:border-[#047857] focus:outline-none focus:ring-4 focus:ring-[#10B981]/20 ${
-            fieldErrors.bioDescription
-              ? 'border-red-600 focus:border-red-600 focus:ring-red-600/15'
-              : 'border-slate-300 bg-white hover:border-slate-400'
-          }`}
-        />
-        {fieldErrors.bioDescription && (
-          <p role="alert" className="text-xs font-medium text-red-700">
-            {fieldErrors.bioDescription}
-          </p>
-        )}
-      </div>
-
-      <label
-        htmlFor={activeId}
-        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-3.5 text-sm font-medium text-[#0F172A] transition-colors hover:border-emerald-200"
-      >
-        <input
-          id={activeId}
-          type="checkbox"
-          checked={activeStatus}
-          onChange={(e) => setActiveStatus(e.target.checked)}
-          disabled={isSubmitting}
-          className="h-4 w-4 rounded border-slate-300 accent-[#047857] focus:ring-[#10B981]"
-        />
-        <span>List my profile publicly in provider search results</span>
-      </label>
+      </section>
 
       <div className="flex justify-end">
         <Button type="submit" isLoading={isSubmitting}>

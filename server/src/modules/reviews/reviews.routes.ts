@@ -3,7 +3,11 @@ import { authenticate } from '../../middleware/authenticate';
 import { requireRole } from '../../middleware/requireRole';
 import { validate } from '../../middleware/validate';
 import { reviewsController } from './reviews.controller';
-import { createReviewSchema, updateReviewSchema } from './reviews.schema';
+import {
+  createReviewSchema,
+  reviewsListQuerySchema,
+  updateReviewSchema,
+} from './reviews.schema';
 
 const reviewsRouter = Router();
 
@@ -31,6 +35,10 @@ reviewsRouter.delete(
 );
 
 const providerReviewsRouter = Router({ mergeParams: true });
-providerReviewsRouter.get('/', reviewsController.listByProvider);
+providerReviewsRouter.get(
+  '/',
+  validate(reviewsListQuerySchema, 'query'),
+  reviewsController.listByProvider
+);
 
 export { providerReviewsRouter, reviewsRouter };

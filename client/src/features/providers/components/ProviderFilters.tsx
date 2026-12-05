@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { MapPin, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Button, Card, Input, Select } from '../../../components/ui';
 import type { ServiceCategory } from '../../../types/category.types';
@@ -52,6 +52,7 @@ export function ProviderFilters({
             name="area"
             placeholder="e.g., DHA, Gulberg, Clifton"
             helperText="Partial area names supported."
+            leftIcon={<MapPin className="h-4 w-4" />}
             value={filters.area ?? ''}
             onChange={(e) => onChange({ ...filters, area: e.target.value })}
           />
@@ -62,6 +63,7 @@ export function ProviderFilters({
             label="Keyword"
             name="q"
             placeholder="e.g., pipe repair, wiring"
+            leftIcon={<Search className="h-4 w-4" />}
             value={filters.q ?? ''}
             onChange={(e) => onChange({ ...filters, q: e.target.value })}
           />

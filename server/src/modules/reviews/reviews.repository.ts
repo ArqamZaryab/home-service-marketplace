@@ -49,12 +49,21 @@ export const reviewsRepository = {
     });
   },
 
-  findByProviderId(providerId: string): Promise<ReviewWithCustomer[]> {
-    return prisma.review.findMany({
-      where: { providerId },
-      include: reviewInclude,
-      orderBy: [{ createdAt: 'desc' }],
-    });
+  findByProviderIdPaginated(
+    providerId: string,
+    skip: number,
+    take: number
+  ): Promise<[ReviewWithCustomer[], number]> {
+    return prisma.$transaction([
+      prisma.review.findMany({
+        where: { providerId },
+        include: reviewInclude,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+      prisma.review.count({ where: { providerId } }),
+    ]);
   },
 
   updateById(id: string, data: UpdateReviewRecordData): Promise<ReviewWithCustomer> {

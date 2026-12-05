@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum UserRole {
@@ -40,6 +41,7 @@ model User {
   passwordHash  String
   role          UserRole      @default(CUSTOMER)
   accountStatus AccountStatus @default(ACTIVE)
+  tokenVersion  Int           @default(0)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -63,6 +65,7 @@ model PasswordResetToken {
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([userId, usedAt])
 }
 
 model ServiceCategory {
@@ -100,6 +103,7 @@ model ProviderProfile {
   @@index([categoryId])
   @@index([serviceArea])
   @@index([activeStatus])
+  @@index([activeStatus, categoryId, updatedAt])
 }
 
 model ServiceRequest {
@@ -121,6 +125,8 @@ model ServiceRequest {
   @@index([customerId])
   @@index([providerId])
   @@index([status])
+  @@index([customerId, status, createdAt])
+  @@index([providerId, status, createdAt])
 }
 
 model Review {
@@ -138,4 +144,5 @@ model Review {
 
   @@index([providerId])
   @@index([customerId])
+  @@index([providerId, createdAt])
 }

@@ -11,6 +11,5 @@ export const prisma =
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
-if (env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
+// Persist singleton across warm serverless / Fluid Compute invocations in all environments.
+globalForPrisma.prisma = prisma;

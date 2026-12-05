@@ -74,7 +74,6 @@ describe('Ratings & Reviews UI (M4)', () => {
 
   it('Customer writes, edits, and deletes a review via ConfirmModal on a COMPLETED request', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', '/requests');
 
     const createdReview = {
@@ -108,7 +107,17 @@ describe('Ratings & Reviews UI (M4)', () => {
           jsonResponse({
             success: true,
             message: 'Requests retrieved.',
-            data: { requests: [makeCompletedRequest(null)] },
+            data: {
+              items: [makeCompletedRequest(null)],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 1,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -172,7 +181,7 @@ describe('Ratings & Reviews UI (M4)', () => {
     ).toBeInTheDocument();
 
     // Select 4 stars and submit valid review
-    await user.click(screen.getByRole('button', { name: '4 stars' }));
+    await user.click(screen.getByRole('radio', { name: '4 stars' }));
     await user.type(
       screen.getByLabelText(/written review/i),
       'Very tidy and reliable plumbing work.'
@@ -188,7 +197,7 @@ describe('Ratings & Reviews UI (M4)', () => {
 
     // Edit review
     await user.click(screen.getByRole('button', { name: 'Edit Review' }));
-    await user.click(screen.getByRole('button', { name: '5 stars' }));
+    await user.click(screen.getByRole('radio', { name: '5 stars' }));
     await user.clear(screen.getByLabelText(/written review/i));
     await user.type(
       screen.getByLabelText(/written review/i),
@@ -217,7 +226,6 @@ describe('Ratings & Reviews UI (M4)', () => {
   });
 
   it('ProviderDetailPage renders verified customer reviews list', async () => {
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', `/providers/${sampleProviderListing.id}`);
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
@@ -239,7 +247,7 @@ describe('Ratings & Reviews UI (M4)', () => {
             success: true,
             message: 'Provider reviews retrieved.',
             data: {
-              reviews: [
+              items: [
                 {
                   id: 'rev-1',
                   requestId: 'req-1',
@@ -251,6 +259,14 @@ describe('Ratings & Reviews UI (M4)', () => {
                   updatedAt: '2026-11-27T12:00:00.000Z',
                 },
               ],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 1,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
             },
           })
         );

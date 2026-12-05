@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Input } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { ApiClientError } from '../../../services/httpClient';
 import type { RegisterRole } from '../../../types/auth.types';
-import { AuthFormCard } from '../components/AuthFormCard';
+import { AuthLayout } from '../components/AuthLayout';
 import { RoleSelector } from '../components/RoleSelector';
 
 interface RegisterFieldErrors {
@@ -16,11 +16,36 @@ interface RegisterFieldErrors {
   role?: string;
 }
 
+interface RedirectLocationState {
+  from?: {
+    pathname?: string;
+    search?: string;
+  };
+}
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getSafeRedirectTarget(
+  from?: RedirectLocationState['from']
+): string | null {
+  const pathname = from?.pathname;
+  if (
+    !pathname ||
+    !pathname.startsWith('/') ||
+    pathname.startsWith('//') ||
+    ['/', '/login', '/register', '/forgot-password', '/reset-password'].includes(pathname)
+  ) {
+    return null;
+  }
+
+  return `${pathname}${from?.search ?? ''}`;
+}
 
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state as RedirectLocationState | null;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -84,7 +109,11 @@ export function RegisterPage() {
         role,
       });
 
-      const targetPath = registeredUser.role === 'PROVIDER' ? '/provider' : '/dashboard';
+      const safeRedirect = getSafeRedirectTarget(locationState?.from);
+      const targetPath =
+        registeredUser.role === 'PROVIDER'
+          ? '/provider'
+          : safeRedirect ?? '/dashboard';
       navigate(targetPath, { replace: true });
     } catch (error: unknown) {
       if (error instanceof ApiClientError) {
@@ -113,16 +142,18 @@ export function RegisterPage() {
   };
 
   return (
-    <AuthFormCard
+    <AuthLayout
       activeTab="register"
-      title="Create Account"
-      subtitle="Join as a Customer or Service Provider."
+      title="Create your account"
+      subtitle="Book reliable help for your home or offer your trade locally."
+      linkState={locationState ?? undefined}
       footer={
         <>
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+            state={locationState ?? undefined}
+            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
           >
             Sign in
           </Link>
@@ -131,19 +162,20 @@ export function RegisterPage() {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {serverError && (
-          <Alert variant="error" title="Registration Failed">
+          <Alert surface="dark" variant="error" title="Registration Failed">
             {serverError}
           </Alert>
         )}
 
         <RoleSelector value={role} onChange={setRole} disabled={isSubmitting} />
         {fieldErrors.role && (
-          <p role="alert" className="text-xs font-medium text-red-700">
+          <p role="alert" className="text-xs font-medium text-[#FCA5A5]">
             {fieldErrors.role}
           </p>
         )}
 
         <Input
+          surface="dark"
           label="Full Name"
           type="text"
           name="name"
@@ -157,6 +189,7 @@ export function RegisterPage() {
         />
 
         <Input
+          surface="dark"
           label="Email Address"
           type="email"
           name="email"
@@ -170,6 +203,7 @@ export function RegisterPage() {
         />
 
         <Input
+          surface="dark"
           label="Phone Number (Optional)"
           type="tel"
           name="phone"
@@ -182,6 +216,7 @@ export function RegisterPage() {
         />
 
         <Input
+          surface="dark"
           label="Password"
           type="password"
           name="password"
@@ -196,6 +231,7 @@ export function RegisterPage() {
         />
 
         <Input
+          surface="dark"
           label="Confirm Password"
           type="password"
           name="confirmPassword"
@@ -208,10 +244,10 @@ export function RegisterPage() {
           disabled={isSubmitting}
         />
 
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
           Create Account
         </Button>
       </form>
-    </AuthFormCard>
+    </AuthLayout>
   );
 }

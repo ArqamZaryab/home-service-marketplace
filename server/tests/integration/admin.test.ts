@@ -2,8 +2,12 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedAdminUser, seedCategories } from '../../prisma/seed';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
 import { hashPassword } from '../../src/utils/password';
+import {
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+  extractAuthCookie,
+} from '../helpers/testAuth';
 import { createTestPrismaClient, ensureTestDatabaseSchema } from '../helpers/testDb';
 
 describe('Admin API Integration', () => {
@@ -25,16 +29,18 @@ describe('Admin API Integration', () => {
 
   afterAll(async () => {
     await db.$disconnect();
-    await prisma.$disconnect();
   });
 
   async function loginAs(email: string, password: string): Promise<string> {
-    const res = await request(app).post('/api/v1/auth/login').send({ email, password });
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({ email, password });
     expect(res.status).toBe(200);
-    return res.body.data.token as string;
+    return extractAuthCookie(res);
   }
 
-  async function seedUsersAndTokens() {
+  async function seedUsersAndCookies() {
     const adminSeed = await seedAdminUser(db);
     const adminPassword = process.env.ADMIN_SEED_PASSWORD ?? 'Admin@12345';
 
@@ -76,14 +82,14 @@ describe('Admin API Integration', () => {
       },
     });
 
-    const adminToken = await loginAs(adminSeed.email, adminPassword);
-    const customerToken = await loginAs(customer.email, 'Customer@123');
-    const providerToken = await loginAs(providerUser.email, 'Provider@123');
+    const adminCookie = await loginAs(adminSeed.email, adminPassword);
+    const customerCookie = await loginAs(customer.email, 'Customer@123');
+    const providerCookie = await loginAs(providerUser.email, 'Provider@123');
 
     return {
-      adminToken,
-      customerToken,
-      providerToken,
+      adminCookie,
+      customerCookie,
+      providerCookie,
       customer,
       providerUser,
       providerProfile,
@@ -92,7 +98,8 @@ describe('Admin API Integration', () => {
   }
 
   it('rejects unauthenticated requests with 401 and non-admin roles with 403', async () => {
-    const { customerToken, providerToken, providerProfile, plumbing } = await seedUsersAndTokens();
+    const { customerCookie, providerCookie, providerProfile, plumbing } =
+      await seedUsersAndCookies();
 
     const endpoints: Array<{
       method: 'get' | 'post' | 'patch';
@@ -119,29 +126,35 @@ describe('Admin API Integration', () => {
     ];
 
     for (const endpoint of endpoints) {
-      const unauthRes = await request(app)[endpoint.method](endpoint.path).send(endpoint.body);
+      const unauthRes = await request(app)
+        [endpoint.method](endpoint.path)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+        .send(endpoint.body);
       expect(unauthRes.status).toBe(401);
 
       const customerRes = await request(app)
         [endpoint.method](endpoint.path)
-        .set('Authorization', `Bearer ${customerToken}`)
+        .set('Cookie', customerCookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
         .send(endpoint.body);
       expect(customerRes.status).toBe(403);
 
       const providerRes = await request(app)
         [endpoint.method](endpoint.path)
-        .set('Authorization', `Bearer ${providerToken}`)
+        .set('Cookie', providerCookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
         .send(endpoint.body);
       expect(providerRes.status).toBe(403);
     }
   });
 
   it('allows ADMIN to create, update, and soft-deactivate categories', async () => {
-    const { adminToken } = await seedUsersAndTokens();
+    const { adminCookie } = await seedUsersAndCookies();
 
     const createRes = await request(app)
       .post('/api/v1/admin/categories')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Cookie', adminCookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         name: 'HVAC & Cooling',
         description: 'Air conditioning repair, furnace servicing, and ventilation.',
@@ -156,7 +169,8 @@ describe('Admin API Integration', () => {
 
     const duplicateRes = await request(app)
       .post('/api/v1/admin/categories')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Cookie', adminCookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         name: 'HVAC & Cooling',
         description: 'Duplicate category attempt.',
@@ -165,7 +179,8 @@ describe('Admin API Integration', () => {
 
     const deactivateRes = await request(app)
       .patch(`/api/v1/admin/categories/${createdId}`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Cookie', adminCookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ activeStatus: false });
 
     expect(deactivateRes.status).toBe(200);
@@ -181,17 +196,17 @@ describe('Admin API Integration', () => {
     // Admin category list still includes inactive categories.
     const adminCatsRes = await request(app)
       .get('/api/v1/admin/categories')
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Cookie', adminCookie);
     expect(adminCatsRes.status).toBe(200);
     expect(
-      adminCatsRes.body.data.categories.some(
+      adminCatsRes.body.data.items.some(
         (c: { id: string; activeStatus: boolean }) => c.id === createdId && !c.activeStatus
       )
     ).toBe(true);
   });
 
   it('deactivating a provider removes them from public search while preserving historical requests & reviews (NFR-07)', async () => {
-    const { adminToken, customer, providerProfile } = await seedUsersAndTokens();
+    const { adminCookie, customer, providerProfile } = await seedUsersAndCookies();
 
     // Create historical completed request and review for this provider.
     const historicalRequest = await db.serviceRequest.create({
@@ -220,13 +235,14 @@ describe('Admin API Integration', () => {
     const beforeSearch = await request(app).get('/api/v1/providers');
     expect(beforeSearch.status).toBe(200);
     expect(
-      beforeSearch.body.data.providers.some((p: { id: string }) => p.id === providerProfile.id)
+      beforeSearch.body.data.items.some((p: { id: string }) => p.id === providerProfile.id)
     ).toBe(true);
 
     // Admin soft-deactivates provider listing.
     const deactivateRes = await request(app)
       .patch(`/api/v1/admin/providers/${providerProfile.id}/status`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Cookie', adminCookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ activeStatus: false });
 
     expect(deactivateRes.status).toBe(200);
@@ -236,15 +252,15 @@ describe('Admin API Integration', () => {
     const afterSearch = await request(app).get('/api/v1/providers');
     expect(afterSearch.status).toBe(200);
     expect(
-      afterSearch.body.data.providers.some((p: { id: string }) => p.id === providerProfile.id)
+      afterSearch.body.data.items.some((p: { id: string }) => p.id === providerProfile.id)
     ).toBe(false);
 
     // Admin listing still shows the deactivated provider with request & review counts.
     const adminList = await request(app)
       .get('/api/v1/admin/providers')
-      .set('Authorization', `Bearer ${adminToken}`);
+      .set('Cookie', adminCookie);
     expect(adminList.status).toBe(200);
-    const listedProvider = adminList.body.data.providers.find(
+    const listedProvider = adminList.body.data.items.find(
       (p: { id: string }) => p.id === providerProfile.id
     );
     expect(listedProvider).toBeDefined();
@@ -265,14 +281,15 @@ describe('Admin API Integration', () => {
     // Admin can reactivate the provider listing.
     const reactivateRes = await request(app)
       .patch(`/api/v1/admin/providers/${providerProfile.id}/status`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Cookie', adminCookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ activeStatus: true });
     expect(reactivateRes.status).toBe(200);
     expect(reactivateRes.body.data.provider.activeStatus).toBe(true);
 
     const restoredSearch = await request(app).get('/api/v1/providers');
     expect(
-      restoredSearch.body.data.providers.some((p: { id: string }) => p.id === providerProfile.id)
+      restoredSearch.body.data.items.some((p: { id: string }) => p.id === providerProfile.id)
     ).toBe(true);
   });
 });

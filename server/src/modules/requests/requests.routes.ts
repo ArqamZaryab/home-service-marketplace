@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate';
 import { requestsController } from './requests.controller';
 import {
   createRequestSchema,
+  requestsListQuerySchema,
   updateRequestStatusSchema,
 } from './requests.schema';
 
@@ -23,6 +24,7 @@ requestsRouter.post(
 requestsRouter.get(
   '/mine',
   requireRole('CUSTOMER', 'PROVIDER'),
+  validate(requestsListQuerySchema, 'query'),
   requestsController.listMine
 );
 

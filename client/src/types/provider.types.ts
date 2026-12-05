@@ -42,5 +42,4 @@ export interface UpsertProviderProfileRequest {
   contactPhone: string;
   availabilityStatus: AvailabilityStatus;
   availabilityNote?: string | null;
-  activeStatus?: boolean;
 }

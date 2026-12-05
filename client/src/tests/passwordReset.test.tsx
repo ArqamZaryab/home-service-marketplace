@@ -24,15 +24,39 @@ describe('Forgot Password & Reset Password UI', () => {
     const user = userEvent.setup();
     window.history.pushState({}, '', '/login');
 
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    const responses = [
+      jsonResponse(
+        {
+          success: false,
+          message: 'Password reset email service is not configured.',
+        },
+        503
+      ),
+      jsonResponse({
+        success: true,
+        message: 'If an account with that email exists, a password reset link has been sent.',
+        data: null,
+      }),
+    ];
+    let responseIndex = 0;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({ success: false, message: 'Unauthenticated.' }, 401)
+        );
+      }
+      return Promise.resolve(responses[responseIndex++]);
+    });
 
     render(<App />);
 
-    const forgotLink = screen.getByRole('link', { name: 'Forgot Password?' });
+    const forgotLink = await screen.findByRole('link', { name: 'Forgot Password?' });
     expect(forgotLink).toHaveAttribute('href', '/forgot-password');
 
     await user.click(forgotLink);
-    expect(screen.getByRole('heading', { name: 'Forgot Password' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Reset your password' })).toBeInTheDocument();
 
     // Empty submit -> inline validation error
     await user.click(screen.getByRole('button', { name: 'Send Reset Link' }));
@@ -44,16 +68,6 @@ describe('Forgot Password & Reset Password UI', () => {
     expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
 
     // Server 503 error (e.g., Resend not configured)
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(
-        {
-          success: false,
-          message: 'Password reset email service is not configured.',
-        },
-        503
-      )
-    );
-
     await user.clear(screen.getByLabelText(/email address/i));
     await user.type(screen.getByLabelText(/email address/i), 'alice@example.com');
     await user.click(screen.getByRole('button', { name: 'Send Reset Link' }));
@@ -66,14 +80,6 @@ describe('Forgot Password & Reset Password UI', () => {
     });
 
     // Server 200 generic success message
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse({
-        success: true,
-        message: 'If an account with that email exists, a password reset link has been sent.',
-        data: null,
-      })
-    );
-
     await user.click(screen.getByRole('button', { name: 'Send Reset Link' }));
 
     await waitFor(() => {
@@ -89,20 +95,46 @@ describe('Forgot Password & Reset Password UI', () => {
   it('ResetPasswordPage handles missing token, validates passwords, and shows error/success states', async () => {
     const user = userEvent.setup();
 
+    const resetResponses = [
+      jsonResponse(
+        {
+          success: false,
+          message: 'This password reset link is invalid, expired, or has already been used.',
+        },
+        400
+      ),
+      jsonResponse({
+        success: true,
+        message: 'Your password has been reset successfully. You can now sign in.',
+        data: null,
+      }),
+    ];
+    let resetIndex = 0;
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({ success: false, message: 'Unauthenticated.' }, 401)
+        );
+      }
+      return Promise.resolve(resetResponses[resetIndex++]);
+    });
+
     // Missing token
     window.history.pushState({}, '', '/reset-password');
     const { unmount } = render(<App />);
-    expect(screen.getByText('Invalid Reset Link')).toBeInTheDocument();
+    expect(await screen.findByText('Invalid Reset Link')).toBeInTheDocument();
     unmount();
 
     // Valid token query param
     window.history.pushState({}, '', '/reset-password?token=valid-raw-token');
-    const fetchMock = vi.spyOn(globalThis, 'fetch');
 
     render(<App />);
 
     // Mismatch / short password validation
-    await user.type(screen.getByLabelText(/^new password/i), 'short');
+    const newPasswordInput = await screen.findByLabelText(/^new password/i);
+    await user.type(newPasswordInput, 'short');
     await user.type(screen.getByLabelText(/confirm new password/i), 'other');
     await user.click(screen.getByRole('button', { name: 'Reset Password' }));
 
@@ -110,16 +142,6 @@ describe('Forgot Password & Reset Password UI', () => {
     expect(screen.getByText('Passwords do not match.')).toBeInTheDocument();
 
     // Expired/used token error from server (400)
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse(
-        {
-          success: false,
-          message: 'This password reset link is invalid, expired, or has already been used.',
-        },
-        400
-      )
-    );
-
     await user.clear(screen.getByLabelText(/^new password/i));
     await user.type(screen.getByLabelText(/^new password/i), 'NewPassword123');
     await user.clear(screen.getByLabelText(/confirm new password/i));
@@ -131,14 +153,6 @@ describe('Forgot Password & Reset Password UI', () => {
     });
 
     // Successful reset
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse({
-        success: true,
-        message: 'Your password has been reset successfully. You can now sign in.',
-        data: null,
-      })
-    );
-
     await user.click(screen.getByRole('button', { name: 'Reset Password' }));
 
     await waitFor(() => {

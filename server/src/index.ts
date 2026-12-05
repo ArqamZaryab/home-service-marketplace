@@ -1,18 +1,75 @@
 import { app } from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import { logger } from './utils/logger';
+import { isEmailServiceConfigured } from './utils/mailer';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`Server listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
-});
+if (env.NODE_ENV === 'development' && !isEmailServiceConfigured()) {
+  logger.warn(
+    'Password-reset emails are disabled in development (missing or placeholder RESEND_API_KEY / EMAIL_FROM).'
+  );
+}
 
-async function shutdown(signal: string): Promise<void> {
-  console.log(`${signal} received. Shutting down gracefully...`);
-  server.close(async () => {
-    await prisma.$disconnect();
-    process.exit(0);
+if (process.env.VERCEL !== '1') {
+  const server = app.listen(env.PORT, () => {
+    logger.info(
+      { port: env.PORT, env: env.NODE_ENV },
+      `Server listening on http://localhost:${env.PORT}`
+    );
+  });
+
+  let isShuttingDown = false;
+
+  async function shutdown(signal: string, exitCode = 0): Promise<void> {
+    if (isShuttingDown) {
+      return;
+    }
+    isShuttingDown = true;
+
+    logger.info({ signal }, 'Graceful shutdown initiated');
+
+    const forceExitTimer = setTimeout(() => {
+      logger.fatal({ signal }, 'Graceful shutdown timed out; forcing exit');
+      process.exit(1);
+    }, 10_000);
+    forceExitTimer.unref();
+
+    let finalExitCode = exitCode;
+
+    server.close(async (closeErr) => {
+      if (closeErr) {
+        logger.error({ err: closeErr, signal }, 'Error closing HTTP server');
+        finalExitCode = 1;
+      }
+
+      try {
+        await prisma.$disconnect();
+        logger.info({ signal }, 'Graceful shutdown completed');
+      } catch (disconnectErr) {
+        logger.error(
+          { err: disconnectErr, signal },
+          'Error disconnecting database during shutdown'
+        );
+        finalExitCode = 1;
+      } finally {
+        clearTimeout(forceExitTimer);
+        process.exit(finalExitCode);
+      }
+    });
+  }
+
+  process.on('SIGINT', () => void shutdown('SIGINT', 0));
+  process.on('SIGTERM', () => void shutdown('SIGTERM', 0));
+
+  process.on('unhandledRejection', (reason) => {
+    logger.fatal({ err: reason }, 'Unhandled promise rejection');
+    void shutdown('unhandledRejection', 1);
+  });
+
+  process.on('uncaughtException', (err) => {
+    logger.fatal({ err }, 'Uncaught exception');
+    void shutdown('uncaughtException', 1);
   });
 }
 
-process.on('SIGINT', () => void shutdown('SIGINT'));
-process.on('SIGTERM', () => void shutdown('SIGTERM'));
+export default app;

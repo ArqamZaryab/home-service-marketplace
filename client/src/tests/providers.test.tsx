@@ -71,18 +71,23 @@ describe('Categories & Provider Discovery UI (M2)', () => {
     vi.restoreAllMocks();
   });
 
-  it('redirects unauthenticated visitors away from /providers to Sign In', () => {
+  it('redirects unauthenticated visitors away from /providers to Sign In', async () => {
     window.history.pushState({}, '', '/providers');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ success: false, message: 'Authentication token is missing.' }, 401)
+    );
 
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Sign In' })).toBeInTheDocument();
-    expect(screen.queryByText('Find Local Service Providers')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(
+      screen.queryByText('Your session has expired. Please sign in again.')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Find Local Specialists')).not.toBeInTheDocument();
   });
 
   it('ProviderSearchPage filters by category and area and shows clear empty-results state', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', '/providers');
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
@@ -125,7 +130,17 @@ describe('Categories & Provider Discovery UI (M2)', () => {
             jsonResponse({
               success: true,
               message: 'Providers retrieved.',
-              data: { providers: [] },
+              data: {
+                items: [],
+                pagination: {
+                  page: 1,
+                  limit: 12,
+                  total: 0,
+                  totalPages: 0,
+                  hasNextPage: false,
+                  hasPrevPage: false,
+                },
+              },
             })
           );
         }
@@ -133,7 +148,17 @@ describe('Categories & Provider Discovery UI (M2)', () => {
           jsonResponse({
             success: true,
             message: 'Providers retrieved.',
-            data: { providers: [samplePlumber] },
+            data: {
+              items: [samplePlumber],
+              pagination: {
+                page: 1,
+                limit: 12,
+                total: 1,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -142,7 +167,17 @@ describe('Categories & Provider Discovery UI (M2)', () => {
         jsonResponse({
           success: true,
           message: 'Providers retrieved.',
-          data: { providers: [samplePlumber, sampleElectrician] },
+          data: {
+            items: [samplePlumber, sampleElectrician],
+            pagination: {
+              page: 1,
+              limit: 12,
+              total: 2,
+              totalPages: 1,
+              hasNextPage: false,
+              hasPrevPage: false,
+            },
+          },
         })
       );
     });
@@ -168,12 +203,11 @@ describe('Categories & Provider Discovery UI (M2)', () => {
     await user.click(screen.getByRole('button', { name: /^search$/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('No matching providers found')).toBeInTheDocument();
+      expect(screen.getByText('No specialists match those filters yet')).toBeInTheDocument();
     });
   });
 
   it('ProviderDetailPage displays full provider profile, contact info, availability, and rating summary', async () => {
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', `/providers/${samplePlumber.id}`);
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
@@ -204,7 +238,17 @@ describe('Categories & Provider Discovery UI (M2)', () => {
           jsonResponse({
             success: true,
             message: 'Provider reviews retrieved.',
-            data: { reviews: [] },
+            data: {
+              items: [],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 0,
+                totalPages: 0,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -223,17 +267,97 @@ describe('Categories & Provider Discovery UI (M2)', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Bob Plumber' })).toBeInTheDocument();
     });
+    expect(screen.getByRole('heading', { name: 'Book & Contact' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /0300-1112233/i })).toHaveAttribute(
+      'href',
+      'tel:0300-1112233'
+    );
     expect(screen.getByText('Available')).toBeInTheDocument();
     expect(screen.getByText(/DHA Phase 5/i)).toBeInTheDocument();
-    expect(screen.getByText(/0300-1112233/i)).toBeInTheDocument();
     expect(screen.getByText(/Mon-Sat, 9am-6pm/i)).toBeInTheDocument();
     expect(screen.getByText(/4\.5/)).toBeInTheDocument();
     expect(screen.getByText(/\(4 reviews\)/i)).toBeInTheDocument();
   });
 
+  it('ProviderSearchPage displays removable active filter chips and clears filters back to page 1', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/providers?category=plumbing&area=DHA&q=pipe&page=2');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({
+            success: true,
+            message: 'OK',
+            data: {
+              user: {
+                id: 'cust-1',
+                name: 'Alice Customer',
+                email: 'alice@example.com',
+                phone: null,
+                role: 'CUSTOMER',
+                accountStatus: 'ACTIVE',
+                createdAt: '2026-11-25T00:00:00.000Z',
+                updatedAt: '2026-11-25T00:00:00.000Z',
+              },
+            },
+          })
+        );
+      }
+      if (url.endsWith('/categories')) {
+        return Promise.resolve(
+          jsonResponse({
+            success: true,
+            message: 'OK',
+            data: { categories: sampleCategories },
+          })
+        );
+      }
+      return Promise.resolve(
+        jsonResponse({
+          success: true,
+          message: 'OK',
+          data: {
+            items: [samplePlumber],
+            pagination: {
+              page: 1,
+              limit: 12,
+              total: 1,
+              totalPages: 1,
+              hasNextPage: false,
+              hasPrevPage: false,
+            },
+          },
+        })
+      );
+    });
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole('button', { name: /Remove Area filter DHA/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Remove Category filter Plumbing/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Remove Keyword filter pipe/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Remove Area filter DHA/i }));
+    await waitFor(() => {
+      expect(window.location.search).toBe('?category=plumbing&q=pipe');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Clear all' }));
+    await waitFor(() => {
+      expect(window.location.search).toBe('');
+    });
+  });
+
   it('ProviderProfilePage validates required fields and saves valid provider profile', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'provider-jwt');
     window.history.pushState({}, '', '/provider/profile');
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
@@ -328,6 +452,7 @@ describe('Categories & Provider Discovery UI (M2)', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Your provider profile has been saved.')).toBeInTheDocument();
+      expect(screen.getByText('Provider listing changes published.')).toBeInTheDocument();
     });
   });
 });

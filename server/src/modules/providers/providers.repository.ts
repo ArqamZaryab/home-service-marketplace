@@ -16,16 +16,16 @@ const providerInclude = {
       activeStatus: true,
     },
   },
-  reviews: {
-    select: {
-      rating: true,
-    },
-  },
 } satisfies Prisma.ProviderProfileInclude;
 
 export type ProviderProfileWithRelations = Prisma.ProviderProfileGetPayload<{
   include: typeof providerInclude;
 }>;
+
+export interface ProviderRatingStats {
+  averageRating: number;
+  reviewCount: number;
+}
 
 export interface UpsertProviderProfileRecordData {
   categoryId: string;
@@ -35,18 +35,51 @@ export interface UpsertProviderProfileRecordData {
   contactPhone: string;
   availabilityStatus: AvailabilityStatus;
   availabilityNote: string | null;
-  activeStatus: boolean;
 }
 
 export const providersRepository = {
-  findPublicMany(
-    where: Prisma.ProviderProfileWhereInput
-  ): Promise<ProviderProfileWithRelations[]> {
-    return prisma.providerProfile.findMany({
-      where,
-      include: providerInclude,
-      orderBy: [{ updatedAt: 'desc' }],
+  findPublicPaginated(
+    where: Prisma.ProviderProfileWhereInput,
+    skip: number,
+    take: number
+  ): Promise<[ProviderProfileWithRelations[], number]> {
+    return prisma.$transaction([
+      prisma.providerProfile.findMany({
+        where,
+        include: providerInclude,
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+      prisma.providerProfile.count({ where }),
+    ]);
+  },
+
+  async getRatingStatsByProviderIds(
+    providerIds: string[]
+  ): Promise<Map<string, ProviderRatingStats>> {
+    const statsMap = new Map<string, ProviderRatingStats>();
+    if (providerIds.length === 0) {
+      return statsMap;
+    }
+
+    const grouped = await prisma.review.groupBy({
+      by: ['providerId'],
+      where: { providerId: { in: providerIds } },
+      _avg: { rating: true },
+      _count: { rating: true },
     });
+
+    for (const row of grouped) {
+      const reviewCount = row._count.rating;
+      const avg = row._avg.rating;
+      statsMap.set(row.providerId, {
+        averageRating: avg !== null ? Math.round(avg * 10) / 10 : 0,
+        reviewCount,
+      });
+    }
+
+    return statsMap;
   },
 
   findPublicById(id: string): Promise<ProviderProfileWithRelations | null> {

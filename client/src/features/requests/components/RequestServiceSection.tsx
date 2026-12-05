@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Alert, Button } from '../../../components/ui';
+import { Alert, Button, useToast } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { createServiceRequest } from '../../../services/requests.api';
 import type { CreateServiceRequestPayload } from '../../../types/request.types';
@@ -13,27 +13,32 @@ export interface RequestServiceSectionProps {
 }
 
 /**
- * Self-contained request trigger and modal composed onto the provider detail view.
+ * Self-contained request trigger and modal composed onto the provider detail sidebar.
  */
 export function RequestServiceSection({
   providerId,
   providerName,
   categoryName,
 }: RequestServiceSectionProps) {
-  const { user, token, isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submittedRequestId, setSubmittedRequestId] = useState<string | null>(null);
 
   const handleSubmit = async (payload: CreateServiceRequestPayload) => {
-    if (!token) {
+    if (!isAuthenticated) {
       throw new Error('Please sign in to submit a service request.');
     }
-    const res = await createServiceRequest(token, payload);
+    const res = await createServiceRequest(payload);
     setSubmittedRequestId(res.data.request.id);
+    showToast({
+      type: 'success',
+      message: `Service request sent to ${providerName}.`,
+    });
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {submittedRequestId && (
         <Alert variant="success" title="Service Request Submitted">
           Your request has been sent to <strong>{providerName}</strong> with status{' '}
@@ -47,33 +52,27 @@ export function RequestServiceSection({
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm shadow-slate-900/[0.03] sm:p-6">
-        <div>
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Need this service?
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
-            {isAuthenticated && user?.role === 'CUSTOMER'
-              ? 'Submit a service request with your preferred time and private contact details.'
-              : isAuthenticated && user?.role === 'PROVIDER'
-                ? 'Signed in as a Service Provider. Switch to a Customer account to send requests.'
-                : 'Sign in with a Customer account to send a service request.'}
-          </p>
-        </div>
+      {isAuthenticated && user?.role === 'CUSTOMER' && (
+        <Button className="w-full" onClick={() => setIsModalOpen(true)}>
+          Request Service
+        </Button>
+      )}
 
-        {isAuthenticated && user?.role === 'CUSTOMER' && (
-          <Button onClick={() => setIsModalOpen(true)}>Request Service</Button>
-        )}
+      {isAuthenticated && user?.role !== 'CUSTOMER' && (
+        <p className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-xs leading-relaxed text-[#475569]">
+          Signed in as <strong>{user?.role}</strong>. Use a Homeowner account to submit service
+          requests.
+        </p>
+      )}
 
-        {!isAuthenticated && (
-          <Link
-            to="/login"
-            className="rounded-lg bg-[#047857] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064E3B]"
-          >
-            Sign In to Request
-          </Link>
-        )}
-      </div>
+      {!isAuthenticated && (
+        <Link
+          to="/login"
+          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#1B365D] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
+        >
+          Sign In to Request
+        </Link>
+      )}
 
       <RequestFormModal
         isOpen={isModalOpen}

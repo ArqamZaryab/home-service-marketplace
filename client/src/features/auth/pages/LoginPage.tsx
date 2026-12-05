@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Alert, Button, Input } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { ApiClientError } from '../../../services/httpClient';
-import { AuthFormCard } from '../components/AuthFormCard';
+import { AuthLayout } from '../components/AuthLayout';
 
 interface LoginFieldErrors {
   email?: string;
@@ -20,7 +20,7 @@ interface RedirectLocationState {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,6 +29,18 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const locationState = location.state as RedirectLocationState | null;
+
+  useEffect(() => {
+    return () => {
+      // Only clear on genuine route navigation away from login so StrictMode double-mount preserves the banner.
+      const nextPath = window.location.pathname;
+      if (nextPath !== '/login' && nextPath !== '/') {
+        clearSessionExpiredMessage();
+      }
+    };
+  }, [clearSessionExpiredMessage]);
 
   const validateForm = (): LoginFieldErrors => {
     const errors: LoginFieldErrors = {};
@@ -66,7 +78,9 @@ export function LoginPage() {
         password,
       });
 
-      const fromLocation = (location.state as RedirectLocationState | null)?.from;
+      clearSessionExpiredMessage();
+
+      const fromLocation = locationState?.from;
       const defaultPath =
         signedInUser.role === 'ADMIN'
           ? '/admin'
@@ -75,6 +89,8 @@ export function LoginPage() {
             : '/dashboard';
       const canReturnToFrom =
         fromLocation?.pathname &&
+        fromLocation.pathname.startsWith('/') &&
+        !fromLocation.pathname.startsWith('//') &&
         !['/', '/login', '/register', '/forgot-password', '/reset-password'].includes(
           fromLocation.pathname
         );
@@ -104,16 +120,18 @@ export function LoginPage() {
   };
 
   return (
-    <AuthFormCard
+    <AuthLayout
       activeTab="login"
-      title="Sign In"
-      subtitle="Enter your email and password to access your Home Service Marketplace account."
+      title="Welcome back"
+      subtitle="Sign in to book trusted local specialists or track your requests."
+      linkState={locationState ?? undefined}
       footer={
         <>
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+            state={locationState ?? undefined}
+            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
           >
             Create an account
           </Link>
@@ -121,13 +139,20 @@ export function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {sessionExpiredMessage && !serverError && (
+          <Alert surface="dark" variant="warning" title="Session Expired">
+            {sessionExpiredMessage}
+          </Alert>
+        )}
+
         {serverError && (
-          <Alert variant="error" title="Sign In Failed">
+          <Alert surface="dark" variant="error" title="Sign In Failed">
             {serverError}
           </Alert>
         )}
 
         <Input
+          surface="dark"
           label="Email Address"
           type="email"
           name="email"
@@ -141,6 +166,7 @@ export function LoginPage() {
         />
 
         <Input
+          surface="dark"
           label="Password"
           type="password"
           name="password"
@@ -156,16 +182,16 @@ export function LoginPage() {
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="text-sm font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline sm:min-h-0"
           >
             Forgot Password?
           </Link>
         </div>
 
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
           Sign In
         </Button>
       </form>
-    </AuthFormCard>
+    </AuthLayout>
   );
 }

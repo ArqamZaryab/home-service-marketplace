@@ -65,7 +65,6 @@ describe('Admin Dashboard & Moderation Flow', () => {
   });
 
   it('blocks non-admin users from /admin with Access Denied', async () => {
-    window.localStorage.setItem('hsm_auth_token', 'customer-token');
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url =
         typeof input === 'string'
@@ -101,7 +100,6 @@ describe('Admin Dashboard & Moderation Flow', () => {
 
   it('allows ADMIN to create a category and deactivate a provider listing with confirmation', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'admin-token');
 
     let categoriesState = [...initialCategories];
     let providersState = [...initialProviders];
@@ -122,11 +120,21 @@ describe('Admin Dashboard & Moderation Flow', () => {
           data: { user: adminUser },
         });
       }
-      if (url.endsWith('/admin/categories') && method === 'GET') {
+      if (url.includes('/admin/categories') && method === 'GET') {
         return jsonResponse({
           success: true,
           message: 'OK',
-          data: { categories: categoriesState },
+          data: {
+            items: categoriesState,
+            pagination: {
+              page: 1,
+              limit: 20,
+              total: categoriesState.length,
+              totalPages: categoriesState.length > 0 ? 1 : 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+            },
+          },
         });
       }
       if (url.endsWith('/admin/categories') && method === 'POST') {
@@ -146,11 +154,21 @@ describe('Admin Dashboard & Moderation Flow', () => {
           201
         );
       }
-      if (url.endsWith('/admin/providers') && method === 'GET') {
+      if (url.includes('/admin/providers') && !url.endsWith('/status') && method === 'GET') {
         return jsonResponse({
           success: true,
           message: 'OK',
-          data: { providers: providersState },
+          data: {
+            items: providersState,
+            pagination: {
+              page: 1,
+              limit: 20,
+              total: providersState.length,
+              totalPages: providersState.length > 0 ? 1 : 0,
+              hasNextPage: false,
+              hasPrevPage: false,
+            },
+          },
         });
       }
       if (url.endsWith('/admin/providers/prov-1/status') && method === 'PATCH') {
@@ -171,7 +189,7 @@ describe('Admin Dashboard & Moderation Flow', () => {
     render(<App />);
 
     expect(await screen.findByRole('heading', { name: 'Admin Dashboard' })).toBeInTheDocument();
-    expect(await screen.findByText('Bob Plumber')).toBeInTheDocument();
+    expect((await screen.findAllByText('Bob Plumber')).length).toBeGreaterThanOrEqual(1);
 
     // Create a new category
     await user.type(screen.getByLabelText(/Category Name/i), 'HVAC & Cooling');
@@ -182,6 +200,7 @@ describe('Admin Dashboard & Moderation Flow', () => {
     await user.click(screen.getByRole('button', { name: 'Create Category' }));
 
     expect(await screen.findByText('HVAC & Cooling')).toBeInTheDocument();
+    expect(screen.getByText('Category "HVAC & Cooling" created.')).toBeInTheDocument();
 
     // Deactivate provider listing via ConfirmModal
     const deactivateButtons = screen.getAllByRole('button', { name: 'Deactivate' });
@@ -192,6 +211,6 @@ describe('Admin Dashboard & Moderation Flow', () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Deactivate Listing' }));
 
-    expect(await screen.findByText('Deactivated')).toBeInTheDocument();
+    expect((await screen.findAllByText('Inactive')).length).toBeGreaterThanOrEqual(1);
   });
 });

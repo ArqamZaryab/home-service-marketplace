@@ -3,6 +3,7 @@ import { UnauthorizedError } from '../../utils/errors';
 import { sendSuccess } from '../../utils/response';
 import type {
   CreateRequestInput,
+  RequestsListQuery,
   UpdateRequestStatusInput,
 } from './requests.schema';
 import { requestsService } from './requests.service';
@@ -28,8 +29,12 @@ export const requestsController = {
       if (!req.user) {
         throw new UnauthorizedError('Authentication is required.');
       }
-      const requests = await requestsService.listMyRequests(req.user.id, req.user.role);
-      sendSuccess(res, { requests }, 'Service requests retrieved successfully.');
+      const result = await requestsService.listMyRequests(
+        req.user.id,
+        req.user.role,
+        req.query as unknown as RequestsListQuery
+      );
+      sendSuccess(res, result, 'Service requests retrieved successfully.');
     } catch (error) {
       next(error);
     }

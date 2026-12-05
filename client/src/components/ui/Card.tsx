@@ -2,12 +2,20 @@ import type { HTMLAttributes, ReactNode } from 'react';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
+  interactive?: boolean;
 }
 
-export function Card({ children, className = '', ...props }: CardProps) {
+export function Card({
+  children,
+  interactive = false,
+  className = '',
+  ...props
+}: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm shadow-slate-900/[0.03] ${className}`.trim()}
+      className={`rounded-2xl surface-elevated p-5 ${
+        interactive ? 'surface-interactive' : ''
+      } ${className}`.trim()}
       {...props}
     >
       {children}

@@ -1,5 +1,10 @@
 import type { UserRole } from '@prisma/client';
-import { ForbiddenError, NotFoundError } from '../../utils/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../utils/errors';
+import {
+  buildPaginationMeta,
+  getSkipTake,
+  type PaginatedResult,
+} from '../../utils/pagination';
 import { providersService } from '../providers/providers.service';
 import {
   requestsRepository,
@@ -7,6 +12,7 @@ import {
 } from './requests.repository';
 import type {
   CreateRequestInput,
+  RequestsListQuery,
   UpdateRequestStatusInput,
 } from './requests.schema';
 import {
@@ -96,20 +102,40 @@ export const requestsService = {
 
   async listMyRequests(
     actorUserId: string,
-    actorRole: UserRole
-  ): Promise<ServiceRequestDto[]> {
+    actorRole: UserRole,
+    query: RequestsListQuery = { page: 1, limit: 10 }
+  ): Promise<PaginatedResult<ServiceRequestDto>> {
+    const { skip, take } = getSkipTake(query.page, query.limit);
+
     if (actorRole === 'CUSTOMER') {
-      const records = await requestsRepository.findByCustomerId(actorUserId);
-      return records.map(toServiceRequestDto);
+      const [records, total] = await requestsRepository.findByCustomerIdPaginated(
+        actorUserId,
+        skip,
+        take
+      );
+      return {
+        items: records.map(toServiceRequestDto),
+        pagination: buildPaginationMeta(total, query.page, query.limit),
+      };
     }
 
     if (actorRole === 'PROVIDER') {
       const profile = await providersService.getMyProfile(actorUserId);
       if (!profile) {
-        return [];
+        return {
+          items: [],
+          pagination: buildPaginationMeta(0, query.page, query.limit),
+        };
       }
-      const records = await requestsRepository.findByProviderId(profile.id);
-      return records.map(toServiceRequestDto);
+      const [records, total] = await requestsRepository.findByProviderIdPaginated(
+        profile.id,
+        skip,
+        take
+      );
+      return {
+        items: records.map(toServiceRequestDto),
+        pagination: buildPaginationMeta(total, query.page, query.limit),
+      };
     }
 
     throw new ForbiddenError('Only customers and service providers can view service requests.');
@@ -153,7 +179,20 @@ export const requestsService = {
       targetStatus: input.status,
     });
 
-    const updated = await requestsRepository.updateStatus(record.id, input.status);
-    return toServiceRequestDto(updated);
+    const updated = await requestsRepository.updateStatusIfCurrent(
+      record.id,
+      record.status,
+      input.status
+    );
+    if (!updated) {
+      throw new ConflictError('Service request status has already changed.');
+    }
+
+    const latest = await requestsRepository.findById(record.id);
+    if (!latest) {
+      throw new NotFoundError('Service request was not found.');
+    }
+
+    return toServiceRequestDto(latest);
   },
 };

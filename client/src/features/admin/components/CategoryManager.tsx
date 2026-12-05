@@ -1,16 +1,33 @@
 import { FolderPlus, Layers, Power } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Alert, Button, Card, ConfirmModal, Input } from '../../../components/ui';
+import { Pagination } from '../../../components/Pagination';
+import {
+  Alert,
+  Button,
+  Card,
+  CategoryIcon,
+  ConfirmModal,
+  EmptyState,
+  Input,
+  StatusBadge,
+} from '../../../components/ui';
 import type { AdminCategory, CreateAdminCategoryPayload } from '../../../services/admin.api';
+import type { PaginationMeta } from '../../../types/pagination.types';
 
 export interface CategoryManagerProps {
   categories: AdminCategory[];
+  pagination?: PaginationMeta;
+  onPageChange?: (page: number) => void;
+  isLoading?: boolean;
   onCreateCategory: (payload: CreateAdminCategoryPayload) => Promise<void>;
   onToggleCategoryStatus: (category: AdminCategory) => Promise<void>;
 }
 
 export function CategoryManager({
   categories,
+  pagination,
+  onPageChange,
+  isLoading = false,
   onCreateCategory,
   onToggleCategoryStatus,
 }: CategoryManagerProps) {
@@ -87,32 +104,34 @@ export function CategoryManager({
     }
   };
 
+  const totalCount = pagination?.total ?? categories.length;
+
   return (
     <Card className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#064E3B]">
-            <Layers className="h-4 w-4" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E3DC] pb-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]">
+            <Layers className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-lg font-semibold text-[#0F172A]">Service Categories</h2>
-            <p className="text-xs text-slate-600">
+            <h2 className="font-serif-display text-lg font-bold text-[#0F172A]">Service Categories</h2>
+            <p className="text-xs text-[#475569]">
               Add new marketplace categories or deactivate unused ones without affecting past
               bookings.
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-          {categories.length} total
+        <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-semibold tabular-nums text-[#475569]">
+          {totalCount} total
         </span>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-4 sm:p-5"
+        className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5"
         noValidate
       >
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#064E3B]">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#0F1E33]">
           <FolderPlus className="h-4 w-4" aria-hidden="true" />
           <span>Add New Category</span>
         </div>
@@ -158,41 +177,43 @@ export function CategoryManager({
       </form>
 
       {categories.length === 0 ? (
-        <p className="text-sm text-slate-600">No service categories found.</p>
+        <EmptyState
+          icon={<Layers className="h-6 w-6" />}
+          title="No service categories found"
+          description="Use the form above to add your first marketplace service category."
+        />
       ) : (
-        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200/80 bg-white">
+        <div className="divide-y divide-[#E5E3DC] overflow-hidden rounded-xl border border-[#E5E3DC] bg-white">
           {categories.map((category) => (
             <div
               key={category.id}
-              className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[#EBF0F6]/45 sm:flex-row sm:items-center"
             >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-semibold text-[#0F172A]">{category.name}</h3>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
-                    {category.slug}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      category.activeStatus
-                        ? 'bg-[#D1FAE5] text-[#064E3B]'
-                        : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {category.activeStatus ? 'Active' : 'Inactive'}
-                  </span>
+              <div className="flex min-w-0 items-start gap-3">
+                <CategoryIcon category={category.slug || category.name} size="md" />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="break-words text-sm font-semibold text-[#0F172A]">
+                      {category.name}
+                    </h3>
+                    <span className="rounded-md bg-[#F1F5F9] px-2 py-0.5 font-mono text-xs text-[#475569]">
+                      {category.slug}
+                    </span>
+                    <StatusBadge status={category.activeStatus ? 'Active' : 'Inactive'} />
+                  </div>
+                  <p className="break-words text-sm text-[#475569]">{category.description}</p>
+                  <p className="text-xs tabular-nums text-[#475569]">
+                    {category.providerCount}{' '}
+                    {category.providerCount === 1 ? 'provider' : 'providers'} assigned
+                  </p>
                 </div>
-                <p className="text-sm text-slate-600">{category.description}</p>
-                <p className="text-xs text-slate-500">
-                  {category.providerCount}{' '}
-                  {category.providerCount === 1 ? 'provider' : 'providers'} assigned
-                </p>
               </div>
 
-              <div className="flex shrink-0 items-center">
+              <div className="flex w-full shrink-0 items-center sm:w-auto">
                 <Button
                   type="button"
                   size="sm"
+                  className="w-full sm:w-auto"
                   variant={category.activeStatus ? 'danger' : 'secondary'}
                   isLoading={updatingId === category.id}
                   onClick={() => void handleToggleClick(category)}
@@ -204,6 +225,14 @@ export function CategoryManager({
             </div>
           ))}
         </div>
+      )}
+
+      {pagination && onPageChange && (
+        <Pagination
+          pagination={pagination}
+          onPageChange={onPageChange}
+          isLoading={isLoading}
+        />
       )}
 
       <ConfirmModal

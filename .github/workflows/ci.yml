@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hsm_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hsm_ci_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/hsm_ci_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/hsm_ci_test
+      JWT_SECRET: ci-test-jwt-secret-key-at-least-32-chars-long
+      CLIENT_ORIGIN: http://localhost:5173
+      PORT: '5000'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Push Prisma schema to CI PostgreSQL
+        # Switch to `npx prisma migrate deploy` once PostgreSQL migrations are generated in prisma/migrations/.
+        run: npx prisma db push --force-reset
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run server test suite
+        run: npm test
+
+      - name: Build server bundle
+        run: npm run build
+
+  client:
+    name: Client Typecheck, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install client dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run client test suite
+        run: npm test -- --no-file-parallelism
+
+      - name: Build client production bundle
+        run: npm run build

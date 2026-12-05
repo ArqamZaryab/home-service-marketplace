@@ -2,22 +2,29 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedCategories } from '../../prisma/seed';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
+import {
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+  extractAuthCookie,
+} from '../helpers/testAuth';
 import { createTestPrismaClient, ensureTestDatabaseSchema } from '../helpers/testDb';
 
 async function registerUser(
   name: string,
   email: string,
   role: 'CUSTOMER' | 'PROVIDER'
-): Promise<{ token: string; userId: string }> {
-  const res = await request(app).post('/api/v1/auth/register').send({
-    name,
-    email,
-    password: 'Password123',
-    role,
-  });
+): Promise<{ cookie: string; userId: string }> {
+  const res = await request(app)
+    .post('/api/v1/auth/register')
+    .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+    .send({
+      name,
+      email,
+      password: 'Password123',
+      role,
+    });
   return {
-    token: res.body.data.token as string,
+    cookie: extractAuthCookie(res),
     userId: res.body.data.user.id as string,
   };
 }
@@ -41,7 +48,6 @@ describe('Ratings & Reviews API Integration (M4)', () => {
 
   afterAll(async () => {
     await db.$disconnect();
-    await prisma.$disconnect();
   });
 
   async function setupProviderAndRequests() {
@@ -52,7 +58,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
 
     const profileRes = await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Licensed residential plumber with 10 years experience.',
@@ -63,10 +70,11 @@ describe('Ratings & Reviews API Integration (M4)', () => {
       });
     const providerProfileId = profileRes.body.data.provider.id as string;
 
-    const createReq = async (token: string, desc: string) => {
+    const createReq = async (cookie: string, desc: string) => {
       const res = await request(app)
         .post('/api/v1/requests')
-        .set('Authorization', `Bearer ${token}`)
+        .set('Cookie', cookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
         .send({
           providerId: providerProfileId,
           serviceDescription: desc,
@@ -77,18 +85,20 @@ describe('Ratings & Reviews API Integration (M4)', () => {
       return res.body.data.request.id as string;
     };
 
-    const pendingReqId = await createReq(customer1.token, 'Pending tap repair request.');
-    const completedReq1Id = await createReq(customer1.token, 'Completed sink leak repair.');
-    const completedReq2Id = await createReq(customer2.token, 'Completed drain cleanup job.');
+    const pendingReqId = await createReq(customer1.cookie, 'Pending tap repair request.');
+    const completedReq1Id = await createReq(customer1.cookie, 'Completed sink leak repair.');
+    const completedReq2Id = await createReq(customer2.cookie, 'Completed drain cleanup job.');
 
     for (const reqId of [completedReq1Id, completedReq2Id]) {
       await request(app)
         .patch(`/api/v1/requests/${reqId}/status`)
-        .set('Authorization', `Bearer ${provider.token}`)
+        .set('Cookie', provider.cookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
         .send({ status: 'ACCEPTED' });
       await request(app)
         .patch(`/api/v1/requests/${reqId}/status`)
-        .set('Authorization', `Bearer ${provider.token}`)
+        .set('Cookie', provider.cookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
         .send({ status: 'COMPLETED' });
     }
 
@@ -117,7 +127,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Reject review on non-completed request (409)
     const pendingAttempt = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: pendingReqId,
         rating: 5,
@@ -128,7 +139,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Reject review on another customer's request (403)
     const otherUserAttempt = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq2Id,
         rating: 5,
@@ -139,7 +151,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Provider cannot submit a review (403)
     const providerAttempt = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq1Id,
         rating: 5,
@@ -150,7 +163,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Customer 1 submits review on own COMPLETED request -> 201
     const review1Res = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq1Id,
         rating: 5,
@@ -167,7 +181,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Duplicate review on same request -> 409
     const duplicateRes = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq1Id,
         rating: 4,
@@ -178,7 +193,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Customer 2 submits 4-star review on own COMPLETED request -> average becomes 4.5
     const review2Res = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer2.token}`)
+      .set('Cookie', customer2.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq2Id,
         rating: 4,
@@ -191,12 +207,21 @@ describe('Ratings & Reviews API Integration (M4)', () => {
       `/api/v1/providers/${providerProfileId}/reviews`
     );
     expect(publicReviews.status).toBe(200);
-    expect(publicReviews.body.data.reviews).toHaveLength(2);
+    expect(publicReviews.body.data.items).toHaveLength(2);
+    expect(publicReviews.body.data.pagination.total).toBe(2);
     expect(JSON.stringify(publicReviews.body)).not.toContain('alice@example.com');
     expect(JSON.stringify(publicReviews.body)).not.toContain('Private Home Address 77');
     expect(JSON.stringify(publicReviews.body)).not.toContain('0321-5550000');
 
-    // Provider detail endpoint reflects dynamic averageRating & reviewCount
+    // Both GET /providers and GET /providers/:id reflect dynamic SQL groupBy rating summary
+    const providerSearchRes = await request(app).get('/api/v1/providers');
+    expect(providerSearchRes.status).toBe(200);
+    expect(providerSearchRes.body.data.items[0]).toMatchObject({
+      id: providerProfileId,
+      averageRating: 4.5,
+      reviewCount: 2,
+    });
+
     const providerDetail = await request(app).get(`/api/v1/providers/${providerProfileId}`);
     expect(providerDetail.status).toBe(200);
     expect(providerDetail.body.data.provider.averageRating).toBe(4.5);
@@ -205,8 +230,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Customer requests endpoint includes the linked review summary
     const mineRes = await request(app)
       .get('/api/v1/requests/mine')
-      .set('Authorization', `Bearer ${customer1.token}`);
-    const completedItem = mineRes.body.data.requests.find(
+      .set('Cookie', customer1.cookie);
+    const completedItem = mineRes.body.data.items.find(
       (r: { id: string }) => r.id === completedReq1Id
     );
     expect(completedItem.review).toMatchObject({
@@ -221,7 +246,8 @@ describe('Ratings & Reviews API Integration (M4)', () => {
 
     const created = await request(app)
       .post('/api/v1/reviews')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         requestId: completedReq1Id,
         rating: 3,
@@ -232,31 +258,43 @@ describe('Ratings & Reviews API Integration (M4)', () => {
     // Customer 2 cannot edit or delete Customer 1's review (403)
     const forbiddenEdit = await request(app)
       .patch(`/api/v1/reviews/${reviewId}`)
-      .set('Authorization', `Bearer ${customer2.token}`)
+      .set('Cookie', customer2.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ rating: 1, comment: 'Tampered comment.' });
     expect(forbiddenEdit.status).toBe(403);
 
     const forbiddenDelete = await request(app)
       .delete(`/api/v1/reviews/${reviewId}`)
-      .set('Authorization', `Bearer ${customer2.token}`);
+      .set('Cookie', customer2.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE);
     expect(forbiddenDelete.status).toBe(403);
 
     // Customer 1 edits rating to 5
     const editRes = await request(app)
       .patch(`/api/v1/reviews/${reviewId}`)
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ rating: 5, comment: 'Updated: excellent follow-up!' });
     expect(editRes.status).toBe(200);
     expect(editRes.body.data.review.rating).toBe(5);
 
+    const afterEditList = await request(app).get('/api/v1/providers');
+    expect(afterEditList.body.data.items[0].averageRating).toBe(5);
+    expect(afterEditList.body.data.items[0].reviewCount).toBe(1);
+
     const afterEditDetail = await request(app).get(`/api/v1/providers/${providerProfileId}`);
     expect(afterEditDetail.body.data.provider.averageRating).toBe(5);
 
-    // Customer 1 deletes review -> provider rating resets to null / 0
+    // Customer 1 deletes review -> provider rating resets to null / 0 across list and detail
     const deleteRes = await request(app)
       .delete(`/api/v1/reviews/${reviewId}`)
-      .set('Authorization', `Bearer ${customer1.token}`);
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE);
     expect(deleteRes.status).toBe(200);
+
+    const afterDeleteList = await request(app).get('/api/v1/providers');
+    expect(afterDeleteList.body.data.items[0].averageRating).toBeNull();
+    expect(afterDeleteList.body.data.items[0].reviewCount).toBe(0);
 
     const afterDeleteDetail = await request(app).get(`/api/v1/providers/${providerProfileId}`);
     expect(afterDeleteDetail.body.data.provider.averageRating).toBeNull();

@@ -1,10 +1,20 @@
 import { ConflictError, NotFoundError } from '../../utils/errors';
 import {
+  buildPaginationMeta,
+  getSkipTake,
+  type PaginatedResult,
+} from '../../utils/pagination';
+import {
   adminRepository,
   type AdminCategoryRecord,
   type AdminProviderRecord,
 } from './admin.repository';
-import type { CreateCategoryInput, UpdateCategoryInput } from './admin.schema';
+import type {
+  AdminCategoriesQuery,
+  AdminProvidersQuery,
+  CreateCategoryInput,
+  UpdateCategoryInput,
+} from './admin.schema';
 
 export interface AdminCategoryDto {
   id: string;
@@ -76,9 +86,15 @@ function mapProvider(record: AdminProviderRecord): AdminProviderListingDto {
 }
 
 export const adminService = {
-  async listCategories(): Promise<AdminCategoryDto[]> {
-    const records = await adminRepository.findAllCategories();
-    return records.map(mapCategory);
+  async listCategories(
+    query: AdminCategoriesQuery = { page: 1, limit: 20 }
+  ): Promise<PaginatedResult<AdminCategoryDto>> {
+    const { skip, take } = getSkipTake(query.page, query.limit);
+    const [records, total] = await adminRepository.findCategoriesPaginated(skip, take);
+    return {
+      items: records.map(mapCategory),
+      pagination: buildPaginationMeta(total, query.page, query.limit),
+    };
   },
 
   async createCategory(input: CreateCategoryInput): Promise<AdminCategoryDto> {
@@ -130,9 +146,19 @@ export const adminService = {
     return mapCategory(updated);
   },
 
-  async listProviders(): Promise<AdminProviderListingDto[]> {
-    const records = await adminRepository.findAllProviders();
-    return records.map(mapProvider);
+  async listProviders(
+    query: AdminProvidersQuery = { page: 1, limit: 20, status: 'ALL' }
+  ): Promise<PaginatedResult<AdminProviderListingDto>> {
+    const { skip, take } = getSkipTake(query.page, query.limit);
+    const [records, total] = await adminRepository.findProvidersPaginated(
+      { q: query.q, status: query.status },
+      skip,
+      take
+    );
+    return {
+      items: records.map(mapProvider),
+      pagination: buildPaginationMeta(total, query.page, query.limit),
+    };
   },
 
   async updateProviderStatus(

@@ -9,7 +9,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-slate-600">
+      <div className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-[#475569]">
         <Spinner size="md" label="Restoring session" />
         <span>Verifying session...</span>
       </div>

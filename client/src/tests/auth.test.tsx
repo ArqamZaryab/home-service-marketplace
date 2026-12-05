@@ -47,14 +47,24 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     window.history.pushState({}, '', '/login');
 
     let resolveLogin!: (value: Response) => void;
-    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveLogin = resolve;
-        })
-    );
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({ success: false, message: 'Authentication token is missing.' }, 401)
+        );
+      }
+      return new Promise<Response>((resolve) => {
+        resolveLogin = resolve;
+      });
+    });
 
     render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(
+      screen.queryByText('Your session has expired. Please sign in again.')
+    ).not.toBeInTheDocument();
 
     // Submit empty form -> inline validation errors
     await user.click(screen.getByRole('button', { name: /sign in/i }));
@@ -67,6 +77,11 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(screen.getByRole('button', { name: /sign in/i })).toBeDisabled();
+    const loginCallInit = fetchMock.mock.calls.find(([input]) =>
+      input.toString().endsWith('/auth/login')
+    )?.[1];
+    expect(loginCallInit?.credentials).toBe('include');
+    expect(new Headers(loginCallInit?.headers).get('X-Requested-With')).toBe('XMLHttpRequest');
 
     resolveLogin(
       jsonResponse(
@@ -87,17 +102,26 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     const user = userEvent.setup();
     window.history.pushState({}, '', '/register');
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      jsonResponse(
-        {
-          success: false,
-          message: 'An account with this email already exists.',
-        },
-        409
-      )
-    );
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({ success: false, message: 'Authentication token is missing.' }, 401)
+        );
+      }
+      return Promise.resolve(
+        jsonResponse(
+          {
+            success: false,
+            message: 'An account with this email already exists.',
+          },
+          409
+        )
+      );
+    });
 
     render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/full name/i), 'A');
     await user.type(screen.getByLabelText(/email address/i), 'bad-email');
@@ -119,7 +143,7 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     await user.type(screen.getByLabelText(/^password/i), 'Password123');
     await user.clear(screen.getByLabelText(/confirm password/i));
     await user.type(screen.getByLabelText(/confirm password/i), 'Password123');
-    await user.click(screen.getByRole('radio', { name: /service provider/i }));
+    await user.click(screen.getByRole('radio', { name: /service specialist/i }));
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
@@ -129,9 +153,8 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     });
   });
 
-  it('restores session across refresh, renders role-based nav, and enforces RoleGuard', async () => {
+  it('restores cookie session across refresh, sends credentials + CSRF header, never stores tokens in localStorage, and enforces RoleGuard', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'valid-jwt-token');
     window.history.pushState({}, '', '/provider');
 
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
@@ -154,6 +177,15 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
           })
         );
       }
+      if (url.endsWith('/auth/login')) {
+        return Promise.resolve(
+          jsonResponse({
+            success: true,
+            message: 'Signed in successfully.',
+            data: { user: sampleProvider },
+          })
+        );
+      }
       return Promise.resolve(
         jsonResponse({
           success: true,
@@ -171,23 +203,25 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
     });
     expect(screen.getByRole('link', { name: 'Customer Dashboard' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Provider Workspace' })).not.toBeInTheDocument();
+    const meCallInit = fetchMock.mock.calls.find(([input]) =>
+      input.toString().endsWith('/auth/me')
+    )?.[1];
+    expect(meCallInit?.credentials).toBe('include');
 
     // Sign out clears session and returns to Sign In
     await user.click(screen.getByRole('button', { name: /sign out/i }));
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Sign In' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     });
+    const logoutCallInit = fetchMock.mock.calls.find(([input]) =>
+      input.toString().endsWith('/auth/logout')
+    )?.[1];
+    expect(logoutCallInit?.credentials).toBe('include');
+    expect(new Headers(logoutCallInit?.headers).get('X-Requested-With')).toBe('XMLHttpRequest');
     expect(window.localStorage.getItem('hsm_auth_token')).toBeNull();
+    expect(window.localStorage.getItem('hsm_access_token')).toBeNull();
 
-    // Provider sign-in renders Provider Workspace link & page
-    fetchMock.mockResolvedValueOnce(
-      jsonResponse({
-        success: true,
-        message: 'Signed in successfully.',
-        data: { user: sampleProvider, token: 'prov-token' },
-      })
-    );
-
+    // Provider sign-in renders Provider Workspace link & page without touching localStorage
     await user.type(screen.getByLabelText(/email address/i), 'bob@example.com');
     await user.type(screen.getByLabelText(/password/i), 'Password123');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
@@ -196,5 +230,7 @@ describe('Authentication UI & Role-Based Access (M1)', () => {
       expect(screen.getByRole('heading', { name: 'Provider Workspace' })).toBeInTheDocument();
     });
     expect(screen.getByRole('link', { name: 'Provider Workspace' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('hsm_auth_token')).toBeNull();
+    expect(window.localStorage.getItem('hsm_access_token')).toBeNull();
   });
 });

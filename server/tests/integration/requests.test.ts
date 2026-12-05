@@ -2,22 +2,29 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedCategories } from '../../prisma/seed';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
+import {
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+  extractAuthCookie,
+} from '../helpers/testAuth';
 import { createTestPrismaClient, ensureTestDatabaseSchema } from '../helpers/testDb';
 
 async function registerUser(
   name: string,
   email: string,
   role: 'CUSTOMER' | 'PROVIDER'
-): Promise<{ token: string; userId: string }> {
-  const res = await request(app).post('/api/v1/auth/register').send({
-    name,
-    email,
-    password: 'Password123',
-    role,
-  });
+): Promise<{ cookie: string; userId: string }> {
+  const res = await request(app)
+    .post('/api/v1/auth/register')
+    .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+    .send({
+      name,
+      email,
+      password: 'Password123',
+      role,
+    });
   return {
-    token: res.body.data.token as string,
+    cookie: extractAuthCookie(res),
     userId: res.body.data.user.id as string,
   };
 }
@@ -40,7 +47,6 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
 
   afterAll(async () => {
     await db.$disconnect();
-    await prisma.$disconnect();
   });
 
   async function createActiveProvider(name: string, email: string) {
@@ -48,7 +54,8 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     const account = await registerUser(name, email, 'PROVIDER');
     const profRes = await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${account.token}`)
+      .set('Cookie', account.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Experienced plumber for residential repairs.',
@@ -73,7 +80,8 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // Provider cannot create a customer service request
     const providerCreateRes = await request(app)
       .post('/api/v1/requests')
-      .set('Authorization', `Bearer ${provider1.token}`)
+      .set('Cookie', provider1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         providerId: provider2.providerProfileId,
         serviceDescription: 'Providers cannot submit requests as customers.',
@@ -86,7 +94,8 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // Customer creates request
     const createRes = await request(app)
       .post('/api/v1/requests')
-      .set('Authorization', `Bearer ${customer1.token}`)
+      .set('Cookie', customer1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         providerId: provider1.providerProfileId,
         serviceDescription: 'Bathroom tap is leaking continuously.',
@@ -109,25 +118,25 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // Owning customer and assigned provider can view private address/phone
     const custView = await request(app)
       .get(`/api/v1/requests/${requestId}`)
-      .set('Authorization', `Bearer ${customer1.token}`);
+      .set('Cookie', customer1.cookie);
     expect(custView.status).toBe(200);
     expect(custView.body.data.request.serviceAddress).toBe('House 42, Street 8, DHA Phase 5');
 
     const provView = await request(app)
       .get(`/api/v1/requests/${requestId}`)
-      .set('Authorization', `Bearer ${provider1.token}`);
+      .set('Cookie', provider1.cookie);
     expect(provView.status).toBe(200);
     expect(provView.body.data.request.serviceAddress).toBe('House 42, Street 8, DHA Phase 5');
 
     // Unrelated customer or provider receives 403
     const otherCustView = await request(app)
       .get(`/api/v1/requests/${requestId}`)
-      .set('Authorization', `Bearer ${customer2.token}`);
+      .set('Cookie', customer2.cookie);
     expect(otherCustView.status).toBe(403);
 
     const otherProvView = await request(app)
       .get(`/api/v1/requests/${requestId}`)
-      .set('Authorization', `Bearer ${provider2.token}`);
+      .set('Cookie', provider2.cookie);
     expect(otherProvView.status).toBe(403);
 
     // Unauthenticated returns 401
@@ -137,15 +146,17 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // GET /requests/mine is scoped to each role/user
     const cust1Mine = await request(app)
       .get('/api/v1/requests/mine')
-      .set('Authorization', `Bearer ${customer1.token}`);
+      .set('Cookie', customer1.cookie);
     expect(cust1Mine.status).toBe(200);
-    expect(cust1Mine.body.data.requests).toHaveLength(1);
+    expect(cust1Mine.body.data.items).toHaveLength(1);
+    expect(cust1Mine.body.data.pagination.total).toBe(1);
 
     const cust2Mine = await request(app)
       .get('/api/v1/requests/mine')
-      .set('Authorization', `Bearer ${customer2.token}`);
+      .set('Cookie', customer2.cookie);
     expect(cust2Mine.status).toBe(200);
-    expect(cust2Mine.body.data.requests).toHaveLength(0);
+    expect(cust2Mine.body.data.items).toHaveLength(0);
+    expect(cust2Mine.body.data.pagination.total).toBe(0);
 
     // Public provider endpoints never leak customer serviceAddress or request contact info
     const publicProviders = await request(app).get('/api/v1/providers');
@@ -163,7 +174,8 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
 
     const r1 = await request(app)
       .post('/api/v1/requests')
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         providerId: provider.providerProfileId,
         serviceDescription: 'Kitchen sink drain is blocked.',
@@ -176,41 +188,47 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // Customer cannot Accept or Complete (403)
     const custAccept = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'ACCEPTED' });
     expect(custAccept.status).toBe(403);
 
     const custComplete = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'COMPLETED' });
     expect(custComplete.status).toBe(403);
 
     // Provider cannot Cancel on behalf of customer (403)
     const provCancel = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'CANCELLED' });
     expect(provCancel.status).toBe(403);
 
     // Provider cannot complete before accepting (409)
     const earlyComplete = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'COMPLETED' });
     expect(earlyComplete.status).toBe(409);
 
     // Provider accepts -> PENDING -> ACCEPTED -> COMPLETED
     const acceptRes = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'ACCEPTED' });
     expect(acceptRes.status).toBe(200);
     expect(acceptRes.body.data.request.status).toBe('ACCEPTED');
 
     const completeRes = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'COMPLETED' });
     expect(completeRes.status).toBe(200);
     expect(completeRes.body.data.request.status).toBe('COMPLETED');
@@ -218,14 +236,16 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
     // Terminal COMPLETED request cannot be cancelled (409)
     const postCompleteCancel = await request(app)
       .patch(`/api/v1/requests/${req1Id}/status`)
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'CANCELLED' });
     expect(postCompleteCancel.status).toBe(409);
 
     // Second request: Customer cancels PENDING request
     const r2 = await request(app)
       .post('/api/v1/requests')
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         providerId: provider.providerProfileId,
         serviceDescription: 'Install new water filter.',
@@ -237,9 +257,44 @@ describe('Service Requests Workflow, Privacy & RBAC API Integration (M3)', () =>
 
     const cancelRes = await request(app)
       .patch(`/api/v1/requests/${req2Id}/status`)
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({ status: 'CANCELLED' });
     expect(cancelRes.status).toBe(200);
     expect(cancelRes.body.data.request.status).toBe('CANCELLED');
+  });
+
+  it('handles concurrent PATCH /requests/:id/status transitions atomically (one 200, one 409)', async () => {
+    const customer = await registerUser('Alice Customer', 'alice.race@example.com', 'CUSTOMER');
+    const provider = await createActiveProvider('Bob Plumber', 'bob.race@example.com');
+
+    const created = await request(app)
+      .post('/api/v1/requests')
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({
+        providerId: provider.providerProfileId,
+        serviceDescription: 'Leaking pipe race condition test.',
+        preferredTime: 'Tomorrow 9:00 AM',
+        contactPhone: '0321-5556677',
+        serviceAddress: 'House 20, Street 3',
+      });
+    const requestId = created.body.data.request.id as string;
+
+    const [cancelRes, acceptRes] = await Promise.all([
+      request(app)
+        .patch(`/api/v1/requests/${requestId}/status`)
+        .set('Cookie', customer.cookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+        .send({ status: 'CANCELLED' }),
+      request(app)
+        .patch(`/api/v1/requests/${requestId}/status`)
+        .set('Cookie', provider.cookie)
+        .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+        .send({ status: 'ACCEPTED' }),
+    ]);
+
+    const statuses = [cancelRes.status, acceptRes.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([200, 409]);
   });
 });

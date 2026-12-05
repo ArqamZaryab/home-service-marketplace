@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { env } from '../config/env';
 import { ServiceUnavailableError } from './errors';
+import { logger } from './logger';
 
 export interface SendPasswordResetEmailParams {
   to: string;
@@ -39,8 +40,13 @@ export const mailer = {
    */
   assertConfigured(): void {
     if (!isEmailServiceConfigured()) {
+      if (env.NODE_ENV !== 'test') {
+        logger.error(
+          'Password reset email service is not configured. Set RESEND_API_KEY and EMAIL_FROM in server/.env.'
+        );
+      }
       throw new ServiceUnavailableError(
-        'Password reset email service is not configured. Set RESEND_API_KEY and EMAIL_FROM in server/.env.'
+        'Password reset is currently unavailable. Please contact support.'
       );
     }
   },
@@ -83,7 +89,10 @@ export const mailer = {
 
     if (error) {
       if (env.NODE_ENV !== 'test') {
-        console.error('Resend password reset delivery failed:', error.name, error.message);
+        logger.error(
+          { errorName: error.name, errorMessage: error.message },
+          'Resend password reset delivery failed'
+        );
       }
       throw new ServiceUnavailableError(
         'Unable to send password reset email right now. Please try again later.'

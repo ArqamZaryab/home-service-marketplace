@@ -1,6 +1,20 @@
 import { z } from 'zod';
+import { createPaginationQuerySchema } from '../../utils/pagination';
 
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const optionalQueryParam = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value && value.length > 0 ? value : undefined));
+
+export const adminCategoriesQuerySchema = createPaginationQuerySchema(20);
+
+export const adminProvidersQuerySchema = createPaginationQuerySchema(20).extend({
+  q: optionalQueryParam,
+  status: z.enum(['ALL', 'ACTIVE', 'INACTIVE']).default('ALL'),
+});
 
 export const categoryIdParamsSchema = z.object({
   id: z.string().trim().min(1, 'Category ID is required.'),
@@ -67,6 +81,8 @@ export const updateProviderStatusSchema = z.object({
   activeStatus: z.boolean(),
 });
 
+export type AdminCategoriesQuery = z.infer<typeof adminCategoriesQuerySchema>;
+export type AdminProvidersQuery = z.infer<typeof adminProvidersQuerySchema>;
 export type CreateCategoryInput = z.infer<typeof createCategorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type UpdateProviderStatusInput = z.infer<typeof updateProviderStatusSchema>;

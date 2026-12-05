@@ -1,5 +1,29 @@
-import type { PasswordResetToken, User, UserRole } from '@prisma/client';
+import type { PasswordResetToken, Prisma, User, UserRole } from '@prisma/client';
 import { prisma } from '../../config/prisma';
+
+export const publicUserSelect = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  role: true,
+  accountStatus: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.UserSelect;
+
+export const authSessionUserSelect = {
+  ...publicUserSelect,
+  tokenVersion: true,
+} satisfies Prisma.UserSelect;
+
+export type PublicUserRecord = Prisma.UserGetPayload<{
+  select: typeof publicUserSelect;
+}>;
+
+export type AuthSessionUserRecord = Prisma.UserGetPayload<{
+  select: typeof authSessionUserSelect;
+}>;
 
 export interface CreateUserRecordInput {
   name: string;
@@ -17,19 +41,30 @@ export interface PasswordResetTokenWithUser extends PasswordResetToken {
 }
 
 export const authRepository = {
+  /**
+   * Fetches full User (including passwordHash) strictly for login credential verification.
+   */
   findByEmail(email: string): Promise<User | null> {
     return prisma.user.findUnique({
       where: { email },
     });
   },
 
-  findById(id: string): Promise<User | null> {
+  findById(id: string): Promise<PublicUserRecord | null> {
     return prisma.user.findUnique({
       where: { id },
+      select: publicUserSelect,
     });
   },
 
-  createUser(input: CreateUserRecordInput): Promise<User> {
+  findSessionById(id: string): Promise<AuthSessionUserRecord | null> {
+    return prisma.user.findUnique({
+      where: { id },
+      select: authSessionUserSelect,
+    });
+  },
+
+  createUser(input: CreateUserRecordInput): Promise<AuthSessionUserRecord> {
     return prisma.user.create({
       data: {
         name: input.name,
@@ -37,6 +72,16 @@ export const authRepository = {
         phone: input.phone ?? null,
         passwordHash: input.passwordHash,
         role: input.role,
+      },
+      select: authSessionUserSelect,
+    });
+  },
+
+  async incrementTokenVersion(userId: string): Promise<void> {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        tokenVersion: { increment: 1 },
       },
     });
   },
@@ -110,7 +155,10 @@ export const authRepository = {
 
       await tx.user.update({
         where: { id: params.userId },
-        data: { passwordHash: params.passwordHash },
+        data: {
+          passwordHash: params.passwordHash,
+          tokenVersion: { increment: 1 },
+        },
       });
 
       await tx.passwordResetToken.deleteMany({

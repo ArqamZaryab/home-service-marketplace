@@ -69,27 +69,49 @@ export const requestsRepository = {
     });
   },
 
-  findByCustomerId(customerId: string): Promise<ServiceRequestWithRelations[]> {
-    return prisma.serviceRequest.findMany({
-      where: { customerId },
-      include: requestInclude,
-      orderBy: [{ createdAt: 'desc' }],
-    });
+  findByCustomerIdPaginated(
+    customerId: string,
+    skip: number,
+    take: number
+  ): Promise<[ServiceRequestWithRelations[], number]> {
+    return prisma.$transaction([
+      prisma.serviceRequest.findMany({
+        where: { customerId },
+        include: requestInclude,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+      prisma.serviceRequest.count({ where: { customerId } }),
+    ]);
   },
 
-  findByProviderId(providerId: string): Promise<ServiceRequestWithRelations[]> {
-    return prisma.serviceRequest.findMany({
-      where: { providerId },
-      include: requestInclude,
-      orderBy: [{ createdAt: 'desc' }],
-    });
+  findByProviderIdPaginated(
+    providerId: string,
+    skip: number,
+    take: number
+  ): Promise<[ServiceRequestWithRelations[], number]> {
+    return prisma.$transaction([
+      prisma.serviceRequest.findMany({
+        where: { providerId },
+        include: requestInclude,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip,
+        take,
+      }),
+      prisma.serviceRequest.count({ where: { providerId } }),
+    ]);
   },
 
-  updateStatus(id: string, status: RequestStatus): Promise<ServiceRequestWithRelations> {
-    return prisma.serviceRequest.update({
-      where: { id },
-      data: { status },
-      include: requestInclude,
+  async updateStatusIfCurrent(
+    id: string,
+    expectedStatus: RequestStatus,
+    nextStatus: RequestStatus
+  ): Promise<boolean> {
+    const result = await prisma.serviceRequest.updateMany({
+      where: { id, status: expectedStatus },
+      data: { status: nextStatus },
     });
+    return result.count === 1;
   },
 };

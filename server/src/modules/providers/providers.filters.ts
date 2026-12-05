@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { caseInsensitiveContains } from '../../utils/prismaFilters';
 import type { ProviderSearchQuery } from './providers.schema';
 
 /**
@@ -6,7 +7,7 @@ import type { ProviderSearchQuery } from './providers.schema';
  * along with optional category, service area, and keyword filters.
  */
 export function buildProviderSearchWhere(
-  filters: ProviderSearchQuery
+  filters: Pick<ProviderSearchQuery, 'category' | 'area' | 'q'>
 ): Prisma.ProviderProfileWhereInput {
   const andConditions: Prisma.ProviderProfileWhereInput[] = [
     { activeStatus: true },
@@ -31,19 +32,20 @@ export function buildProviderSearchWhere(
   const area = filters.area?.trim();
   if (area) {
     andConditions.push({
-      serviceArea: { contains: area },
+      serviceArea: caseInsensitiveContains(area),
     });
   }
 
   const keyword = filters.q?.trim();
   if (keyword) {
+    const keywordFilter = caseInsensitiveContains(keyword);
     andConditions.push({
       OR: [
-        { user: { name: { contains: keyword } } },
-        { servicesOffered: { contains: keyword } },
-        { bioDescription: { contains: keyword } },
-        { serviceArea: { contains: keyword } },
-        { category: { name: { contains: keyword } } },
+        { user: { name: keywordFilter } },
+        { servicesOffered: keywordFilter },
+        { bioDescription: keywordFilter },
+        { serviceArea: keywordFilter },
+        { category: { name: keywordFilter } },
       ],
     });
   }

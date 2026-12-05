@@ -12,17 +12,17 @@ const AVAILABILITY_META: Record<
 > = {
   AVAILABLE: {
     label: 'Available',
-    classes: 'border-emerald-300 bg-[#D1FAE5]/80 text-[#064E3B]',
+    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
     icon: CheckCircle2,
   },
   BUSY: {
     label: 'Busy',
-    classes: 'border-amber-300 bg-amber-50 text-amber-900',
+    classes: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
     icon: Clock,
   },
   UNAVAILABLE: {
     label: 'Unavailable',
-    classes: 'border-slate-300 bg-slate-100 text-slate-700',
+    classes: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]',
     icon: PauseCircle,
   },
 };

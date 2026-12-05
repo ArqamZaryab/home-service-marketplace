@@ -4,6 +4,8 @@ import { requireRole } from '../../middleware/requireRole';
 import { validate } from '../../middleware/validate';
 import { adminController } from './admin.controller';
 import {
+  adminCategoriesQuerySchema,
+  adminProvidersQuerySchema,
   categoryIdParamsSchema,
   createCategorySchema,
   providerIdParamsSchema,
@@ -16,7 +18,11 @@ const adminRouter = Router();
 // All admin endpoints require an authenticated ADMIN user.
 adminRouter.use(authenticate, requireRole('ADMIN'));
 
-adminRouter.get('/categories', adminController.listCategories);
+adminRouter.get(
+  '/categories',
+  validate(adminCategoriesQuerySchema, 'query'),
+  adminController.listCategories
+);
 adminRouter.post(
   '/categories',
   validate(createCategorySchema),
@@ -29,7 +35,11 @@ adminRouter.patch(
   adminController.updateCategory
 );
 
-adminRouter.get('/providers', adminController.listProviders);
+adminRouter.get(
+  '/providers',
+  validate(adminProvidersQuerySchema, 'query'),
+  adminController.listProviders
+);
 adminRouter.patch(
   '/providers/:id/status',
   validate(providerIdParamsSchema, 'params'),

@@ -1,19 +1,28 @@
 import { ClipboardList } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Pagination } from '../../../components/Pagination';
 import { PageContainer } from '../../../components/layout';
-import { Alert, Card, Spinner } from '../../../components/ui';
-import { useAuth } from '../../../context/AuthContext';
 import {
-  fetchMyRequests,
-  updateRequestStatus,
-} from '../../../services/requests.api';
+  Alert,
+  Button,
+  EmptyState,
+  RequestCardSkeleton,
+  useToast,
+} from '../../../components/ui';
+import { useAuth } from '../../../context/AuthContext';
+import { fetchMyRequests, updateRequestStatus } from '../../../services/requests.api';
+import type { PaginationMeta } from '../../../types/pagination.types';
 import type {
   RequestReviewSummary,
   ServiceRequest,
   UpdatableRequestStatus,
 } from '../../../types/request.types';
 import { RequestCard } from '../components/RequestCard';
+import {
+  RequestStatusTabs,
+  type RequestStatusTabValue,
+} from '../components/RequestStatusTabs';
 
 export interface CustomerRequestsPageProps {
   renderReviewSection?: (params: {
@@ -23,16 +32,28 @@ export interface CustomerRequestsPageProps {
   }) => ReactNode;
 }
 
+const EMPTY_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: 10,
+  total: 0,
+  totalPages: 0,
+  hasNextPage: false,
+  hasPrevPage: false,
+};
+
 export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPageProps) {
-  const { token } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const { showToast } = useToast();
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
+  const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<RequestStatusTabValue>('ALL');
+  const [pagination, setPagination] = useState<PaginationMeta>(EMPTY_PAGINATION);
   const [isLoading, setIsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token) {
+    if (!isAuthenticated) {
       return;
     }
 
@@ -40,11 +61,28 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
     setIsLoading(true);
     setErrorMessage(null);
 
-    fetchMyRequests(token)
+    fetchMyRequests(page > 1 ? { page } : {})
       .then((res) => {
-        if (active) {
-          setRequests(res.data.requests);
+        if (!active) {
+          return;
         }
+        const items = Array.isArray(res?.data?.items) ? res.data.items : [];
+        const meta = res?.data?.pagination ?? {
+          page,
+          limit: 10,
+          total: items.length,
+          totalPages: items.length > 0 ? 1 : 0,
+          hasNextPage: false,
+          hasPrevPage: page > 1,
+        };
+
+        if (items.length === 0 && page > 1) {
+          setPage((prev) => Math.max(1, prev - 1));
+          return;
+        }
+
+        setRequests(items);
+        setPagination(meta);
       })
       .catch((error: unknown) => {
         if (active) {
@@ -64,25 +102,30 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [isAuthenticated, page]);
 
   const handleUpdateStatus = async (
     requestId: string,
     nextStatus: UpdatableRequestStatus
   ) => {
-    if (!token) {
+    if (!isAuthenticated) {
       return;
     }
     setErrorMessage(null);
-    setFeedbackMessage(null);
     setUpdatingId(requestId);
 
     try {
-      const res = await updateRequestStatus(token, requestId, { status: nextStatus });
+      const res = await updateRequestStatus(requestId, { status: nextStatus });
       setRequests((prev) =>
         prev.map((item) => (item.id === requestId ? res.data.request : item))
       );
-      setFeedbackMessage('Service request status updated.');
+      showToast({
+        type: 'success',
+        message:
+          nextStatus === 'CANCELLED'
+            ? 'Service request cancelled.'
+            : 'Service request status updated.',
+      });
     } catch (error: unknown) {
       setErrorMessage(
         error instanceof Error
@@ -104,33 +147,45 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
         item.id === requestId ? { ...item, review: nextReview } : item
       )
     );
-    setFeedbackMessage(
-      nextReview ? 'Review saved successfully.' : 'Review deleted successfully.'
-    );
+    showToast({
+      type: 'success',
+      message: nextReview ? 'Review saved successfully.' : 'Review deleted successfully.',
+    });
   };
+
+  const filteredRequests =
+    statusFilter === 'ALL'
+      ? requests
+      : requests.filter((item) => item.status === statusFilter);
 
   return (
     <PageContainer className="py-8 sm:py-10">
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center rounded-full bg-[#D1FAE5]/75 px-3 py-1 text-xs font-semibold text-[#064E3B]">
+            <span className="inline-flex items-center rounded-full bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#0F1E33]">
               Customer Requests
             </span>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+            <h1 className="mt-1.5 font-serif-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
               My Service Requests
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Track request statuses and manage pending or accepted requests.
+            <p className="mt-1 text-sm text-[#475569]">
+              Follow every job from initial inquiry through completion and homeowner review.
             </p>
           </div>
           <Link
             to="/providers"
-            className="rounded-lg bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064E3B]"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B365D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
           >
             Find Providers
           </Link>
         </div>
+
+        <RequestStatusTabs
+          selected={statusFilter}
+          requests={requests}
+          onSelect={setStatusFilter}
+        />
 
         {errorMessage && (
           <Alert variant="error" title="Action Failed">
@@ -138,66 +193,81 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
           </Alert>
         )}
 
-        {feedbackMessage && (
-          <Alert variant="success" title="Updated">
-            {feedbackMessage}
-          </Alert>
-        )}
-
         {isLoading && (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-600">
-            <Spinner size="md" label="Loading service requests" />
-            <span>Loading your requests...</span>
+          <div role="status" aria-live="polite" className="space-y-4">
+            <span className="sr-only">Loading service requests...</span>
+            <RequestCardSkeleton />
+            <RequestCardSkeleton />
           </div>
         )}
 
         {!isLoading && !errorMessage && requests.length === 0 && (
-          <Card className="py-12 text-center">
-            <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D1FAE5]/65 text-[#064E3B]">
-              <ClipboardList className="h-6 w-6" aria-hidden="true" />
-            </div>
-            <h2 className="text-lg font-bold text-[#0F172A]">
-              No service requests yet
-            </h2>
-            <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-              Browse verified providers in your area to submit your first service request.
-            </p>
-            <div className="mt-5">
+          <EmptyState
+            icon={<ClipboardList className="h-6 w-6" />}
+            title="No service requests yet"
+            description="No service requests yet. Find a local specialist to book your first visit."
+            action={
               <Link
                 to="/providers"
-                className="inline-flex rounded-lg bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064E3B]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1B365D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
               >
                 Browse Providers
               </Link>
-            </div>
-          </Card>
+            }
+          />
         )}
 
-        {!isLoading && requests.length > 0 && (
+        {!isLoading && !errorMessage && requests.length > 0 && (
           <div className="space-y-4">
-            {requests.map((item) => (
-              <RequestCard
-                key={item.id}
-                request={item}
-                viewerRole="CUSTOMER"
-                isUpdating={updatingId === item.id}
-                onUpdateStatus={handleUpdateStatus}
-                renderReviewSection={
-                  item.status === 'COMPLETED' && renderReviewSection
-                    ? (req) =>
-                        renderReviewSection({
-                          request: req,
-                          onReviewChanged: (nextReview) =>
-                            handleReviewChanged(req.id, nextReview),
-                          onError: (msg) => {
-                            setFeedbackMessage(null);
-                            setErrorMessage(msg);
-                          },
-                        })
-                    : undefined
+            {statusFilter !== 'ALL' && (
+              <p className="text-xs text-[#475569]">
+                Showing {filteredRequests.length} {statusFilter.toLowerCase()} request
+                {filteredRequests.length === 1 ? '' : 's'} on the current page.
+              </p>
+            )}
+
+            {filteredRequests.length === 0 ? (
+              <EmptyState
+                icon={<ClipboardList className="h-6 w-6" />}
+                title="No requests match this status on the current page"
+                description="Switch back to All requests or check another page below."
+                action={
+                  <Button variant="secondary" onClick={() => setStatusFilter('ALL')}>
+                    Show All on Page
+                  </Button>
                 }
               />
-            ))}
+            ) : (
+              filteredRequests.map((item) => (
+                <RequestCard
+                  key={item.id}
+                  request={item}
+                  viewerRole="CUSTOMER"
+                  isUpdating={updatingId === item.id}
+                  onUpdateStatus={handleUpdateStatus}
+                  renderReviewSection={
+                    item.status === 'COMPLETED' && renderReviewSection
+                      ? (req) =>
+                          renderReviewSection({
+                            request: req,
+                            onReviewChanged: (nextReview) =>
+                              handleReviewChanged(req.id, nextReview),
+                            onError: (msg) => setErrorMessage(msg),
+                          })
+                      : undefined
+                  }
+                />
+              ))
+            )}
+
+            <Pagination
+              pagination={pagination}
+              onPageChange={(nextPage) => {
+                setStatusFilter('ALL');
+                setPage(nextPage);
+              }}
+              isLoading={isLoading}
+            />
           </div>
         )}
       </div>

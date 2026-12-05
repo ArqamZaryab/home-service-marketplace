@@ -1,12 +1,21 @@
 import { Prisma } from '@prisma/client';
 import { ConflictError, NotFoundError } from '../../utils/errors';
+import {
+  buildPaginationMeta,
+  getSkipTake,
+  type PaginatedResult,
+} from '../../utils/pagination';
 import { providersService } from '../providers/providers.service';
 import { requestsService } from '../requests/requests.service';
 import {
   reviewsRepository,
   type ReviewWithCustomer,
 } from './reviews.repository';
-import type { CreateReviewInput, UpdateReviewInput } from './reviews.schema';
+import type {
+  CreateReviewInput,
+  ReviewsListQuery,
+  UpdateReviewInput,
+} from './reviews.schema';
 import {
   assertReviewAuthorOwnership,
   assertReviewCreationEligibility,
@@ -69,10 +78,22 @@ export const reviewsService = {
     }
   },
 
-  async listProviderReviews(providerId: string): Promise<PublicReviewDto[]> {
+  async listProviderReviews(
+    providerId: string,
+    query: ReviewsListQuery = { page: 1, limit: 10 }
+  ): Promise<PaginatedResult<PublicReviewDto>> {
     await providersService.getPublicProviderById(providerId);
-    const reviews = await reviewsRepository.findByProviderId(providerId);
-    return reviews.map(toPublicReviewDto);
+    const { skip, take } = getSkipTake(query.page, query.limit);
+    const [reviews, total] = await reviewsRepository.findByProviderIdPaginated(
+      providerId,
+      skip,
+      take
+    );
+
+    return {
+      items: reviews.map(toPublicReviewDto),
+      pagination: buildPaginationMeta(total, query.page, query.limit),
+    };
   },
 
   async updateReview(

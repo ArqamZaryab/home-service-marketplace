@@ -1,29 +1,21 @@
 import { NotFoundError } from '../../utils/errors';
+import {
+  buildPaginationMeta,
+  getSkipTake,
+  type PaginatedResult,
+} from '../../utils/pagination';
 import { categoriesService } from '../categories/categories.service';
 import { buildProviderSearchWhere } from './providers.filters';
 import {
   providersRepository,
   type ProviderProfileWithRelations,
+  type ProviderRatingStats,
 } from './providers.repository';
 import type {
   ProviderSearchQuery,
   UpsertProviderProfileInput,
 } from './providers.schema';
 import type { ProviderOwnProfileDto, PublicProviderDto } from './providers.types';
-
-function computeRatingSummary(reviews: Array<{ rating: number }>): {
-  averageRating: number | null;
-  reviewCount: number;
-} {
-  const reviewCount = reviews.length;
-  if (reviewCount === 0) {
-    return { averageRating: null, reviewCount: 0 };
-  }
-
-  const total = reviews.reduce((sum, item) => sum + item.rating, 0);
-  const averageRating = Math.round((total / reviewCount) * 10) / 10;
-  return { averageRating, reviewCount };
-}
 
 function isProfileComplete(record: ProviderProfileWithRelations): boolean {
   return Boolean(
@@ -35,8 +27,13 @@ function isProfileComplete(record: ProviderProfileWithRelations): boolean {
   );
 }
 
-function toPublicProviderDto(record: ProviderProfileWithRelations): PublicProviderDto {
-  const { averageRating, reviewCount } = computeRatingSummary(record.reviews);
+function toPublicProviderDto(
+  record: ProviderProfileWithRelations,
+  ratingStats?: ProviderRatingStats
+): PublicProviderDto {
+  const reviewCount = ratingStats?.reviewCount ?? 0;
+  const averageRating =
+    reviewCount > 0 && ratingStats ? ratingStats.averageRating : null;
 
   return {
     id: record.id,
@@ -60,19 +57,36 @@ function toPublicProviderDto(record: ProviderProfileWithRelations): PublicProvid
   };
 }
 
-function toOwnProfileDto(record: ProviderProfileWithRelations): ProviderOwnProfileDto {
+function toOwnProfileDto(
+  record: ProviderProfileWithRelations,
+  ratingStats?: ProviderRatingStats
+): ProviderOwnProfileDto {
   return {
-    ...toPublicProviderDto(record),
+    ...toPublicProviderDto(record, ratingStats),
     activeStatus: record.activeStatus,
     isComplete: isProfileComplete(record),
   };
 }
 
 export const providersService = {
-  async searchProviders(query: ProviderSearchQuery): Promise<PublicProviderDto[]> {
+  async searchProviders(
+    query: ProviderSearchQuery
+  ): Promise<PaginatedResult<PublicProviderDto>> {
     const where = buildProviderSearchWhere(query);
-    const providers = await providersRepository.findPublicMany(where);
-    return providers.map(toPublicProviderDto);
+    const { skip, take } = getSkipTake(query.page, query.limit);
+    const [providers, total] = await providersRepository.findPublicPaginated(
+      where,
+      skip,
+      take
+    );
+    const ratingMap = await providersRepository.getRatingStatsByProviderIds(
+      providers.map((item) => item.id)
+    );
+
+    return {
+      items: providers.map((item) => toPublicProviderDto(item, ratingMap.get(item.id))),
+      pagination: buildPaginationMeta(total, query.page, query.limit),
+    };
   },
 
   async getPublicProviderById(id: string): Promise<PublicProviderDto> {
@@ -80,12 +94,19 @@ export const providersService = {
     if (!provider) {
       throw new NotFoundError('Service provider was not found.');
     }
-    return toPublicProviderDto(provider);
+
+    const ratingMap = await providersRepository.getRatingStatsByProviderIds([provider.id]);
+    return toPublicProviderDto(provider, ratingMap.get(provider.id));
   },
 
   async getMyProfile(userId: string): Promise<ProviderOwnProfileDto | null> {
     const profile = await providersRepository.findByUserId(userId);
-    return profile ? toOwnProfileDto(profile) : null;
+    if (!profile) {
+      return null;
+    }
+
+    const ratingMap = await providersRepository.getRatingStatsByProviderIds([profile.id]);
+    return toOwnProfileDto(profile, ratingMap.get(profile.id));
   },
 
   async upsertMyProfile(
@@ -102,9 +123,9 @@ export const providersService = {
       contactPhone: input.contactPhone.trim(),
       availabilityStatus: input.availabilityStatus,
       availabilityNote: input.availabilityNote ?? null,
-      activeStatus: input.activeStatus ?? true,
     });
 
-    return toOwnProfileDto(updated);
+    const ratingMap = await providersRepository.getRatingStatsByProviderIds([updated.id]);
+    return toOwnProfileDto(updated, ratingMap.get(updated.id));
   },
 };

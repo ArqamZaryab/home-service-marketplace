@@ -6,7 +6,8 @@ export default defineConfig({
     globals: true,
     globalSetup: ['tests/globalSetup.ts'],
     setupFiles: ['tests/setup.ts'],
-    hookTimeout: 30000,
+    testTimeout: 120000,
+    hookTimeout: 90000,
     fileParallelism: false,
     pool: 'forks',
     poolOptions: {

@@ -1,3 +1,4 @@
+import type { PaginatedResponse, PaginationQuery } from '../types/pagination.types';
 import type {
   ProviderOwnProfile,
   ProviderSearchFilters,
@@ -6,9 +7,14 @@ import type {
 } from '../types/provider.types';
 import { httpRequest, type ApiEnvelope } from './httpClient';
 
+export interface SearchProvidersOptions {
+  signal?: AbortSignal;
+}
+
 export function searchProviders(
-  filters: ProviderSearchFilters = {}
-): Promise<ApiEnvelope<{ providers: PublicProvider[] }>> {
+  filters: ProviderSearchFilters & PaginationQuery = {},
+  options: SearchProvidersOptions = {}
+): Promise<ApiEnvelope<PaginatedResponse<PublicProvider>>> {
   const params = new URLSearchParams();
   if (filters.category?.trim()) {
     params.set('category', filters.category.trim());
@@ -19,35 +25,41 @@ export function searchProviders(
   if (filters.q?.trim()) {
     params.set('q', filters.q.trim());
   }
+  if (filters.page !== undefined) {
+    params.set('page', String(filters.page));
+  }
+  if (filters.limit !== undefined) {
+    params.set('limit', String(filters.limit));
+  }
 
   const query = params.toString();
-  return httpRequest<{ providers: PublicProvider[] }>(
-    query ? `/providers?${query}` : '/providers'
+  return httpRequest<PaginatedResponse<PublicProvider>>(
+    query ? `/providers?${query}` : '/providers',
+    options.signal ? { signal: options.signal } : {}
   );
 }
 
 export function fetchProviderById(
   providerId: string
 ): Promise<ApiEnvelope<{ provider: PublicProvider }>> {
-  return httpRequest<{ provider: PublicProvider }>(`/providers/${encodeURIComponent(providerId)}`);
+  return httpRequest<{ provider: PublicProvider }>(
+    `/providers/${encodeURIComponent(providerId)}`
+  );
 }
 
-export function fetchMyProviderProfile(
-  token: string
-): Promise<ApiEnvelope<{ provider: ProviderOwnProfile | null }>> {
+export function fetchMyProviderProfile(): Promise<
+  ApiEnvelope<{ provider: ProviderOwnProfile | null }>
+> {
   return httpRequest<{ provider: ProviderOwnProfile | null }>('/providers/me', {
     method: 'GET',
-    token,
   });
 }
 
 export function saveMyProviderProfile(
-  token: string,
   payload: UpsertProviderProfileRequest
 ): Promise<ApiEnvelope<{ provider: ProviderOwnProfile }>> {
   return httpRequest<{ provider: ProviderOwnProfile }>('/providers/me', {
     method: 'PUT',
-    token,
     body: payload,
   });
 }

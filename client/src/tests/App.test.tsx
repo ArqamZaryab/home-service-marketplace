@@ -19,10 +19,17 @@ describe('Authentication-First Entry Experience', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders the split-screen Sign In page at / for unauthenticated visitors without marketplace links', () => {
+  it('renders the split-screen Sign In page at / for unauthenticated visitors without marketplace links', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ success: false, message: 'Authentication token is missing.' }, 401)
+    );
+
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Sign In' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(
+      screen.queryByText('Your session has expired. Please sign in again.')
+    ).not.toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Forgot Password?' })).toHaveAttribute(
@@ -41,8 +48,6 @@ describe('Authentication-First Entry Experience', () => {
   });
 
   it('redirects authenticated customers from / to Customer Dashboard with categories and marketplace links', async () => {
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
-
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input.toString();
 

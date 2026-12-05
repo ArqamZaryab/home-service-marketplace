@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Alert, Button, Input } from '../../../components/ui';
 import { requestPasswordReset } from '../../../services/auth.api';
 import { ApiClientError } from '../../../services/httpClient';
-import { AuthFormCard } from '../components/AuthFormCard';
+import { AuthLayout } from '../components/AuthLayout';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -53,15 +53,15 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <AuthFormCard
-      title="Forgot Password"
-      subtitle="Enter your registered email address and we will send you a password reset link."
+    <AuthLayout
+      title="Reset your password"
+      subtitle="Enter your email and we will send you a secure reset link."
       footer={
         <>
           Remembered your password?{' '}
           <Link
             to="/login"
-            className="font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
           >
             Back to Sign In
           </Link>
@@ -70,18 +70,19 @@ export function ForgotPasswordPage() {
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {serverError && (
-          <Alert variant="error" title="Request Failed">
+          <Alert surface="dark" variant="error" title="Request Failed">
             {serverError}
           </Alert>
         )}
 
         {successMessage && (
-          <Alert variant="success" title="Check Your Email">
+          <Alert surface="dark" variant="success" title="Check Your Email">
             {successMessage}
           </Alert>
         )}
 
         <Input
+          surface="dark"
           label="Email Address"
           type="email"
           name="email"
@@ -94,10 +95,10 @@ export function ForgotPasswordPage() {
           disabled={isSubmitting}
         />
 
-        <Button type="submit" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
           Send Reset Link
         </Button>
       </form>
-    </AuthFormCard>
+    </AuthLayout>
   );
 }

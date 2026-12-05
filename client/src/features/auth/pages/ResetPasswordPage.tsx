@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, Button, Input } from '../../../components/ui';
 import { resetPassword } from '../../../services/auth.api';
 import { ApiClientError } from '../../../services/httpClient';
-import { AuthFormCard } from '../components/AuthFormCard';
+import { AuthLayout } from '../components/AuthLayout';
 
 interface ResetFieldErrors {
   newPassword?: string;
@@ -78,15 +78,15 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <AuthFormCard
-      title="Reset Password"
-      subtitle="Enter a new password for your Home Service Marketplace account."
+    <AuthLayout
+      title="Choose a new password"
+      subtitle="Create a strong password to secure your account."
       footer={
         <>
           Need a new link?{' '}
           <Link
             to="/forgot-password"
-            className="font-semibold text-[#047857] underline-offset-2 hover:text-[#064E3B] hover:underline"
+            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
           >
             Request Password Reset
           </Link>
@@ -95,12 +95,12 @@ export function ResetPasswordPage() {
     >
       {!token ? (
         <div className="space-y-4">
-          <Alert variant="error" title="Invalid Reset Link">
+          <Alert surface="dark" variant="error" title="Invalid Reset Link">
             This password reset link is missing a valid token. Please request a new reset email.
           </Alert>
           <Link
             to="/forgot-password"
-            className="inline-flex w-full justify-center rounded-lg bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064E3B]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C89B3C] px-4 py-2.5 text-sm font-semibold text-[#0B1626] shadow-sm transition-colors hover:bg-[#D9AD4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B3C]"
           >
             Request New Reset Link
           </Link>
@@ -108,19 +108,19 @@ export function ResetPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {serverError && (
-            <Alert variant="error" title="Reset Failed">
+            <Alert surface="dark" variant="error" title="Reset Failed">
               {serverError}
             </Alert>
           )}
 
           {successMessage ? (
             <div className="space-y-4">
-              <Alert variant="success" title="Password Updated">
+              <Alert surface="dark" variant="success" title="Password Updated">
                 {successMessage}
               </Alert>
               <Link
                 to="/login"
-                className="inline-flex w-full justify-center rounded-lg bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#064E3B]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C89B3C] px-4 py-2.5 text-sm font-semibold text-[#0B1626] shadow-sm transition-colors hover:bg-[#D9AD4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B3C]"
               >
                 Sign In with New Password
               </Link>
@@ -128,6 +128,7 @@ export function ResetPasswordPage() {
           ) : (
             <>
               <Input
+                surface="dark"
                 label="New Password"
                 type="password"
                 name="newPassword"
@@ -142,6 +143,7 @@ export function ResetPasswordPage() {
               />
 
               <Input
+                surface="dark"
                 label="Confirm New Password"
                 type="password"
                 name="confirmPassword"
@@ -154,13 +156,13 @@ export function ResetPasswordPage() {
                 disabled={isSubmitting}
               />
 
-              <Button type="submit" className="w-full" isLoading={isSubmitting}>
+              <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
                 Reset Password
               </Button>
             </>
           )}
         </form>
       )}
-    </AuthFormCard>
+    </AuthLayout>
   );
 }

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -13,19 +14,21 @@ import {
   logoutUser,
   registerUser,
 } from '../services/auth.api';
+import { setUnauthorizedHandler } from '../services/httpClient';
 import type {
   AuthUser,
   LoginRequest,
   RegisterRequest,
 } from '../types/auth.types';
 
-const AUTH_TOKEN_STORAGE_KEY = 'hsm_auth_token';
+const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.';
 
 export interface AuthContextValue {
   user: AuthUser | null;
-  token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  sessionExpiredMessage: string | null;
+  clearSessionExpiredMessage: () => void;
   login: (credentials: LoginRequest) => Promise<AuthUser>;
   register: (payload: RegisterRequest) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -34,34 +37,41 @@ export interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() =>
-    window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
-  );
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY))
-  );
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null);
+  const wasAuthenticatedRef = useRef<boolean>(false);
+
+  const clearSessionExpiredMessage = useCallback(() => {
+    setSessionExpiredMessage(null);
+  }, []);
+
+  useEffect(() => {
+    const unregister = setUnauthorizedHandler(() => {
+      const hadActiveSession = wasAuthenticatedRef.current;
+      wasAuthenticatedRef.current = false;
+      setUser(null);
+      if (hadActiveSession) {
+        setSessionExpiredMessage(SESSION_EXPIRED_MESSAGE);
+      }
+    });
+
+    return unregister;
+  }, []);
 
   useEffect(() => {
     let active = true;
-    const storedToken = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
 
-    if (!storedToken) {
-      setIsLoading(false);
-      return;
-    }
-
-    fetchCurrentUser(storedToken)
+    fetchCurrentUser({ suppressUnauthorizedHandler: true })
       .then((response) => {
         if (active) {
+          wasAuthenticatedRef.current = true;
           setUser(response.data.user);
-          setToken(storedToken);
         }
       })
       .catch(() => {
         if (active) {
-          window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-          setToken(null);
+          wasAuthenticatedRef.current = false;
           setUser(null);
         }
       })
@@ -78,44 +88,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (credentials: LoginRequest): Promise<AuthUser> => {
     const response = await loginUser(credentials);
-    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, response.data.token);
-    setToken(response.data.token);
+    wasAuthenticatedRef.current = true;
     setUser(response.data.user);
+    setSessionExpiredMessage(null);
     return response.data.user;
   }, []);
 
   const register = useCallback(async (payload: RegisterRequest): Promise<AuthUser> => {
     const response = await registerUser(payload);
-    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, response.data.token);
-    setToken(response.data.token);
+    wasAuthenticatedRef.current = true;
     setUser(response.data.user);
+    setSessionExpiredMessage(null);
     return response.data.user;
   }, []);
 
   const logout = useCallback(async (): Promise<void> => {
-    const currentToken = token;
     try {
-      await logoutUser(currentToken);
+      await logoutUser();
     } catch {
-      // Client-side session clearing still proceeds if network call fails.
+      // Client-side session clearing still proceeds if network call fails or returns 401.
     } finally {
-      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
-      setToken(null);
+      wasAuthenticatedRef.current = false;
       setUser(null);
+      setSessionExpiredMessage(null);
     }
-  }, [token]);
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      token,
-      isAuthenticated: Boolean(user && token),
+      isAuthenticated: Boolean(user),
       isLoading,
+      sessionExpiredMessage,
+      clearSessionExpiredMessage,
       login,
       register,
       logout,
     }),
-    [user, token, isLoading, login, register, logout]
+    [
+      user,
+      isLoading,
+      sessionExpiredMessage,
+      clearSessionExpiredMessage,
+      login,
+      register,
+      logout,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -2,7 +2,6 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedCategories } from '../../prisma/seed';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
 import { createTestPrismaClient, ensureTestDatabaseSchema } from '../helpers/testDb';
 
 describe('Categories API Integration', () => {
@@ -22,7 +21,6 @@ describe('Categories API Integration', () => {
 
   afterAll(async () => {
     await db.$disconnect();
-    await prisma.$disconnect();
   });
 
   it('GET /api/v1/categories returns only active categories ordered by name', async () => {

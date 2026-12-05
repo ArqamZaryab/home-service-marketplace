@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import { sendSuccess } from '../../utils/response';
 import type {
+  AdminCategoriesQuery,
+  AdminProvidersQuery,
   CreateCategoryInput,
   UpdateCategoryInput,
   UpdateProviderStatusInput,
@@ -8,10 +10,12 @@ import type {
 import { adminService } from './admin.service';
 
 export const adminController = {
-  async listCategories(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  async listCategories(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const categories = await adminService.listCategories();
-      sendSuccess(res, { categories }, 'Admin categories retrieved successfully.');
+      const result = await adminService.listCategories(
+        req.query as unknown as AdminCategoriesQuery
+      );
+      sendSuccess(res, result, 'Admin categories retrieved successfully.');
     } catch (error) {
       next(error);
     }
@@ -38,10 +42,12 @@ export const adminController = {
     }
   },
 
-  async listProviders(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  async listProviders(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const providers = await adminService.listProviders();
-      sendSuccess(res, { providers }, 'Provider listings retrieved successfully.');
+      const result = await adminService.listProviders(
+        req.query as unknown as AdminProvidersQuery
+      );
+      sendSuccess(res, result, 'Provider listings retrieved successfully.');
     } catch (error) {
       next(error);
     }

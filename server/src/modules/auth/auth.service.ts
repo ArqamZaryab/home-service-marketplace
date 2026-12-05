@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import type { User } from '@prisma/client';
 import { env } from '../../config/env';
 import {
   BadRequestError,
@@ -8,9 +7,10 @@ import {
   UnauthorizedError,
 } from '../../utils/errors';
 import { signAccessToken } from '../../utils/jwt';
+import { runInBackground } from '../../utils/backgroundTask';
 import { mailer } from '../../utils/mailer';
 import { hashPassword, verifyPassword } from '../../utils/password';
-import { authRepository } from './auth.repository';
+import { authRepository, type PublicUserRecord } from './auth.repository';
 import type {
   ForgotPasswordInput,
   LoginInput,
@@ -28,7 +28,7 @@ function hashResetToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
-function toPublicUser(user: User): PublicUser {
+function toPublicUser(user: PublicUserRecord): PublicUser {
   return {
     id: user.id,
     name: user.name,
@@ -63,6 +63,7 @@ export const authService = {
       sub: createdUser.id,
       role: createdUser.role,
       email: createdUser.email,
+      tokenVersion: createdUser.tokenVersion,
     });
 
     return {
@@ -92,12 +93,33 @@ export const authService = {
       sub: user.id,
       role: user.role,
       email: user.email,
+      tokenVersion: user.tokenVersion,
     });
 
     return {
       user: toPublicUser(user),
       token,
     };
+  },
+
+  async logout(userId: string): Promise<void> {
+    await authRepository.incrementTokenVersion(userId);
+  },
+
+  async verifySessionUser(
+    userId: string,
+    expectedTokenVersion: number
+  ): Promise<PublicUser> {
+    const user = await authRepository.findSessionById(userId);
+    if (!user || user.tokenVersion !== expectedTokenVersion) {
+      throw new UnauthorizedError('Authentication session is no longer valid.');
+    }
+
+    if (user.accountStatus !== 'ACTIVE') {
+      throw new ForbiddenError('Your account is currently suspended.');
+    }
+
+    return toPublicUser(user);
   },
 
   async getCurrentUser(userId: string): Promise<PublicUser> {
@@ -139,17 +161,24 @@ export const authService = {
     const clientBaseUrl = env.CLIENT_ORIGIN.replace(/\/$/, '');
     const resetUrl = `${clientBaseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
 
-    try {
-      await mailer.sendPasswordResetEmail({
-        to: user.email,
-        recipientName: user.name,
-        resetUrl,
-        expiresInMinutes: ttlMinutes,
-      });
-    } catch (error) {
-      await authRepository.deletePasswordResetTokenById(tokenRecord.id);
-      throw error;
-    }
+    // Dispatch non-blocking so active and non-existent emails return identical 200 responses,
+    // while keeping Vercel Functions alive via waitUntil() until email delivery settles.
+    runInBackground(
+      mailer
+        .sendPasswordResetEmail({
+          to: user.email,
+          recipientName: user.name,
+          resetUrl,
+          expiresInMinutes: ttlMinutes,
+        })
+        .catch(async (err) => {
+          await authRepository
+            .deletePasswordResetTokenById(tokenRecord.id)
+            .catch(() => undefined);
+          throw err;
+        }),
+      'auth.sendPasswordResetEmail'
+    );
 
     return { message: GENERIC_PASSWORD_RESET_MESSAGE };
   },

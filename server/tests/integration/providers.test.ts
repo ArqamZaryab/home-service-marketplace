@@ -2,22 +2,29 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedCategories } from '../../prisma/seed';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
+import {
+  CSRF_HEADER_NAME,
+  CSRF_HEADER_VALUE,
+  extractAuthCookie,
+} from '../helpers/testAuth';
 import { createTestPrismaClient, ensureTestDatabaseSchema } from '../helpers/testDb';
 
-async function registerAndGetToken(
+async function registerAndGetCookie(
   name: string,
   email: string,
   role: 'CUSTOMER' | 'PROVIDER'
-): Promise<{ token: string; userId: string }> {
-  const res = await request(app).post('/api/v1/auth/register').send({
-    name,
-    email,
-    password: 'Password123',
-    role,
-  });
+): Promise<{ cookie: string; userId: string }> {
+  const res = await request(app)
+    .post('/api/v1/auth/register')
+    .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+    .send({
+      name,
+      email,
+      password: 'Password123',
+      role,
+    });
   return {
-    token: res.body.data.token as string,
+    cookie: extractAuthCookie(res),
     userId: res.body.data.user.id as string,
   };
 }
@@ -40,27 +47,27 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
 
   afterAll(async () => {
     await db.$disconnect();
-    await prisma.$disconnect();
   });
 
   it('allows Provider to create and retrieve own profile while blocking Customer (403) and unauthenticated (401)', async () => {
     const plumbing = await db.serviceCategory.findUniqueOrThrow({
       where: { slug: 'plumbing' },
     });
-    const customer = await registerAndGetToken('Alice Customer', 'alice@example.com', 'CUSTOMER');
-    const provider = await registerAndGetToken('Bob Plumber', 'bob@example.com', 'PROVIDER');
+    const customer = await registerAndGetCookie('Alice Customer', 'alice@example.com', 'CUSTOMER');
+    const provider = await registerAndGetCookie('Bob Plumber', 'bob@example.com', 'PROVIDER');
 
     const unauthRes = await request(app).get('/api/v1/providers/me');
     expect(unauthRes.status).toBe(401);
 
     const customerForbiddenGet = await request(app)
       .get('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${customer.token}`);
+      .set('Cookie', customer.cookie);
     expect(customerForbiddenGet.status).toBe(403);
 
     const customerForbiddenPut = await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${customer.token}`)
+      .set('Cookie', customer.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Not allowed as customer.',
@@ -72,13 +79,14 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
 
     const initialMe = await request(app)
       .get('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${provider.token}`);
+      .set('Cookie', provider.cookie);
     expect(initialMe.status).toBe(200);
     expect(initialMe.body.data.provider).toBeNull();
 
     const saveRes = await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Experienced residential plumber for urgent and routine jobs.',
@@ -102,11 +110,12 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
   });
 
   it('rejects incomplete provider profile updates with 400 validation errors', async () => {
-    const provider = await registerAndGetToken('Bob Plumber', 'bob@example.com', 'PROVIDER');
+    const provider = await registerAndGetCookie('Bob Plumber', 'bob@example.com', 'PROVIDER');
 
     const badRes = await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${provider.token}`)
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: '',
         bioDescription: 'Too short',
@@ -126,14 +135,15 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
       where: { slug: 'electrical-work' },
     });
 
-    const p1 = await registerAndGetToken('Bob Plumber', 'bob@example.com', 'PROVIDER');
-    const p2 = await registerAndGetToken('Sara Electrician', 'sara@example.com', 'PROVIDER');
-    const p3 = await registerAndGetToken('Inactive Tech', 'inactive@example.com', 'PROVIDER');
-    await registerAndGetToken('Incomplete Provider', 'incomplete@example.com', 'PROVIDER');
+    const p1 = await registerAndGetCookie('Bob Plumber', 'bob@example.com', 'PROVIDER');
+    const p2 = await registerAndGetCookie('Sara Electrician', 'sara@example.com', 'PROVIDER');
+    const p3 = await registerAndGetCookie('Inactive Tech', 'inactive@example.com', 'PROVIDER');
+    await registerAndGetCookie('Incomplete Provider', 'incomplete@example.com', 'PROVIDER');
 
     await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${p1.token}`)
+      .set('Cookie', p1.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Certified plumber serving residential buildings.',
@@ -145,7 +155,8 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
 
     await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${p2.token}`)
+      .set('Cookie', p2.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: electrical.id,
         bioDescription: 'Master electrician for residential wiring.',
@@ -157,7 +168,8 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
 
     await request(app)
       .put('/api/v1/providers/me')
-      .set('Authorization', `Bearer ${p3.token}`)
+      .set('Cookie', p3.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
       .send({
         categoryId: plumbing.id,
         bioDescription: 'Hidden inactive provider profile.',
@@ -165,8 +177,12 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
         serviceArea: 'DHA Phase 5',
         contactPhone: '0300-7778899',
         availabilityStatus: 'UNAVAILABLE',
-        activeStatus: false,
       });
+
+    await db.providerProfile.update({
+      where: { userId: p3.userId },
+      data: { activeStatus: false },
+    });
 
     // Public list excludes inactive and incomplete profiles
     const startMs = Date.now();
@@ -175,28 +191,36 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
 
     expect(allRes.status).toBe(200);
     expect(elapsedMs).toBeLessThan(3000);
-    expect(allRes.body.data.providers).toHaveLength(2);
+    expect(allRes.body.data.items).toHaveLength(2);
+    expect(allRes.body.data.pagination).toMatchObject({
+      page: 1,
+      limit: 12,
+      total: 2,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
 
     // Filter by category slug
     const byCategory = await request(app).get('/api/v1/providers?category=plumbing');
     expect(byCategory.status).toBe(200);
-    expect(byCategory.body.data.providers).toHaveLength(1);
-    expect(byCategory.body.data.providers[0].name).toBe('Bob Plumber');
+    expect(byCategory.body.data.items).toHaveLength(1);
+    expect(byCategory.body.data.items[0].name).toBe('Bob Plumber');
 
     // Filter by area (case-insensitive partial match)
     const byArea = await request(app).get('/api/v1/providers?area=dha');
     expect(byArea.status).toBe(200);
-    expect(byArea.body.data.providers).toHaveLength(1);
-    expect(byArea.body.data.providers[0].serviceArea).toBe('DHA Phase 5');
+    expect(byArea.body.data.items).toHaveLength(1);
+    expect(byArea.body.data.items[0].serviceArea).toBe('DHA Phase 5');
 
     // Filter by keyword q
     const byKeyword = await request(app).get('/api/v1/providers?q=breaker');
     expect(byKeyword.status).toBe(200);
-    expect(byKeyword.body.data.providers).toHaveLength(1);
-    expect(byKeyword.body.data.providers[0].name).toBe('Sara Electrician');
+    expect(byKeyword.body.data.items).toHaveLength(1);
+    expect(byKeyword.body.data.items[0].name).toBe('Sara Electrician');
 
     // Detail endpoint returns public info without leaking email/passwordHash
-    const providerId = byCategory.body.data.providers[0].id as string;
+    const providerId = byCategory.body.data.items[0].id as string;
     const detailRes = await request(app).get(`/api/v1/providers/${providerId}`);
     expect(detailRes.status).toBe(200);
     expect(detailRes.body.data.provider).toMatchObject({
@@ -214,5 +238,75 @@ describe('Providers Discovery & Profile API Integration (M2)', () => {
     });
     const inactiveDetailRes = await request(app).get(`/api/v1/providers/${inactiveProfile.id}`);
     expect(inactiveDetailRes.status).toBe(404);
+  });
+
+  it('prevents admin-deactivated provider from self-reactivating via PUT /providers/me and rejects activeStatus/whitespace fields', async () => {
+    const plumbing = await db.serviceCategory.findUniqueOrThrow({ where: { slug: 'plumbing' } });
+    const provider = await registerAndGetCookie('Bob Plumber', 'bob.mod@example.com', 'PROVIDER');
+
+    await request(app)
+      .put('/api/v1/providers/me')
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({
+        categoryId: plumbing.id,
+        bioDescription: 'Experienced residential plumber.',
+        servicesOffered: 'Pipe repair',
+        serviceArea: 'Downtown',
+        contactPhone: '0300-1112233',
+        availabilityStatus: 'AVAILABLE',
+      });
+
+    // Simulate admin soft-deactivation
+    await db.providerProfile.update({
+      where: { userId: provider.userId },
+      data: { activeStatus: false },
+    });
+
+    // Sending activeStatus: true is rejected with 400
+    const reactivateAttempt = await request(app)
+      .put('/api/v1/providers/me')
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({
+        categoryId: plumbing.id,
+        bioDescription: 'Trying to self-reactivate.',
+        servicesOffered: 'Pipe repair',
+        serviceArea: 'Downtown',
+        contactPhone: '0300-1112233',
+        availabilityStatus: 'AVAILABLE',
+        activeStatus: true,
+      });
+    expect(reactivateAttempt.status).toBe(400);
+
+    // Valid profile edit preserves activeStatus: false
+    const validEdit = await request(app)
+      .put('/api/v1/providers/me')
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({
+        categoryId: plumbing.id,
+        bioDescription: 'Updated bio while deactivated by admin.',
+        servicesOffered: 'Pipe repair, maintenance',
+        serviceArea: 'Downtown',
+        contactPhone: '0300-1112233',
+        availabilityStatus: 'AVAILABLE',
+      });
+    expect(validEdit.status).toBe(200);
+    expect(validEdit.body.data.provider.activeStatus).toBe(false);
+
+    // Whitespace-only text fields fail 400
+    const whitespaceRes = await request(app)
+      .put('/api/v1/providers/me')
+      .set('Cookie', provider.cookie)
+      .set(CSRF_HEADER_NAME, CSRF_HEADER_VALUE)
+      .send({
+        categoryId: plumbing.id,
+        bioDescription: '                ',
+        servicesOffered: '    ',
+        serviceArea: '    ',
+        contactPhone: '0300-1112233',
+      });
+    expect(whitespaceRes.status).toBe(400);
   });
 });

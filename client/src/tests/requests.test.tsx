@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { RequestStatusStepper } from '../features/requests/components/RequestStatusStepper';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -85,7 +86,6 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
 
   it('Customer opens RequestFormModal from ProviderDetailPage, sees validation errors, and submits request', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', `/providers/${sampleProviderListing.id}`);
 
     vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
@@ -116,7 +116,17 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
           jsonResponse({
             success: true,
             message: 'Provider reviews retrieved.',
-            data: { reviews: [] },
+            data: {
+              items: [],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 0,
+                totalPages: 0,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -175,7 +185,6 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
 
   it('CustomerRequestsPage requires ConfirmModal before cancelling a request', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'cust-token');
     window.history.pushState({}, '', '/requests');
 
     const patchSpy = vi.fn();
@@ -198,7 +207,17 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
           jsonResponse({
             success: true,
             message: 'Requests retrieved.',
-            data: { requests: [makeRequest()] },
+            data: {
+              items: [makeRequest()],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 1,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -241,7 +260,6 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
 
   it('ProviderRequestsPage gates Decline behind ConfirmModal and supports Accept -> Mark Completed', async () => {
     const user = userEvent.setup();
-    window.localStorage.setItem('hsm_auth_token', 'prov-token');
     window.history.pushState({}, '', '/provider/requests');
 
     const patchSpy = vi.fn();
@@ -264,7 +282,17 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
           jsonResponse({
             success: true,
             message: 'Requests retrieved.',
-            data: { requests: [makeRequest()] },
+            data: {
+              items: [makeRequest()],
+              pagination: {
+                page: 1,
+                limit: 10,
+                total: 1,
+                totalPages: 1,
+                hasNextPage: false,
+                hasPrevPage: false,
+              },
+            },
           })
         );
       }
@@ -302,13 +330,36 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
     await user.click(screen.getByRole('button', { name: 'Accept Request' }));
     await waitFor(() => {
       expect(screen.getByText('Accepted')).toBeInTheDocument();
+      expect(screen.getByText('Service request accepted.')).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: 'Mark Completed' }));
     await waitFor(() => {
       expect(screen.getByText('Completed')).toBeInTheDocument();
+      expect(screen.getByText('Service request marked as completed.')).toBeInTheDocument();
     });
     expect(patchSpy).toHaveBeenNthCalledWith(1, 'ACCEPTED');
     expect(patchSpy).toHaveBeenNthCalledWith(2, 'COMPLETED');
+  });
+
+  it('RequestStatusStepper renders lifecycle progress for PENDING, ACCEPTED, COMPLETED, and CANCELLED', () => {
+    const { rerender } = render(<RequestStatusStepper status="PENDING" />);
+    expect(screen.getByText('1. Requested')).toBeInTheDocument();
+    expect(screen.getByText('2. Accepted')).toBeInTheDocument();
+    expect(screen.getByText('3. Completed')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Closed: Request cancelled before completion/i)
+    ).not.toBeInTheDocument();
+
+    rerender(<RequestStatusStepper status="ACCEPTED" />);
+    expect(screen.getByText('2. Accepted')).toBeInTheDocument();
+
+    rerender(<RequestStatusStepper status="COMPLETED" />);
+    expect(screen.getByText('3. Completed')).toBeInTheDocument();
+
+    rerender(<RequestStatusStepper status="CANCELLED" />);
+    expect(
+      screen.getByText('Closed: Request cancelled before completion')
+    ).toBeInTheDocument();
   });
 });

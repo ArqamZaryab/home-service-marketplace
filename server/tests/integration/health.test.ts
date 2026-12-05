@@ -1,16 +1,11 @@
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../../src/app';
-import { prisma } from '../../src/config/prisma';
 import { ensureTestDatabaseSchema } from '../helpers/testDb';
 
 describe('API Health & Error Envelope Integration', () => {
   beforeAll(() => {
     ensureTestDatabaseSchema();
-  });
-
-  afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   it('GET /api/v1/health returns 200 and confirms database connectivity', async () => {

@@ -1,3 +1,4 @@
+import type { PaginatedResponse, PaginationQuery } from '../types/pagination.types';
 import { httpRequest, type ApiEnvelope } from './httpClient';
 
 export interface AdminCategory {
@@ -45,28 +46,43 @@ export interface UpdateAdminCategoryPayload {
   activeStatus?: boolean;
 }
 
+export type AdminProviderStatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
+export interface AdminProvidersQuery extends PaginationQuery {
+  q?: string;
+  status?: AdminProviderStatusFilter;
+}
+
 export function fetchAdminCategories(
-  token: string
-): Promise<ApiEnvelope<{ categories: AdminCategory[] }>> {
-  return httpRequest<{ categories: AdminCategory[] }>('/admin/categories', {
-    method: 'GET',
-    token,
-  });
+  query: PaginationQuery = {}
+): Promise<ApiEnvelope<PaginatedResponse<AdminCategory>>> {
+  const params = new URLSearchParams();
+  if (query.page !== undefined) {
+    params.set('page', String(query.page));
+  }
+  if (query.limit !== undefined) {
+    params.set('limit', String(query.limit));
+  }
+
+  const qs = params.toString();
+  return httpRequest<PaginatedResponse<AdminCategory>>(
+    qs ? `/admin/categories?${qs}` : '/admin/categories',
+    {
+      method: 'GET',
+    }
+  );
 }
 
 export function createAdminCategory(
-  token: string,
   payload: CreateAdminCategoryPayload
 ): Promise<ApiEnvelope<{ category: AdminCategory }>> {
   return httpRequest<{ category: AdminCategory }>('/admin/categories', {
     method: 'POST',
-    token,
     body: payload,
   });
 }
 
 export function updateAdminCategory(
-  token: string,
   categoryId: string,
   payload: UpdateAdminCategoryPayload
 ): Promise<ApiEnvelope<{ category: AdminCategory }>> {
@@ -74,23 +90,38 @@ export function updateAdminCategory(
     `/admin/categories/${encodeURIComponent(categoryId)}`,
     {
       method: 'PATCH',
-      token,
       body: payload,
     }
   );
 }
 
 export function fetchAdminProviders(
-  token: string
-): Promise<ApiEnvelope<{ providers: AdminProviderListing[] }>> {
-  return httpRequest<{ providers: AdminProviderListing[] }>('/admin/providers', {
-    method: 'GET',
-    token,
-  });
+  query: AdminProvidersQuery = {}
+): Promise<ApiEnvelope<PaginatedResponse<AdminProviderListing>>> {
+  const params = new URLSearchParams();
+  if (query.page !== undefined) {
+    params.set('page', String(query.page));
+  }
+  if (query.limit !== undefined) {
+    params.set('limit', String(query.limit));
+  }
+  if (query.q?.trim()) {
+    params.set('q', query.q.trim());
+  }
+  if (query.status && query.status !== 'ALL') {
+    params.set('status', query.status);
+  }
+
+  const qs = params.toString();
+  return httpRequest<PaginatedResponse<AdminProviderListing>>(
+    qs ? `/admin/providers?${qs}` : '/admin/providers',
+    {
+      method: 'GET',
+    }
+  );
 }
 
 export function updateAdminProviderStatus(
-  token: string,
   providerId: string,
   activeStatus: boolean
 ): Promise<ApiEnvelope<{ provider: AdminProviderListing }>> {
@@ -98,7 +129,6 @@ export function updateAdminProviderStatus(
     `/admin/providers/${encodeURIComponent(providerId)}/status`,
     {
       method: 'PATCH',
-      token,
       body: { activeStatus },
     }
   );
