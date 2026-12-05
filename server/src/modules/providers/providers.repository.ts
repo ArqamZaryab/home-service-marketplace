@@ -38,21 +38,26 @@ export interface UpsertProviderProfileRecordData {
 }
 
 export const providersRepository = {
-  findPublicPaginated(
+  async findPublicPaginated(
     where: Prisma.ProviderProfileWhereInput,
     skip: number,
     take: number
   ): Promise<[ProviderProfileWithRelations[], number]> {
-    return prisma.$transaction([
-      prisma.providerProfile.findMany({
-        where,
-        include: providerInclude,
-        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-        skip,
-        take,
-      }),
-      prisma.providerProfile.count({ where }),
-    ]);
+    const providers = await prisma.providerProfile.findMany({
+      where,
+      include: providerInclude,
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
+    });
+
+    // Skip the redundant COUNT query when page 1 already contains fewer rows than the page limit.
+    const total =
+      skip === 0 && providers.length < take
+        ? providers.length
+        : await prisma.providerProfile.count({ where });
+
+    return [providers, total];
   },
 
   async getRatingStatsByProviderIds(
