@@ -34,7 +34,7 @@ export function Navbar() {
       : pathname === targetPath;
 
   const desktopLinkClass = (targetPath: string) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+    `whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm ${
       isRouteActive(targetPath)
         ? 'bg-[#EBF0F6] font-semibold text-[#0F1E33]'
         : 'text-[#475569] hover:bg-[#EBF0F6]/65 hover:text-[#0F1E33]'
@@ -49,10 +49,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5E3DC] bg-[#FAF9F6]/90 backdrop-blur-md">
-      <PageContainer className="flex h-16 items-center justify-between gap-4">
+      <PageContainer className="flex h-16 items-center justify-between gap-3">
         <Link
           to={roleDestination.to}
-          className="inline-flex min-w-0 items-center gap-2.5 text-base font-bold tracking-tight text-[#0F172A] sm:text-lg"
+          className="inline-flex min-w-0 items-center gap-2.5 text-base font-bold tracking-tight text-[#0F172A] lg:shrink-0 xl:text-lg"
         >
           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F1E33] text-[#FAF9F6] ring-1 ring-[#C89B3C]/55 shadow-sm">
             <Wrench className="h-4 w-4 text-[#C89B3C]" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function Navbar() {
           <span className="truncate font-serif-display">Home Service Marketplace</span>
         </Link>
 
-        <nav className="hidden items-center gap-1.5 sm:flex" aria-label="Primary Navigation">
+        <nav className="hidden items-center gap-1 lg:flex xl:gap-1.5" aria-label="Primary Navigation">
           <Link to={roleDestination.to} className={desktopLinkClass(roleDestination.to)}>
             {roleDestination.label}
           </Link>
@@ -92,18 +92,18 @@ export function Navbar() {
             </>
           )}
 
-          <div className="ml-2 flex items-center gap-2 border-l border-[#E5E3DC] pl-3">
+          <div className="ml-1.5 flex shrink-0 items-center gap-2 border-l border-[#E5E3DC] pl-2.5 xl:ml-2 xl:pl-3">
             <div
               title={`${user.name} (${user.role})`}
-              className="inline-flex items-center gap-2 rounded-full border border-[#D5DFEC] bg-white py-1 pl-1 pr-2.5"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D5DFEC] bg-white py-1 pl-1 pr-2 xl:gap-2 xl:pr-2.5"
             >
               <Avatar name={user.name} size="sm" />
-              <span className="rounded-full bg-[#EBF0F6] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0F1E33]">
+              <span className="whitespace-nowrap rounded-full bg-[#EBF0F6] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#0F1E33]">
                 {user.role}
               </span>
             </div>
 
-            <Button variant="secondary" size="sm" onClick={handleLogout}>
+            <Button variant="secondary" size="sm" className="whitespace-nowrap shrink-0" onClick={handleLogout}>
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Sign Out
             </Button>
@@ -112,7 +112,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-[#D5DFEC] bg-white text-[#0F172A] transition-colors hover:bg-[#EBF0F6] hover:text-[#0F1E33] sm:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-[#D5DFEC] bg-white text-[#0F172A] transition-colors hover:bg-[#EBF0F6] hover:text-[#0F1E33] lg:hidden"
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-primary-nav"
@@ -125,7 +125,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <nav
           id="mobile-primary-nav"
-          className="border-t border-[#E5E3DC] bg-[#FAF9F6]/95 px-4 py-4 shadow-lg shadow-[rgba(15,30,51,0.08)] backdrop-blur-md sm:hidden"
+          className="border-t border-[#E5E3DC] bg-[#FAF9F6]/95 px-4 py-4 shadow-lg shadow-[rgba(15,30,51,0.08)] backdrop-blur-md lg:hidden"
           aria-label="Mobile Navigation"
         >
           <div className="flex flex-col gap-3">

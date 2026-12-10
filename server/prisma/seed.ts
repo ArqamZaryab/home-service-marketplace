@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { withPostgresConnectionTimeouts } from '../src/utils/databaseUrl';
 import { hashPassword } from '../src/utils/password';
 
 export interface SeedCategoryInput {
@@ -105,7 +107,12 @@ export async function seedAdminUser(prisma: PrismaClient): Promise<SeedAdminResu
 }
 
 async function main(): Promise<void> {
-  const prisma = new PrismaClient();
+  const databaseUrl = process.env.DATABASE_URL;
+  const prisma = new PrismaClient(
+    databaseUrl
+      ? { datasources: { db: { url: withPostgresConnectionTimeouts(databaseUrl) } } }
+      : undefined
+  );
   try {
     const count = await seedCategories(prisma);
     const admin = await seedAdminUser(prisma);
