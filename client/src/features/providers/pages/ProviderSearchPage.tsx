@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { SearchX, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -9,6 +10,13 @@ import {
   EmptyState,
   ProviderCardSkeleton,
 } from '../../../components/ui';
+import {
+  EditorialPage,
+  MaskText,
+  TRIONN_EASE,
+  editorialContainerVariants,
+  editorialItemVariants,
+} from '../../../lib/motion';
 import { fetchCategories } from '../../../services/categories.api';
 import { searchProviders } from '../../../services/providers.api';
 import type { ServiceCategory } from '../../../types/category.types';
@@ -45,6 +53,7 @@ function buildFilterSearchParams(filters: ProviderSearchFilters): URLSearchParam
 export function ProviderSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const currentPage = Math.max(
     1,
@@ -256,17 +265,43 @@ export function ProviderSearchPage() {
     activeCategory;
   const hasActiveFilters = Boolean(activeCategory || activeArea || activeQ);
 
+  const activeChips = [
+    activeCategory
+      ? {
+          key: 'category' as const,
+          label: `Category: ${activeCategoryName}`,
+          ariaLabel: `Remove Category filter ${activeCategoryName}`,
+        }
+      : null,
+    activeArea
+      ? {
+          key: 'area' as const,
+          label: `Area: ${activeArea}`,
+          ariaLabel: `Remove Area filter ${activeArea}`,
+        }
+      : null,
+    activeQ
+      ? {
+          key: 'q' as const,
+          label: `Keyword: ${activeQ}`,
+          ariaLabel: `Remove Keyword filter ${activeQ}`,
+        }
+      : null,
+  ].filter((chip): chip is NonNullable<typeof chip> => chip !== null);
+
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <span className="inline-flex items-center rounded-full bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#0F1E33]">
+      <EditorialPage className="space-y-7">
+        <div className="space-y-2 border-b border-[#434343]/50 pb-6">
+          <span className="inline-flex items-center rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
             Provider Directory
           </span>
-          <h1 className="pt-1 font-serif-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-            Find Local Specialists
-          </h1>
-          <p className="text-sm text-[#475569] sm:text-base">
+          <MaskText
+            as="h1"
+            lines={['Find Local Specialists']}
+            className="pt-1 font-editorial-display text-[clamp(2rem,5vw,3.75rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+          />
+          <p className="text-sm text-[#D8D8D8] sm:text-base">
             Filter verified professionals by trade, neighborhood, or service.
           </p>
         </div>
@@ -286,48 +321,34 @@ export function ProviderSearchPage() {
             aria-label="Active search filters"
             className="flex flex-wrap items-center gap-2"
           >
-            <span className="text-xs font-semibold text-[#475569]">Active filters:</span>
+            <span className="font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+              Active filters:
+            </span>
 
-            {activeCategory && (
-              <button
-                type="button"
-                onClick={() => removeSingleFilter('category')}
-                aria-label={`Remove Category filter ${activeCategoryName}`}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D5DFEC] bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#1B365D] transition-colors hover:bg-[#D5DFEC]/70 sm:min-h-[32px]"
-              >
-                <span>Category: {activeCategoryName}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-
-            {activeArea && (
-              <button
-                type="button"
-                onClick={() => removeSingleFilter('area')}
-                aria-label={`Remove Area filter ${activeArea}`}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D5DFEC] bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#1B365D] transition-colors hover:bg-[#D5DFEC]/70 sm:min-h-[32px]"
-              >
-                <span>Area: {activeArea}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-
-            {activeQ && (
-              <button
-                type="button"
-                onClick={() => removeSingleFilter('q')}
-                aria-label={`Remove Keyword filter ${activeQ}`}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D5DFEC] bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#1B365D] transition-colors hover:bg-[#D5DFEC]/70 sm:min-h-[32px]"
-              >
-                <span>Keyword: {activeQ}</span>
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
+            <AnimatePresence mode="popLayout">
+              {activeChips.map((chip) => (
+                <motion.button
+                  key={chip.key}
+                  layout
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: TRIONN_EASE }}
+                  type="button"
+                  onClick={() => removeSingleFilter(chip.key)}
+                  aria-label={chip.ariaLabel}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-1 font-mono text-xs font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5] sm:min-h-[32px]"
+                >
+                  <span>{chip.label}</span>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </motion.button>
+              ))}
+            </AnimatePresence>
 
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex min-h-[44px] items-center px-2 text-xs font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-[32px]"
+              className="inline-flex min-h-[44px] items-center px-2.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#D8D8D8] underline underline-offset-4 transition-colors hover:text-[#FFFFFF] sm:min-h-[32px]"
             >
               Clear all
             </button>
@@ -367,19 +388,30 @@ export function ProviderSearchPage() {
         )}
 
         {!isLoading && !errorMessage && providers.length > 0 && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-[#475569]">
-                Showing <strong className="tabular-nums text-[#0F172A]">{providers.length}</strong>{' '}
-                of <strong className="tabular-nums text-[#0F172A]">{pagination.total}</strong>{' '}
+              <p className="font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                Showing <strong className="tabular-nums text-[#FFFFFF]">{providers.length}</strong>{' '}
+                of <strong className="tabular-nums text-[#FFFFFF]">{pagination.total}</strong>{' '}
                 {pagination.total === 1 ? 'specialist' : 'specialists'}
               </p>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3">
+            <motion.div
+              variants={prefersReducedMotion ? undefined : editorialContainerVariants}
+              initial={prefersReducedMotion ? false : 'hidden'}
+              animate="visible"
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
+            >
               {providers.map((provider) => (
-                <ProviderCard key={provider.id} provider={provider} />
+                <motion.div
+                  key={provider.id}
+                  variants={prefersReducedMotion ? undefined : editorialItemVariants}
+                  className="h-full"
+                >
+                  <ProviderCard provider={provider} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
             <Pagination
               pagination={pagination}
               onPageChange={handlePageChange}
@@ -387,7 +419,7 @@ export function ProviderSearchPage() {
             />
           </div>
         )}
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }

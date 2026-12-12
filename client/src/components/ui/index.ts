@@ -8,7 +8,14 @@ export {
   type CategoryIconSize,
 } from './CategoryIcon';
 export { ConfirmModal, type ConfirmModalProps } from './ConfirmModal';
+export { CustomCursor } from './CustomCursor';
+export { EditorialImage, type EditorialImageProps } from './EditorialImage';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export {
+  HoldToConfirmButton,
+  type HoldToConfirmButtonProps,
+  type HoldToConfirmVariant,
+} from './HoldToConfirmButton';
 export { Input, type InputProps } from './Input';
 export { Select, type SelectOption, type SelectProps } from './Select';
 export {

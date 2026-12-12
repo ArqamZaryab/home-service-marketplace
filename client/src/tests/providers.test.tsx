@@ -405,6 +405,7 @@ describe('Categories & Provider Discovery UI (M2)', () => {
       }
 
       if (url.endsWith('/providers/me') && init?.method === 'PUT') {
+        const parsed = JSON.parse(String(init.body ?? '{}')) as { availabilityStatus?: string };
         return Promise.resolve(
           jsonResponse({
             success: true,
@@ -412,6 +413,7 @@ describe('Categories & Provider Discovery UI (M2)', () => {
             data: {
               provider: {
                 ...samplePlumber,
+                availabilityStatus: parsed.availabilityStatus ?? 'AVAILABLE',
                 activeStatus: true,
                 isComplete: true,
               },
@@ -448,6 +450,8 @@ describe('Categories & Provider Discovery UI (M2)', () => {
       screen.getByLabelText(/bio & experience/i),
       'Certified residential plumber with 8 years experience.'
     );
+    await user.click(screen.getByRole('radio', { name: /busy/i }));
+    expect(screen.getByRole('radio', { name: /busy/i })).toBeChecked();
     await user.click(screen.getByRole('button', { name: /save profile/i }));
 
     await waitFor(() => {

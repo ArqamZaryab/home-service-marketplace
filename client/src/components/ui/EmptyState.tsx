@@ -9,7 +9,7 @@ export interface EmptyStateProps {
 }
 
 /**
- * Centered soft-bordered empty-state card with mist navy icon halo and optional CTA slot.
+ * Centered dark monochrome empty-state panel with graphite dashed hairline and CTA slot.
  */
 export function EmptyState({
   icon,
@@ -20,19 +20,21 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`rounded-2xl border border-dashed border-[#D5DFEC] bg-white px-6 py-10 text-center shadow-[0_1px_2px_rgba(15,30,51,0.03)] ${className}`.trim()}
+      className={`rounded-[7px] border border-dashed border-[#434343] bg-[#141414] px-6 py-10 text-center ${className}`.trim()}
     >
       <div
         aria-hidden="true"
-        className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]"
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#1A1A1A] text-[#FFFFFF]"
       >
         {icon}
       </div>
-      <h3 className="mt-4 text-lg font-bold text-[#0F172A]">{title}</h3>
-      <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#475569]">
+      <h3 className="mt-4 font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
+        {title}
+      </h3>
+      <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#D8D8D8]">
         {description}
       </p>
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
+      {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   );
 }

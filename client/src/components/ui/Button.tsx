@@ -13,21 +13,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-[#1B365D] text-white shadow-sm shadow-[#0F1E33]/15 hover:bg-[#132847] hover:shadow-md hover:shadow-[#0F1E33]/20 focus-visible:outline-[#1B365D] disabled:bg-[#94A3B8] disabled:text-white disabled:shadow-none',
-  secondary:
-    'border border-[#D5DFEC] bg-white text-[#0F1E33] shadow-sm hover:border-[#1B365D]/40 hover:bg-[#EBF0F6]/70 hover:text-[#132847] focus-visible:outline-[#1B365D] disabled:border-[#E5E3DC] disabled:bg-[#FAF9F6] disabled:text-[#94A3B8]',
-  danger:
-    'bg-[#991B1B] text-white shadow-sm shadow-[#0F1E33]/15 hover:bg-[#7F1D1D] hover:shadow-md focus-visible:outline-[#991B1B] disabled:bg-red-300 disabled:shadow-none',
-  ghost:
-    'bg-transparent text-[#475569] hover:bg-[#EBF0F6]/70 hover:text-[#0F1E33] focus-visible:outline-[#1B365D] disabled:text-[#94A3B8] disabled:hover:bg-transparent',
+    'bg-[#FFFFFF] text-[#000000] hover:bg-[#E5E5E5] focus-visible:outline-[#FFFFFF] disabled:bg-[#434343] disabled:text-[#A3A3A3]',
   brass:
-    'bg-[#C89B3C] text-[#0B1626] shadow-sm shadow-[#060E1C]/40 hover:bg-[#D9AD4D] hover:shadow-md focus-visible:outline-[#C89B3C] disabled:bg-[#C89B3C]/50 disabled:text-[#0B1626]/70 disabled:shadow-none',
+    'bg-[#FFFFFF] text-[#000000] hover:bg-[#E5E5E5] focus-visible:outline-[#FFFFFF] disabled:bg-[#434343] disabled:text-[#A3A3A3]',
+  secondary:
+    'border border-white/15 bg-[#141414] text-[#FFFFFF] hover:border-white/35 hover:bg-[#1A1A1A] focus-visible:outline-[#FFFFFF] disabled:border-[#434343]/50 disabled:bg-[#0C0C0C] disabled:text-[#737373]',
+  danger:
+    'border border-[#EF4444]/45 bg-[#2A1112] text-[#FFFFFF] hover:border-[#EF4444]/75 hover:bg-[#7F1D1D] focus-visible:outline-[#EF4444] disabled:border-[#434343]/50 disabled:bg-[#1A1A1A] disabled:text-[#737373]',
+  ghost:
+    'bg-transparent text-[#D8D8D8] hover:bg-white/[0.06] hover:text-[#FFFFFF] focus-visible:outline-[#FFFFFF] disabled:text-[#737373] disabled:hover:bg-transparent',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-[44px] sm:min-h-[36px] px-3 py-1.5 text-sm',
-  md: 'min-h-[44px] px-4 py-2 text-sm',
-  lg: 'min-h-[44px] px-5 py-2.5 text-base',
+  sm: 'min-h-[44px] sm:min-h-[36px] px-4 py-1.5 text-xs',
+  md: 'min-h-[44px] px-5 py-2.5 text-sm',
+  lg: 'min-h-[44px] px-6 py-3 text-base',
 };
 
 export function Button({
@@ -44,7 +44,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || isLoading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-[-0.01em] transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     >
       {isLoading && <Spinner size="sm" />}

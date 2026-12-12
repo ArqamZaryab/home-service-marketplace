@@ -59,8 +59,8 @@ export function RequestServiceSection({
       )}
 
       {isAuthenticated && user?.role !== 'CUSTOMER' && (
-        <p className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-xs leading-relaxed text-[#475569]">
-          Signed in as <strong>{user?.role}</strong>. Use a Homeowner account to submit service
+        <p className="rounded-[7px] border border-[#434343]/60 bg-[#0C0C0C] px-3.5 py-2.5 text-xs leading-relaxed text-[#D8D8D8]">
+          Signed in as <strong className="text-[#FFFFFF]">{user?.role}</strong>. Use a Homeowner account to submit service
           requests.
         </p>
       )}
@@ -68,7 +68,7 @@ export function RequestServiceSection({
       {!isAuthenticated && (
         <Link
           to="/login"
-          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#1B365D] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
+          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
         >
           Sign In to Request
         </Link>

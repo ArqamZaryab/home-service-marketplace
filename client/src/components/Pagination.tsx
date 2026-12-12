@@ -51,12 +51,12 @@ export function Pagination({
 
   return (
     <div
-      className={`flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E5E3DC] bg-white px-4 py-3 shadow-sm shadow-[rgba(15,30,51,0.03)] sm:flex-row ${className}`.trim()}
+      className={`flex flex-col items-center justify-between gap-3 rounded-[7px] border border-[#434343]/50 bg-[#141414] px-4 py-3 sm:flex-row ${className}`.trim()}
     >
-      <p className="text-xs font-medium text-[#475569] sm:text-sm">
-        Showing <span className="font-semibold text-[#0F172A]">{start}</span>&ndash;
-        <span className="font-semibold text-[#0F172A]">{end}</span> of{' '}
-        <span className="font-semibold text-[#0F172A]">{total}</span>
+      <p className="font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+        Showing <span className="font-semibold text-[#FFFFFF]">{start}</span>&ndash;
+        <span className="font-semibold text-[#FFFFFF]">{end}</span> of{' '}
+        <span className="font-semibold text-[#FFFFFF]">{total}</span>
       </p>
 
       <nav aria-label="Pagination" className="flex flex-wrap items-center gap-1.5">
@@ -64,7 +64,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!hasPrevPage || isLoading}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#D5DFEC] bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B365D] disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#94A3B8]"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#434343]/70 bg-[#0C0C0C] px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF] transition-colors hover:border-white/35 hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:border-[#434343]/30 disabled:text-[#555555]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span>Previous</span>
@@ -75,7 +75,7 @@ export function Pagination({
             <span
               key={`ellipsis-${idx}`}
               aria-hidden="true"
-              className="px-2 text-sm font-semibold text-[#475569]"
+              className="px-2 font-mono text-xs text-[#9A9A9A]"
             >
               &hellip;
             </span>
@@ -86,10 +86,10 @@ export function Pagination({
               aria-current={entry === page ? 'page' : undefined}
               disabled={isLoading}
               onClick={() => onPageChange(entry)}
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B365D] disabled:cursor-not-allowed ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-3 py-2 font-mono text-xs font-medium transition-colors disabled:cursor-not-allowed ${
                 entry === page
-                  ? 'bg-[#1B365D] text-white shadow-sm hover:bg-[#132847]'
-                  : 'border border-[#E5E3DC] bg-white text-[#0F172A] hover:border-[#D5DFEC] hover:bg-[#EBF0F6] hover:text-[#0F1E33]'
+                  ? 'bg-[#FFFFFF] text-[#000000] hover:bg-[#E5E5E5]'
+                  : 'border border-[#434343]/60 bg-[#0C0C0C] text-[#D8D8D8] hover:border-white/35 hover:bg-[#1A1A1A] hover:text-[#FFFFFF]'
               }`}
             >
               {entry}
@@ -101,7 +101,7 @@ export function Pagination({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!hasNextPage || isLoading}
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[#D5DFEC] bg-white px-3 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#FAF9F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B365D] disabled:cursor-not-allowed disabled:bg-[#F1F5F9] disabled:text-[#94A3B8]"
+          className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#434343]/70 bg-[#0C0C0C] px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF] transition-colors hover:border-white/35 hover:bg-[#1A1A1A] disabled:cursor-not-allowed disabled:border-[#434343]/30 disabled:text-[#555555]"
         >
           <span>Next</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

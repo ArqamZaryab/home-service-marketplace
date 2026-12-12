@@ -69,7 +69,7 @@ export function ProviderFilters({
           />
         </div>
 
-        <div className="flex items-start gap-2 md:col-span-3 md:pt-[26px]">
+        <div className="flex items-start gap-2 md:col-span-3 md:pt-[22px]">
           <Button type="submit" className="flex-1" isLoading={isLoading}>
             <Search className="h-4 w-4" aria-hidden="true" />
             Search

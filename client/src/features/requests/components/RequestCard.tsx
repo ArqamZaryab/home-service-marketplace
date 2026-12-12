@@ -8,7 +8,7 @@ import type {
 } from '../../../types/request.types';
 import { formatDateTime } from '../../../utils/formatters';
 import { RequestActionButtons } from './RequestActionButtons';
-import { RequestStatusStepper } from './RequestStatusStepper';
+import { RequestTimeline } from '../RequestTimeline';
 
 export interface RequestCardProps {
   request: ServiceRequest;
@@ -29,40 +29,40 @@ export function RequestCard({
     viewerRole === 'CUSTOMER' ? request.provider.name : request.customer.name;
 
   return (
-    <Card className="space-y-4 p-5 transition-colors hover:border-[#1B365D]/40 sm:p-6">
+    <Card className="group space-y-4 p-5 hover:border-white/25 sm:p-6">
       {/* Header with Counterpart Avatar, Name, Category, Date, and StatusBadge */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <Avatar name={counterpartName} size="md" />
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               {viewerRole === 'CUSTOMER' ? (
-                <h2 className="font-serif-display text-lg font-bold tracking-tight text-[#0F172A]">
+                <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[#FFFFFF]">
                   <Link
                     to={`/providers/${encodeURIComponent(request.provider.id)}`}
-                    className="underline-offset-2 transition-colors hover:text-[#1B365D] hover:underline"
+                    className="underline-offset-4 transition-colors hover:underline"
                   >
                     {request.provider.name}
                   </Link>
                 </h2>
               ) : (
-                <h2 className="font-serif-display text-lg font-bold tracking-tight text-[#0F172A]">
+                <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[#FFFFFF]">
                   {request.customer.name}
                 </h2>
               )}
 
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#EBF0F6] px-2 py-0.5 text-xs font-semibold text-[#0F1E33]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#434343]/70 bg-[#0C0C0C] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
                 <CategoryIcon
                   category={request.provider.category.slug || request.provider.category.name}
                   withContainer={false}
                   size="sm"
-                  className="text-[#1B365D]"
+                  className="text-[#FFFFFF]"
                 />
                 <span>{request.provider.category.name}</span>
               </span>
             </div>
 
-            <p className="text-xs text-[#475569]">
+            <p className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
               Submitted {formatDateTime(request.createdAt)}
             </p>
           </div>
@@ -71,54 +71,57 @@ export function RequestCard({
         <StatusBadge status={request.status} className="shrink-0" />
       </div>
 
-      {/* 3-Step Visual Progress Tracker */}
-      <RequestStatusStepper status={request.status} />
+      {/* 3-Step Animated Monochrome Progress Rail */}
+      <RequestTimeline status={request.status} />
 
       {/* Description & Structured Details */}
       <div className="space-y-3">
-        <p className="rounded-xl border border-[#E5E3DC] bg-white px-4 py-3 text-sm leading-relaxed text-[#0F172A]">
+        <p className="rounded-[7px] border border-[#434343]/60 bg-[#0C0C0C] px-4 py-3 text-sm leading-relaxed text-[#FFFFFF]">
           {request.serviceDescription}
         </p>
 
-        <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 text-xs text-[#475569] sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 rounded-[7px] border border-[#434343]/50 bg-[#0C0C0C]/70 p-4 text-xs text-[#D8D8D8] sm:grid-cols-2">
           <div className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 shrink-0 text-[#1B365D]" aria-hidden="true" />
+            <CalendarClock className="h-4 w-4 shrink-0 text-[#9A9A9A]" aria-hidden="true" />
             <span>
-              <strong className="text-[#0F172A]">Preferred Time:</strong> {request.preferredTime}
+              <strong className="text-[#FFFFFF]">Preferred Time:</strong> {request.preferredTime}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Phone className="h-4 w-4 shrink-0 text-[#1B365D]" aria-hidden="true" />
+            <Phone className="h-4 w-4 shrink-0 text-[#9A9A9A]" aria-hidden="true" />
             <span className="tabular-nums">
-              <strong className="text-[#0F172A]">Customer Contact:</strong> {request.contactPhone}
+              <strong className="text-[#FFFFFF]">Customer Contact:</strong> {request.contactPhone}
             </span>
           </div>
           <div className="flex items-start gap-2 sm:col-span-2">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#1B365D]" aria-hidden="true" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9A9A9A]" aria-hidden="true" />
             <span>
-              <strong className="text-[#0F172A]">Service Address:</strong> {request.serviceAddress}
+              <strong className="text-[#FFFFFF]">Service Address:</strong> {request.serviceAddress}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#475569] sm:col-span-2">
-            <Lock className="h-3.5 w-3.5 shrink-0 text-[#0F1E33]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[-0.04em] text-[#9A9A9A] sm:col-span-2">
+            <Lock className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
             <span>Private coordination details visible only to homeowner and assigned specialist.</span>
           </div>
         </div>
       </div>
 
       {/* Footer Separating Metadata & Role Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E3DC] pt-3.5">
-        <span className="text-xs text-[#475569]">
-          {viewerRole === 'CUSTOMER'
-            ? `Provider contact: ${request.provider.contactPhone} (${request.provider.serviceArea})`
-            : `Updated ${formatDateTime(request.updatedAt)}`}
-        </span>
-        <RequestActionButtons
-          role={viewerRole}
-          status={request.status}
-          isUpdating={isUpdating}
-          onUpdateStatus={(nextStatus) => onUpdateStatus(request.id, nextStatus)}
-        />
+      <div className="space-y-3 pt-1">
+        <div aria-hidden="true" className="editorial-divider-line" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+            {viewerRole === 'CUSTOMER'
+              ? `Provider contact: ${request.provider.contactPhone} (${request.provider.serviceArea})`
+              : `Updated ${formatDateTime(request.updatedAt)}`}
+          </span>
+          <RequestActionButtons
+            role={viewerRole}
+            status={request.status}
+            isUpdating={isUpdating}
+            onUpdateStatus={(nextStatus) => onUpdateStatus(request.id, nextStatus)}
+          />
+        </div>
       </div>
 
       {renderReviewSection?.(request)}

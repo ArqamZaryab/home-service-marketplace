@@ -86,7 +86,7 @@ export function ResetPasswordPage() {
           Need a new link?{' '}
           <Link
             to="/forgot-password"
-            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
+            className="font-semibold text-[#FFFFFF] underline underline-offset-4 transition-colors hover:text-[#D8D8D8]"
           >
             Request Password Reset
           </Link>
@@ -100,7 +100,7 @@ export function ResetPasswordPage() {
           </Alert>
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C89B3C] px-4 py-2.5 text-sm font-semibold text-[#0B1626] shadow-sm transition-colors hover:bg-[#D9AD4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B3C]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors duration-300 hover:bg-[#E5E5E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
           >
             Request New Reset Link
           </Link>
@@ -120,7 +120,7 @@ export function ResetPasswordPage() {
               </Alert>
               <Link
                 to="/login"
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#C89B3C] px-4 py-2.5 text-sm font-semibold text-[#0B1626] shadow-sm transition-colors hover:bg-[#D9AD4D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89B3C]"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors duration-300 hover:bg-[#E5E5E5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF]"
               >
                 Sign In with New Password
               </Link>
@@ -156,7 +156,7 @@ export function ResetPasswordPage() {
                 disabled={isSubmitting}
               />
 
-              <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
+              <Button type="submit" variant="primary" className="w-full" isLoading={isSubmitting}>
                 Reset Password
               </Button>
             </>

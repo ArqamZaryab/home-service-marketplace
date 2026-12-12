@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import type { RequestStatus } from '../../../components/ui';
+import { TRIONN_EASE } from '../../../lib/motion';
 import type { ServiceRequest } from '../../../types/request.types';
 
 export type RequestStatusTabValue = 'ALL' | RequestStatus;
@@ -19,13 +21,15 @@ const STATUS_TABS: Array<{ value: RequestStatusTabValue; label: string }> = [
 ];
 
 /**
- * Scrollable pill filter bar for request statuses across 375px mobile and desktop viewports.
+ * Scrollable pill filter bar with gliding layoutId highlight for request statuses.
  */
 export function RequestStatusTabs({
   selected,
   requests,
   onSelect,
 }: RequestStatusTabsProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   const getCount = (value: RequestStatusTabValue) =>
     value === 'ALL'
       ? requests.length
@@ -46,13 +50,20 @@ export function RequestStatusTabs({
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(tab.value)}
-            className={`inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold tabular-nums transition-colors sm:min-h-[36px] ${
+            className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[-0.04em] tabular-nums transition-colors duration-300 sm:min-h-[36px] ${
               isActive
-                ? 'bg-[#0F1E33] text-[#FAF9F6] shadow-sm'
-                : 'border border-[#E5E3DC] bg-white text-[#475569] hover:border-[#D5DFEC] hover:bg-[#EBF0F6] hover:text-[#0F1E33]'
+                ? 'border-white text-[#000000]'
+                : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
             }`}
           >
-            {`${tab.label} (${count})`}
+            {isActive && (
+              <motion.span
+                layoutId="request-status-pill"
+                transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: TRIONN_EASE }}
+                className="absolute inset-0 rounded-full bg-[#FFFFFF]"
+              />
+            )}
+            <span className="relative z-10">{`${tab.label} (${count})`}</span>
           </button>
         );
       })}

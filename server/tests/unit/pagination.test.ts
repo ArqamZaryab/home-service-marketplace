@@ -6,7 +6,7 @@ import {
 } from '../../src/utils/pagination';
 import { caseInsensitiveContains } from '../../src/utils/prismaFilters';
 
-describe('Pagination & PostgreSQL Filter Utilities', () => {
+describe('Pagination & Filter Utilities', () => {
 
   it('builds consistent pagination metadata and skip/take offsets', () => {
     expect(getSkipTake(1, 12)).toEqual({ skip: 0, take: 12 });
@@ -52,15 +52,13 @@ describe('Pagination & PostgreSQL Filter Utilities', () => {
     expect(schema.safeParse({ limit: '100' }).success).toBe(false);
   });
 
-  it('builds case-insensitive substring filters with PostgreSQL insensitive mode', () => {
+  it('builds SQLite-compatible substring filters for search queries', () => {
     expect(caseInsensitiveContains('dha')).toEqual({
       contains: 'dha',
-      mode: 'insensitive',
     });
 
     expect(caseInsensitiveContains('plumbing')).toEqual({
       contains: 'plumbing',
-      mode: 'insensitive',
     });
   });
 });

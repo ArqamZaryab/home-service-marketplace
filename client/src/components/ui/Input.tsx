@@ -6,6 +6,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   leftIcon?: ReactNode;
   surface?: 'light' | 'dark';
+  tone?: 'deep' | 'tonal';
 }
 
 export function Input({
@@ -13,7 +14,8 @@ export function Input({
   error,
   helperText,
   leftIcon,
-  surface = 'light',
+  surface: _surface = 'dark',
+  tone = 'deep',
   id,
   className = '',
   required,
@@ -25,32 +27,21 @@ export function Input({
   const helperId = `${inputId}-helper`;
 
   const describedBy = error ? errorId : helperText ? helperId : undefined;
-  const isDark = surface === 'dark';
+  const surfaceBg = tone === 'tonal' ? 'bg-[#141414]' : 'bg-[#0C0C0C]';
 
-  const inputThemeClasses = isDark
-    ? `auth-dark-input text-[#FAF9F6] placeholder:text-[#94A3B8] focus:border-[#C89B3C] focus:ring-2 focus:ring-[#C89B3C]/20 disabled:bg-[#0B1626]/60 disabled:text-[#94A3B8] ${
-        error
-          ? 'border-[#F87171] bg-[#0B1626] focus:border-[#F87171] focus:ring-[#F87171]/20'
-          : 'border-[#C89B3C]/25 bg-[#0B1626] hover:border-[#C89B3C]/50'
-      }`
-    : `text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/15 disabled:bg-[#FAF9F6] ${
-        error
-          ? 'border-[#991B1B] focus:border-[#991B1B] focus:ring-[#991B1B]/15'
-          : 'border-[#D5DFEC] bg-white hover:border-[#1B365D]/45'
-      }`;
+  const stateClasses = error
+    ? `border-[#EF4444]/80 ${surfaceBg} focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20`
+    : `border-[#434343]/70 ${surfaceBg} hover:border-white/35 focus:border-[#FFFFFF] focus:ring-2 focus:ring-white/20`;
 
   return (
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={inputId}
-        className={`text-sm font-medium ${isDark ? 'text-[#E2E8F0]' : 'text-[#0F172A]'}`}
+        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
       >
         {label}
         {required && (
-          <span
-            className={`ml-1 ${isDark ? 'text-[#FCA5A5]' : 'text-[#991B1B]'}`}
-            aria-hidden="true"
-          >
+          <span className="ml-1 text-[#EF4444]" aria-hidden="true">
             *
           </span>
         )}
@@ -59,9 +50,7 @@ export function Input({
         {leftIcon && (
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute left-3.5 inline-flex items-center ${
-              isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
-            }`}
+            className="pointer-events-none absolute left-3.5 inline-flex items-center text-[#8A8A8A]"
           >
             {leftIcon}
           </span>
@@ -71,23 +60,22 @@ export function Input({
           required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`min-h-[44px] w-full rounded-lg border px-3.5 py-2 text-sm shadow-sm transition-all duration-200 focus:outline-none disabled:cursor-not-allowed ${
+          className={`dark-field-input min-h-[44px] w-full rounded-[7px] border px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#737373] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#141414] disabled:text-[#737373] ${
             leftIcon ? 'pl-10' : ''
-          } ${inputThemeClasses} ${className}`.trim()}
+          } ${stateClasses} ${className}`.trim()}
           {...props}
         />
       </div>
       {error && (
-        <p
-          id={errorId}
-          role="alert"
-          className={`text-xs font-medium ${isDark ? 'text-[#FCA5A5]' : 'text-[#991B1B]'}`}
-        >
+        <p id={errorId} role="alert" className="text-xs font-medium text-[#FCA5A5]">
           {error}
         </p>
       )}
       {!error && helperText && (
-        <p id={helperId} className={`text-xs ${isDark ? 'text-[#CBD5E1]' : 'text-[#475569]'}`}>
+        <p
+          id={helperId}
+          className="font-mono text-[11px] tracking-[-0.02em] text-[#9A9A9A]"
+        >
           {helperText}
         </p>
       )}

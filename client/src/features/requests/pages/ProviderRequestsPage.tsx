@@ -11,10 +11,11 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { EditorialPage, MaskText } from '../../../lib/motion';
 import { fetchMyRequests, updateRequestStatus } from '../../../services/requests.api';
 import type { PaginationMeta } from '../../../types/pagination.types';
 import type { ServiceRequest, UpdatableRequestStatus } from '../../../types/request.types';
-import { RequestCard } from '../components/RequestCard';
+import { RequestCardList } from '../components/RequestCardList';
 import {
   RequestStatusTabs,
   type RequestStatusTabValue,
@@ -136,22 +137,24 @@ export function ProviderRequestsPage() {
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <EditorialPage className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/50 pb-5">
           <div>
-            <span className="inline-flex items-center rounded-full bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#0F1E33]">
+            <span className="inline-flex items-center rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
               Provider Requests
             </span>
-            <h1 className="mt-1.5 font-serif-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-              Incoming Requests
-            </h1>
-            <p className="mt-1 text-sm text-[#475569]">
+            <MaskText
+              as="h1"
+              lines={['Incoming Requests']}
+              className="mt-2 font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#FFFFFF] sm:text-4xl"
+            />
+            <p className="mt-1.5 text-sm text-[#D8D8D8]">
               Review homeowner service requests and update job progress.
             </p>
           </div>
           <Link
             to="/provider/profile"
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D5DFEC] bg-[#EBF0F6]/80 px-4 py-2 text-sm font-semibold text-[#0F1E33] transition-colors hover:border-[#1B365D]/40 hover:bg-[#EBF0F6]"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 bg-[#141414] px-4 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A]"
           >
             Manage Profile
           </Link>
@@ -185,7 +188,7 @@ export function ProviderRequestsPage() {
             action={
               <Link
                 to="/provider/profile"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#D5DFEC] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors hover:bg-[#EBF0F6] hover:text-[#0F1E33]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 bg-[#141414] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A]"
               >
                 Check Provider Profile
               </Link>
@@ -196,7 +199,7 @@ export function ProviderRequestsPage() {
         {!isLoading && !errorMessage && requests.length > 0 && (
           <div className="space-y-4">
             {statusFilter !== 'ALL' && (
-              <p className="text-xs text-[#475569]">
+              <p className="font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
                 Showing {filteredRequests.length} {statusFilter.toLowerCase()} request
                 {filteredRequests.length === 1 ? '' : 's'} on the current page.
               </p>
@@ -214,15 +217,12 @@ export function ProviderRequestsPage() {
                 }
               />
             ) : (
-              filteredRequests.map((item) => (
-                <RequestCard
-                  key={item.id}
-                  request={item}
-                  viewerRole="PROVIDER"
-                  isUpdating={updatingId === item.id}
-                  onUpdateStatus={handleUpdateStatus}
-                />
-              ))
+              <RequestCardList
+                requests={filteredRequests}
+                viewerRole="PROVIDER"
+                updatingId={updatingId}
+                onUpdateStatus={handleUpdateStatus}
+              />
             )}
 
             <Pagination
@@ -235,7 +235,7 @@ export function ProviderRequestsPage() {
             />
           </div>
         )}
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }

@@ -11,6 +11,7 @@ import {
   useToast,
 } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { EditorialPage, MaskText } from '../../../lib/motion';
 import { fetchMyRequests, updateRequestStatus } from '../../../services/requests.api';
 import type { PaginationMeta } from '../../../types/pagination.types';
 import type {
@@ -18,7 +19,7 @@ import type {
   ServiceRequest,
   UpdatableRequestStatus,
 } from '../../../types/request.types';
-import { RequestCard } from '../components/RequestCard';
+import { RequestCardList } from '../components/RequestCardList';
 import {
   RequestStatusTabs,
   type RequestStatusTabValue,
@@ -160,22 +161,24 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <EditorialPage className="mx-auto max-w-4xl space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/50 pb-5">
           <div>
-            <span className="inline-flex items-center rounded-full bg-[#EBF0F6] px-3 py-1 text-xs font-semibold text-[#0F1E33]">
+            <span className="inline-flex items-center rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
               Customer Requests
             </span>
-            <h1 className="mt-1.5 font-serif-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-              My Service Requests
-            </h1>
-            <p className="mt-1 text-sm text-[#475569]">
+            <MaskText
+              as="h1"
+              lines={['My Service Requests']}
+              className="mt-2 font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#FFFFFF] sm:text-4xl"
+            />
+            <p className="mt-1.5 text-sm text-[#D8D8D8]">
               Follow every job from initial inquiry through completion and homeowner review.
             </p>
           </div>
           <Link
             to="/providers"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B365D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
           >
             Find Providers
           </Link>
@@ -209,7 +212,7 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
             action={
               <Link
                 to="/providers"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1B365D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
               >
                 Browse Providers
               </Link>
@@ -220,7 +223,7 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
         {!isLoading && !errorMessage && requests.length > 0 && (
           <div className="space-y-4">
             {statusFilter !== 'ALL' && (
-              <p className="text-xs text-[#475569]">
+              <p className="font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
                 Showing {filteredRequests.length} {statusFilter.toLowerCase()} request
                 {filteredRequests.length === 1 ? '' : 's'} on the current page.
               </p>
@@ -238,26 +241,25 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
                 }
               />
             ) : (
-              filteredRequests.map((item) => (
-                <RequestCard
-                  key={item.id}
-                  request={item}
-                  viewerRole="CUSTOMER"
-                  isUpdating={updatingId === item.id}
-                  onUpdateStatus={handleUpdateStatus}
-                  renderReviewSection={
-                    item.status === 'COMPLETED' && renderReviewSection
-                      ? (req) =>
-                          renderReviewSection({
-                            request: req,
-                            onReviewChanged: (nextReview) =>
-                              handleReviewChanged(req.id, nextReview),
-                            onError: (msg) => setErrorMessage(msg),
-                          })
-                      : undefined
-                  }
-                />
-              ))
+              <RequestCardList
+                requests={filteredRequests}
+                viewerRole="CUSTOMER"
+                updatingId={updatingId}
+                onUpdateStatus={handleUpdateStatus}
+                renderReviewSection={
+                  renderReviewSection
+                    ? (req) =>
+                        req.status === 'COMPLETED'
+                          ? renderReviewSection({
+                              request: req,
+                              onReviewChanged: (nextReview) =>
+                                handleReviewChanged(req.id, nextReview),
+                              onError: (msg) => setErrorMessage(msg),
+                            })
+                          : null
+                    : undefined
+                }
+              />
             )}
 
             <Pagination
@@ -270,7 +272,7 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
             />
           </div>
         )}
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }

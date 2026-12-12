@@ -153,7 +153,7 @@ export function RegisterPage() {
           <Link
             to="/login"
             state={locationState ?? undefined}
-            className="font-semibold text-[#E2B95F] underline-offset-2 hover:text-[#FAF9F6] hover:underline"
+            className="font-semibold text-[#FFFFFF] underline underline-offset-4 transition-colors hover:text-[#D8D8D8]"
           >
             Sign in
           </Link>
@@ -244,7 +244,7 @@ export function RegisterPage() {
           disabled={isSubmitting}
         />
 
-        <Button type="submit" variant="brass" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="primary" className="w-full" isLoading={isSubmitting}>
           Create Account
         </Button>
       </form>

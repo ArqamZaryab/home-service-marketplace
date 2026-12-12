@@ -1,4 +1,3 @@
-import { Ban, Check, CheckCircle2, Clock, X } from 'lucide-react';
 import type { AvailabilityStatus } from '../../types/provider.types';
 
 export type RequestStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'COMPLETED' | 'CANCELLED';
@@ -12,93 +11,80 @@ export interface StatusBadgeProps {
 
 interface StatusBadgeMeta {
   label: string;
-  classes: string;
-  icon?: typeof Clock;
-  dotClass?: string;
+  dotColorClass: string;
+  pulse?: boolean;
 }
 
 const STATUS_META: Record<StatusBadgeStatus, StatusBadgeMeta> = {
   PENDING: {
     label: 'Pending',
-    classes: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
-    icon: Clock,
+    dotColorClass: 'bg-[#F59E0B]',
   },
   ACCEPTED: {
     label: 'Accepted',
-    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
-    icon: Check,
+    dotColorClass: 'bg-[#22C55E]',
   },
   COMPLETED: {
     label: 'Completed',
-    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
-    icon: CheckCircle2,
+    dotColorClass: 'bg-[#22C55E]',
   },
   DECLINED: {
     label: 'Declined',
-    classes: 'border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]',
-    icon: X,
+    dotColorClass: 'bg-[#EF4444]',
   },
   CANCELLED: {
     label: 'Cancelled',
-    classes: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]',
-    icon: Ban,
+    dotColorClass: 'bg-[#EF4444]',
   },
   AVAILABLE: {
     label: 'Available',
-    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
-    dotClass: 'bg-[#1B4D36]',
+    dotColorClass: 'bg-[#22C55E]',
+    pulse: true,
   },
   BUSY: {
     label: 'Busy',
-    classes: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
-    dotClass: 'bg-[#92400E]',
+    dotColorClass: 'bg-[#F59E0B]',
   },
   UNAVAILABLE: {
     label: 'Unavailable',
-    classes: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]',
-    dotClass: 'bg-[#64748B]',
+    dotColorClass: 'bg-[#EF4444]',
   },
   ACTIVE: {
     label: 'Active',
-    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
-    dotClass: 'bg-[#1B4D36]',
+    dotColorClass: 'bg-[#22C55E]',
   },
   Active: {
     label: 'Active',
-    classes: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
-    dotClass: 'bg-[#1B4D36]',
+    dotColorClass: 'bg-[#22C55E]',
   },
   INACTIVE: {
     label: 'Inactive',
-    classes: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]',
-    dotClass: 'bg-[#64748B]',
+    dotColorClass: 'bg-[#EF4444]',
   },
   Inactive: {
     label: 'Inactive',
-    classes: 'border-[#CBD5E1] bg-[#F1F5F9] text-[#475569]',
-    dotClass: 'bg-[#64748B]',
+    dotColorClass: 'bg-[#EF4444]',
   },
 };
 
 /**
- * Unified semantic pill badge for request workflow, provider availability, and moderation statuses.
+ * Monochrome Martian Mono status pill with a minimal 6px semantic indicator dot.
  */
 export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   const meta = STATUS_META[status];
-  const Icon = meta.icon;
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.classes} ${className}`.trim()}
+      className={`inline-flex items-center gap-2 rounded-full border border-[#434343]/80 bg-[#141414] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[-0.04em] text-[#D8D8D8] ${className}`.trim()}
     >
-      {Icon ? (
-        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      ) : (
-        <span
-          className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass ?? 'bg-current'}`}
-          aria-hidden="true"
-        />
-      )}
+      <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden="true">
+        {meta.pulse && (
+          <span
+            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:hidden ${meta.dotColorClass}`}
+          />
+        )}
+        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${meta.dotColorClass}`} />
+      </span>
       <span>{meta.label}</span>
     </span>
   );

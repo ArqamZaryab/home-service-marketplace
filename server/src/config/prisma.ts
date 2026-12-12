@@ -19,3 +19,7 @@ export const prisma =
 
 // Persist singleton across warm serverless / Fluid Compute invocations in all environments.
 globalForPrisma.prisma = prisma;
+
+if (env.DATABASE_URL.startsWith('file:')) {
+  void prisma.$queryRawUnsafe('PRAGMA busy_timeout = 5000;').catch(() => undefined);
+}

@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 process.env.NODE_ENV = 'test';
+// Always isolate Vitest runs from the user's development database (file:./dev.db).
+process.env.DATABASE_URL = 'file:./test.db';
 process.env.CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 process.env.JWT_SECRET =
   process.env.JWT_SECRET || 'test-jwt-secret-for-vitest-only-32chars';

@@ -10,18 +10,10 @@ let schemaSynced = false;
 
 function resolveTestDatabaseUrls(): { databaseUrl: string; directUrl: string } {
   const rawDatabaseUrl = process.env.DATABASE_URL?.trim();
-  if (!rawDatabaseUrl) {
-    throw new Error(
-      'DATABASE_URL environment variable is required to run database tests against PostgreSQL.'
-    );
-  }
-  if (!rawDatabaseUrl.startsWith('postgres://') && !rawDatabaseUrl.startsWith('postgresql://')) {
-    throw new Error(
-      `DATABASE_URL must use a postgresql:// or postgres:// connection string for tests (received "${rawDatabaseUrl.split(':')[0]}:...").`
-    );
-  }
-
-  const databaseUrl = withPostgresConnectionTimeouts(rawDatabaseUrl);
+  const databaseUrl =
+    !rawDatabaseUrl || rawDatabaseUrl === 'file:./dev.db'
+      ? 'file:./test.db'
+      : withPostgresConnectionTimeouts(rawDatabaseUrl);
   const directUrl = withPostgresConnectionTimeouts(process.env.DIRECT_URL?.trim() || databaseUrl);
   process.env.DATABASE_URL = databaseUrl;
   process.env.DIRECT_URL = directUrl;

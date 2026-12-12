@@ -5,33 +5,49 @@
 :root {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     sans-serif;
-  --font-serif-display: 'Playfair Display', Georgia, Cambria, 'Times New Roman', Times, serif;
-  --color-navy-deep: #0f1e33;
-  --color-navy-mid: #162b49;
-  --color-navy-primary: #1b365d;
-  --color-navy-hover: #132847;
-  --color-mist-soft: #ebf0f6;
-  --color-mist-border: #d5dfec;
-  --color-ivory: #faf9f6;
-  --color-brass: #c89b3c;
-  --color-ink: #0f172a;
-  --color-muted: #475569;
+  --font-display: 'Familjen Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #0c0c0c;
+  --color-deep: #040508;
+  --color-surface: #141414;
+  --color-surface-elevated: #1a1a1a;
+  --color-silver: #d8d8d8;
+  --color-graphite: #434343;
+  --color-white: #ffffff;
+  --color-black: #000000;
 }
 
 @layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-silver);
+    color-scheme: dark;
+  }
+
   body {
     font-family: var(--font-sans);
-    @apply bg-[#FAF9F6] text-[#0F172A] antialiased;
+    background-color: var(--color-canvas);
+    color: var(--color-silver);
+    @apply antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--color-white);
+    letter-spacing: -0.04em;
   }
 
   h1,
   h2 {
-    font-family: var(--font-serif-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.055em;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-[#1B365D];
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
 }
 
@@ -56,47 +72,84 @@
 }
 
 @layer components {
-  .font-serif-display {
-    font-family: var(--font-serif-display);
-    letter-spacing: -0.02em;
+  .font-editorial-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.06em;
   }
 
-  .surface-elevated {
-    @apply border border-[#E5E3DC] bg-white shadow-[0_1px_2px_rgba(15,30,51,0.04),0_12px_28px_-14px_rgba(15,30,51,0.12)];
+  .font-editorial-mono {
+    font-family: var(--font-mono);
+    letter-spacing: -0.04em;
   }
 
-  .surface-interactive {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-[#1B365D]/35 hover:shadow-[0_6px_16px_rgba(15,30,51,0.08),0_16px_32px_-14px_rgba(27,54,93,0.18)];
+  /* TRIONN anti-box flat tonal surface with 1px hairline border (zero drop shadows) */
+  .surface-tonal {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--color-surface);
+    border-radius: 7px;
+    transition:
+      border-color 350ms cubic-bezier(0.19, 1, 0.22, 1),
+      background-color 350ms cubic-bezier(0.19, 1, 0.22, 1),
+      transform 350ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .surface-tonal-interactive:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    background-color: var(--color-surface-elevated);
+    transform: translateY(-2px);
+  }
+
+  /* TRIONN horizontal 1px hairline that illuminates on row hover */
+  .editorial-divider-line {
+    height: 1px;
+    width: 100%;
+    background-color: rgba(67, 67, 67, 0.6);
+    transform-origin: left center;
+    transition:
+      background-color 350ms cubic-bezier(0.19, 1, 0.22, 1),
+      transform 350ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .group:hover .editorial-divider-line,
+  .editorial-row:hover .editorial-divider-line {
+    background-color: rgba(255, 255, 255, 0.45);
+    transform: scaleX(1.01);
   }
 
   .animate-shimmer {
     background: linear-gradient(
       90deg,
-      rgba(213, 223, 236, 0.65) 25%,
-      rgba(250, 249, 246, 0.95) 50%,
-      rgba(213, 223, 236, 0.65) 75%
+      rgba(26, 26, 26, 0.9) 25%,
+      rgba(67, 67, 67, 0.45) 50%,
+      rgba(26, 26, 26, 0.9) 75%
     );
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.6s ease-in-out infinite;
   }
 
   .animate-toast-in {
-    animation: toast-enter 180ms ease-out;
+    animation: toast-enter 220ms cubic-bezier(0.19, 1, 0.22, 1);
   }
 }
 
+.dark-field-input:-webkit-autofill,
+.dark-field-input:-webkit-autofill:hover,
+.dark-field-input:-webkit-autofill:focus,
 .auth-dark-input:-webkit-autofill,
 .auth-dark-input:-webkit-autofill:hover,
 .auth-dark-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #faf9f6;
-  -webkit-box-shadow: 0 0 0px 1000px #0b1626 inset;
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0px 1000px #0c0c0c inset;
   transition: background-color 9999s ease-in-out 0s;
-  caret-color: #faf9f6;
+  caret-color: #ffffff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surface-interactive,
-  .surface-interactive:hover {
+  .surface-tonal,
+  .surface-tonal-interactive:hover,
+  .editorial-divider-line,
+  .group:hover .editorial-divider-line,
+  .editorial-row:hover .editorial-divider-line {
     transform: none !important;
     transition: none !important;
   }

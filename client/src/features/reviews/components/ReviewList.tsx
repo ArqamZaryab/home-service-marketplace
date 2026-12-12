@@ -85,16 +85,16 @@ export function ReviewList({ providerId }: ReviewListProps) {
   return (
     <Card className="p-6">
       <section aria-labelledby="provider-reviews-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DC] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#434343]/50 pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2
               id="provider-reviews-heading"
-              className="font-serif-display text-lg font-bold tracking-tight text-[#0F172A]"
+              className="font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
             >
               Customer Reviews
             </h2>
             {!isLoading && !errorMessage && (
-              <span className="rounded-full bg-[#EBF0F6] px-3 py-0.5 text-xs font-semibold tabular-nums text-[#0F1E33]">
+              <span className="rounded-full border border-[#434343]/70 bg-[#0C0C0C] px-3 py-0.5 font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
                 {pagination.total} {pagination.total === 1 ? 'review' : 'reviews'}
               </span>
             )}
@@ -103,7 +103,7 @@ export function ReviewList({ providerId }: ReviewListProps) {
           {isAuthenticated && user?.role === 'CUSTOMER' && (
             <Link
               to="/requests"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#D5DFEC] bg-[#EBF0F6]/80 px-3 py-1.5 text-xs font-semibold text-[#0F1E33] transition-colors hover:border-[#1B365D]/40 hover:bg-[#EBF0F6] sm:min-h-[36px]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 bg-[#0C0C0C] px-4 py-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A] sm:min-h-[34px]"
             >
               Write a Review
             </Link>
@@ -113,8 +113,8 @@ export function ReviewList({ providerId }: ReviewListProps) {
         {isLoading && (
           <div role="status" aria-live="polite" className="space-y-3 py-2">
             <span className="sr-only">Loading customer reviews...</span>
-            <Skeleton className="h-24 w-full rounded-2xl" />
-            <Skeleton className="h-24 w-full rounded-2xl" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
           </div>
         )}
 

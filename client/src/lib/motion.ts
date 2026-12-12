@@ -1,0 +1,17 @@
+export {
+  TRIONN_EASE,
+  TRIONN_TRANSITION,
+  TRIONN_FAST_TRANSITION,
+  MaskText,
+  KineticMarquee,
+  InteractiveRow,
+  EditorialPage,
+  AnimatedNumber,
+  editorialContainerVariants,
+  editorialItemVariants,
+  type MaskTextProps,
+  type KineticMarqueeProps,
+  type InteractiveRowProps,
+  type EditorialPageProps,
+  type AnimatedNumberProps,
+} from './motionPrimitives';

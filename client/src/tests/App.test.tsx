@@ -45,6 +45,11 @@ describe('Authentication-First Entry Experience', () => {
     expect(screen.queryByRole('link', { name: /find providers/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/service categories/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/customer dashboard/i)).not.toBeInTheDocument();
+
+    // Spatial full-viewport auth stage and surrounding monochrome trade frames render
+    expect(screen.getByTestId('auth-stage-card')).toBeInTheDocument();
+    expect(screen.getByTestId('spatial-photo-frames')).toBeInTheDocument();
+    expect(screen.getByText(/06 TRADES/i)).toBeInTheDocument();
   });
 
   it('redirects authenticated customers from / to Customer Dashboard with categories and marketplace links', async () => {

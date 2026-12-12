@@ -46,16 +46,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] p-4">
+        <div className="flex min-h-screen items-center justify-center bg-[#0C0C0C] p-4">
           <Card className="w-full max-w-md space-y-5 p-6 text-center sm:p-8">
-            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]">
+            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#1A1A1A] text-[#FFFFFF]">
               <AlertTriangle className="h-6 w-6" aria-hidden="true" />
             </div>
             <div className="space-y-2">
-              <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
+              <h1 className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
                 Something went wrong
               </h1>
-              <p className="text-sm leading-relaxed text-[#475569]">
+              <p className="text-sm leading-relaxed text-[#D8D8D8]">
                 An unexpected error interrupted this screen. You can reload the page or return
                 to the home page to continue.
               </p>

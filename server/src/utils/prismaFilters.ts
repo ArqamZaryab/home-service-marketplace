@@ -1,11 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
 /**
- * Builds a case-insensitive substring filter for PostgreSQL queries.
+ * Builds a substring filter compatible with SQLite Prisma queries.
  */
 export function caseInsensitiveContains(value: string): Prisma.StringFilter {
   return {
     contains: value,
-    
   };
 }

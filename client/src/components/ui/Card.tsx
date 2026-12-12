@@ -13,8 +13,8 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-2xl surface-elevated p-5 ${
-        interactive ? 'surface-interactive' : ''
+      className={`surface-tonal p-5 ${
+        interactive ? 'surface-tonal-interactive' : ''
       } ${className}`.trim()}
       {...props}
     >

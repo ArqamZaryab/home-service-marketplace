@@ -9,14 +9,14 @@ export interface AvatarProps {
 }
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
-  sm: 'h-8 w-8 text-xs',
-  md: 'h-10 w-10 text-sm',
-  lg: 'h-12 w-12 text-base',
+  sm: 'h-8 w-8 text-[11px]',
+  md: 'h-10 w-10 text-xs',
+  lg: 'h-12 w-12 text-sm',
 };
 
 const VARIANT_CLASSES: Record<AvatarVariant, string> = {
-  mist: 'bg-[#EBF0F6] text-[#0F1E33] ring-1 ring-[#D5DFEC]',
-  slate: 'bg-[#F1F5F9] text-[#475569] ring-1 ring-[#CBD5E1]',
+  mist: 'bg-[#1A1A1A] text-[#FFFFFF] ring-1 ring-white/20',
+  slate: 'bg-[#141414] text-[#D8D8D8] ring-1 ring-[#434343]',
 };
 
 function extractInitials(name: string): string {
@@ -35,7 +35,7 @@ function extractInitials(name: string): string {
 }
 
 /**
- * Displays crisp 1-2 letter initials inside a soft mist or slate circular badge.
+ * Displays crisp 1-2 letter uppercase mono initials inside a monochrome tonal badge.
  */
 export function Avatar({
   name,
@@ -48,7 +48,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      className={`inline-flex shrink-0 select-none items-center justify-center rounded-full font-mono font-semibold uppercase tracking-[-0.04em] ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`.trim()}
     >
       {initials}
     </span>

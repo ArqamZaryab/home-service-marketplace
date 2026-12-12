@@ -21,6 +21,7 @@ import {
   StarRating,
   StatusBadge,
 } from '../../../components/ui';
+import { EditorialPage } from '../../../lib/motion';
 import { fetchProviderById } from '../../../services/providers.api';
 import type { AvailabilityStatus, PublicProvider } from '../../../types/provider.types';
 
@@ -35,15 +36,15 @@ const BOOKING_STATUS_SUMMARY: Record<
 > = {
   AVAILABLE: {
     text: 'Accepting new service requests',
-    dotClass: 'bg-[#1B4D36]',
+    dotClass: 'bg-[#22C55E]',
   },
   BUSY: {
     text: 'Limited slots — confirm preferred time',
-    dotClass: 'bg-[#92400E]',
+    dotClass: 'bg-[#F59E0B]',
   },
   UNAVAILABLE: {
     text: 'Currently unavailable for urgent visits',
-    dotClass: 'bg-[#64748B]',
+    dotClass: 'bg-[#EF4444]',
   },
 };
 
@@ -104,10 +105,10 @@ export function ProviderDetailPage({
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <EditorialPage className="mx-auto max-w-6xl space-y-6">
         <Link
           to="/providers"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1B365D] underline-offset-2 transition-colors hover:text-[#132847] hover:underline sm:min-h-0"
+          className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#D8D8D8] underline-offset-4 transition-colors hover:text-[#FFFFFF] hover:underline sm:min-h-0"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Providers
@@ -124,7 +125,7 @@ export function ProviderDetailPage({
                   <Skeleton className="h-4 w-32" />
                 </div>
               </div>
-              <Skeleton className="mt-6 h-12 w-full rounded-xl" />
+              <Skeleton className="mt-6 h-12 w-full rounded-[7px]" />
             </Card>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <Card className="h-56 p-6 lg:col-span-8">
@@ -134,7 +135,7 @@ export function ProviderDetailPage({
               </Card>
               <Card className="h-56 p-6 lg:col-span-4">
                 <Skeleton className="h-5 w-32" />
-                <Skeleton className="mt-4 h-11 w-full rounded-lg" />
+                <Skeleton className="mt-4 h-11 w-full rounded-full" />
               </Card>
             </div>
           </div>
@@ -148,22 +149,22 @@ export function ProviderDetailPage({
 
         {!isLoading && provider && (
           <>
-            {/* Profile Hero Summary Card */}
+            {/* Profile Hero Summary */}
             <Card className="space-y-5 p-6 sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex min-w-0 items-start gap-4">
                   <Avatar name={provider.name} size="lg" />
                   <div className="min-w-0 space-y-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EBF0F6] px-2.5 py-0.5 text-xs font-semibold text-[#0F1E33]">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
                       <CategoryIcon
                         category={provider.category.slug || provider.category.name}
                         withContainer={false}
                         size="sm"
-                        className="text-[#1B365D]"
+                        className="text-[#FFFFFF]"
                       />
                       <span>{provider.category.name}</span>
                     </span>
-                    <h1 className="font-serif-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+                    <h1 className="font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#FFFFFF] sm:text-4xl">
                       {provider.name}
                     </h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -172,8 +173,8 @@ export function ProviderDetailPage({
                         reviewCount={provider.reviewCount}
                         className="tabular-nums"
                       />
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569]">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[-0.04em] text-[#D8D8D8]">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9A9A9A]" aria-hidden="true" />
                         <span>{provider.serviceArea}</span>
                       </span>
                     </div>
@@ -184,10 +185,10 @@ export function ProviderDetailPage({
               </div>
 
               {provider.availabilityNote && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-[#D5DFEC] bg-[#EBF0F6] px-4 py-3 text-sm text-[#0F1E33]">
-                  <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                <div className="flex items-start gap-2.5 rounded-[7px] border border-[#434343]/70 bg-[#0C0C0C] px-4 py-3 text-sm text-[#D8D8D8]">
+                  <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#FFFFFF]" aria-hidden="true" />
                   <span>
-                    <strong>Schedule Note:</strong> {provider.availabilityNote}
+                    <strong className="text-[#FFFFFF]">Schedule Note:</strong> {provider.availabilityNote}
                   </span>
                 </div>
               )}
@@ -195,20 +196,20 @@ export function ProviderDetailPage({
 
             {/* Sticky 2-Column Layout (no overflow-hidden ancestors) */}
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* Right Sticky Booking & Contact Card (renders first on 375px mobile right below hero) */}
+              {/* Right Sticky Booking & Contact Panel */}
               <aside
                 aria-label="Booking and Contact"
-                className="order-1 lg:order-2 lg:sticky lg:top-24 lg:col-span-4"
+                className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-4"
               >
                 <Card className="space-y-4 p-5 sm:p-6">
-                  <div className="space-y-1 border-b border-[#E5E3DC] pb-4">
-                    <h2 className="font-serif-display text-base font-bold text-[#0F172A]">
+                  <div className="space-y-1.5 border-b border-[#434343]/50 pb-4">
+                    <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[#FFFFFF]">
                       Book &amp; Contact
                     </h2>
-                    <p className="flex items-center gap-2 text-xs font-medium text-[#475569]">
+                    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
                       <span
                         aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 rounded-full ${BOOKING_STATUS_SUMMARY[provider.availabilityStatus].dotClass}`}
+                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${BOOKING_STATUS_SUMMARY[provider.availabilityStatus].dotClass}`}
                       />
                       <span>{BOOKING_STATUS_SUMMARY[provider.availabilityStatus].text}</span>
                     </p>
@@ -216,9 +217,9 @@ export function ProviderDetailPage({
 
                   <a
                     href={`tel:${provider.contactPhone}`}
-                    className="flex min-h-[44px] items-center gap-3 rounded-xl border border-[#D5DFEC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#1B365D]/40 hover:bg-[#EBF0F6]"
+                    className="flex min-h-[44px] items-center gap-3 rounded-[7px] border border-[#434343]/70 bg-[#0C0C0C] px-3.5 py-2.5 font-mono text-sm font-medium text-[#FFFFFF] transition-colors duration-300 hover:border-white/35 hover:bg-[#1A1A1A]"
                   >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EBF0F6] text-[#1B365D]">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-white/10 bg-[#141414] text-[#FFFFFF]">
                       <Phone className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 truncate tabular-nums">{provider.contactPhone}</span>
@@ -226,17 +227,17 @@ export function ProviderDetailPage({
 
                   {renderRequestSection?.(provider)}
 
-                  <ul className="space-y-2 border-t border-[#E5E3DC] pt-3.5 text-xs text-[#475569]">
+                  <ul className="space-y-2 border-t border-[#434343]/50 pt-3.5 text-xs text-[#9A9A9A]">
                     <li className="flex items-center gap-2">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
                       <span>Direct booking with verified local specialist</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
                       <span>Cancel anytime while status is Pending</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
                       <span>Verified reviews submitted after completion</span>
                     </li>
                   </ul>
@@ -247,15 +248,17 @@ export function ProviderDetailPage({
               <div className="order-2 space-y-6 lg:order-1 lg:col-span-8">
                 <Card className="space-y-5 p-6">
                   <div className="space-y-2">
-                    <h2 className="font-serif-display text-lg font-bold text-[#0F172A]">About</h2>
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#475569]">
+                    <h2 className="font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
+                      About
+                    </h2>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#D8D8D8]">
                       {provider.bioDescription}
                     </p>
                   </div>
 
-                  <div className="space-y-3 border-t border-[#E5E3DC] pt-5">
-                    <h2 className="flex items-center gap-2 font-serif-display text-lg font-bold text-[#0F172A]">
-                      <Wrench className="h-4 w-4 text-[#1B365D]" aria-hidden="true" />
+                  <div className="space-y-3 border-t border-[#434343]/50 pt-5">
+                    <h2 className="flex items-center gap-2 font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
+                      <Wrench className="h-4 w-4 text-[#D8D8D8]" aria-hidden="true" />
                       Services Offered
                     </h2>
 
@@ -264,15 +267,15 @@ export function ProviderDetailPage({
                         {serviceTags.map((service) => (
                           <li
                             key={service}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D5DFEC] bg-[#FAF9F6] px-3 py-1.5 text-xs font-semibold text-[#0F172A]"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#434343]/80 bg-[#0C0C0C] px-3 py-1 font-mono text-xs text-[#D8D8D8]"
                           >
-                            <Check className="h-3.5 w-3.5 shrink-0 text-[#1B365D]" aria-hidden="true" />
+                            <Check className="h-3 w-3 shrink-0 text-[#FFFFFF]" aria-hidden="true" />
                             <span>{service}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm leading-relaxed text-[#475569]">
+                      <p className="text-sm leading-relaxed text-[#D8D8D8]">
                         {provider.servicesOffered}
                       </p>
                     )}
@@ -284,7 +287,7 @@ export function ProviderDetailPage({
             </div>
           </>
         )}
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }

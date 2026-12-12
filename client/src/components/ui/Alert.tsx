@@ -11,37 +11,34 @@ export interface AlertProps {
   surface?: 'light' | 'dark';
 }
 
-const LIGHT_ALERT_STYLES: Record<
+const ALERT_STYLES: Record<
   AlertVariant,
-  { container: string; icon: typeof Info; iconLabel: string }
+  { container: string; iconClass: string; icon: typeof Info; iconLabel: string }
 > = {
   info: {
-    container: 'border-[#D5DFEC] bg-[#EBF0F6] text-[#0F1E33]',
+    container: 'border-white/15 bg-[#141414] text-[#D8D8D8]',
+    iconClass: 'text-[#FFFFFF]',
     icon: Info,
     iconLabel: 'Information',
   },
   success: {
-    container: 'border-[#C6DFD1] bg-[#EAF3EE] text-[#1B4D36]',
+    container: 'border-[#22C55E]/35 bg-[#111914] text-[#E5F7EB]',
+    iconClass: 'text-[#22C55E]',
     icon: CheckCircle2,
     iconLabel: 'Success',
   },
   warning: {
-    container: 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]',
+    container: 'border-[#F59E0B]/40 bg-[#1B160C] text-[#FEF3C7]',
+    iconClass: 'text-[#F59E0B]',
     icon: AlertCircle,
     iconLabel: 'Warning',
   },
   error: {
-    container: 'border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]',
+    container: 'border-[#EF4444]/45 bg-[#1D1011] text-[#FEE2E2]',
+    iconClass: 'text-[#EF4444]',
     icon: XCircle,
     iconLabel: 'Error',
   },
-};
-
-const DARK_ALERT_STYLES: Record<AlertVariant, string> = {
-  info: 'border-[#C89B3C]/35 bg-[#0B1626]/80 text-[#FAF9F6]',
-  success: 'border-[#86EFAC]/35 bg-[#143326] text-[#F0FDF4]',
-  warning: 'border-[#C89B3C]/50 bg-[#2A2010] text-[#FEF3C7]',
-  error: 'border-[#FCA5A5]/40 bg-[#3B1219] text-[#FEE2E2]',
 };
 
 export function Alert({
@@ -49,20 +46,19 @@ export function Alert({
   title,
   children,
   className = '',
-  surface = 'light',
+  surface: _surface = 'dark',
 }: AlertProps) {
-  const { container: lightContainer, icon: Icon, iconLabel } = LIGHT_ALERT_STYLES[variant];
-  const container = surface === 'dark' ? DARK_ALERT_STYLES[variant] : lightContainer;
+  const { container, iconClass, icon: Icon, iconLabel } = ALERT_STYLES[variant];
   const role = variant === 'error' || variant === 'warning' ? 'alert' : 'status';
 
   return (
     <div
       role={role}
-      className={`flex items-start gap-3 rounded-lg border p-3.5 text-sm ${container} ${className}`.trim()}
+      className={`flex items-start gap-3 rounded-[7px] border p-3.5 text-sm ${container} ${className}`.trim()}
     >
-      <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-label={iconLabel} />
+      <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconClass}`} aria-label={iconLabel} />
       <div className="min-w-0 flex-1">
-        {title && <p className="font-semibold">{title}</p>}
+        {title && <p className="font-semibold text-[#FFFFFF]">{title}</p>}
         <div className={title ? 'mt-0.5' : ''}>{children}</div>
       </div>
     </div>

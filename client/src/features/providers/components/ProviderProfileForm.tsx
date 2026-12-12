@@ -1,6 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Textarea } from '../../../components/Textarea';
 import { Alert, Button, Input, Select } from '../../../components/ui';
+import { TRIONN_EASE } from '../../../lib/motion';
 import type { ServiceCategory } from '../../../types/category.types';
 import type {
   AvailabilityStatus,
@@ -23,11 +25,40 @@ interface ProfileFieldErrors {
   availabilityNote?: string;
 }
 
+const AVAILABILITY_OPTIONS: Array<{
+  value: AvailabilityStatus;
+  label: string;
+  subtitle: string;
+  dotClass: string;
+}> = [
+  {
+    value: 'AVAILABLE',
+    label: 'Available',
+    subtitle: 'Accepting requests',
+    dotClass: 'bg-[#22C55E]',
+  },
+  {
+    value: 'BUSY',
+    label: 'Busy',
+    subtitle: 'Limited openings',
+    dotClass: 'bg-[#F59E0B]',
+  },
+  {
+    value: 'UNAVAILABLE',
+    label: 'Unavailable',
+    subtitle: 'Paused bookings',
+    dotClass: 'bg-[#EF4444]',
+  },
+];
+
 export function ProviderProfileForm({
   categories,
   initialProfile,
   onSave,
 }: ProviderProfileFormProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const availabilityGroupId = useId();
+
   const [categoryId, setCategoryId] = useState(initialProfile?.category.id ?? '');
   const [bioDescription, setBioDescription] = useState(
     initialProfile?.bioDescription ?? ''
@@ -143,7 +174,7 @@ export function ProviderProfileForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-8">
       {serverError && (
         <Alert variant="error" title="Save Failed">
           {serverError}
@@ -155,130 +186,221 @@ export function ProviderProfileForm({
         </Alert>
       )}
 
-      {/* Section 1: Category & Bio */}
-      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
-        <div className="border-b border-[#E5E3DC] pb-2.5">
-          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
-            1. Category &amp; Bio
-          </h2>
-          <p className="text-xs text-[#475569]">
-            Select your primary trade and summarize your background for local homeowners.
-          </p>
+      {/* 01 Category & Bio */}
+      <section aria-labelledby="section-01-heading" className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="space-y-1.5 md:col-span-4">
+            <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+              01
+            </span>
+            <h2
+              id="section-01-heading"
+              className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]"
+            >
+              Category &amp; Bio
+            </h2>
+            <p className="text-xs leading-relaxed text-[#9A9A9A]">
+              Select your primary trade and summarize your craftsmanship for local homeowners.
+            </p>
+          </div>
+
+          <div className="space-y-4 md:col-span-8">
+            <Select
+              label="Primary Service Category"
+              name="categoryId"
+              tone="tonal"
+              placeholder="Select a category"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+              error={fieldErrors.categoryId}
+              required
+              disabled={isSubmitting}
+              options={categories.map((cat) => ({
+                value: cat.id,
+                label: cat.name,
+              }))}
+            />
+
+            <Textarea
+              label="Bio & Experience"
+              name="bioDescription"
+              tone="tonal"
+              rows={4}
+              placeholder="Describe your experience, tools, and types of jobs you handle."
+              value={bioDescription}
+              onChange={(e) => setBioDescription(e.target.value)}
+              error={fieldErrors.bioDescription}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
-
-        <Select
-          label="Primary Service Category"
-          name="categoryId"
-          placeholder="Select a category"
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-          error={fieldErrors.categoryId}
-          required
-          disabled={isSubmitting}
-          options={categories.map((cat) => ({
-            value: cat.id,
-            label: cat.name,
-          }))}
-        />
-
-        <Textarea
-          label="Bio & Experience"
-          name="bioDescription"
-          rows={4}
-          placeholder="Describe your experience, tools, and types of jobs you handle."
-          value={bioDescription}
-          onChange={(e) => setBioDescription(e.target.value)}
-          error={fieldErrors.bioDescription}
-          required
-          disabled={isSubmitting}
-        />
       </section>
 
-      {/* Section 2: Services & Coverage Area */}
-      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
-        <div className="border-b border-[#E5E3DC] pb-2.5">
-          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
-            2. Services &amp; Coverage Area
-          </h2>
-          <p className="text-xs text-[#475569]">
-            List the jobs you handle and the neighborhoods you cover.
-          </p>
+      <div aria-hidden="true" className="h-px w-full bg-[#434343]/60" />
+
+      {/* 02 Services & Coverage Area */}
+      <section aria-labelledby="section-02-heading" className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="space-y-1.5 md:col-span-4">
+            <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+              02
+            </span>
+            <h2
+              id="section-02-heading"
+              className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]"
+            >
+              Services &amp; Coverage Area
+            </h2>
+            <p className="text-xs leading-relaxed text-[#9A9A9A]">
+              List the specific jobs you handle and the neighborhoods you cover.
+            </p>
+          </div>
+
+          <div className="space-y-4 md:col-span-8">
+            <Textarea
+              label="Services Offered"
+              name="servicesOffered"
+              tone="tonal"
+              rows={2}
+              placeholder="e.g., Pipe leak repair, tap installation, drain unblocking"
+              value={servicesOffered}
+              onChange={(e) => setServicesOffered(e.target.value)}
+              error={fieldErrors.servicesOffered}
+              required
+              disabled={isSubmitting}
+            />
+
+            <Input
+              label="Service Area"
+              name="serviceArea"
+              tone="tonal"
+              placeholder="e.g., DHA Phase 5, Gulberg"
+              value={serviceArea}
+              onChange={(e) => setServiceArea(e.target.value)}
+              error={fieldErrors.serviceArea}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
-
-        <Textarea
-          label="Services Offered"
-          name="servicesOffered"
-          rows={2}
-          placeholder="e.g., Pipe leak repair, tap installation, drain unblocking"
-          value={servicesOffered}
-          onChange={(e) => setServicesOffered(e.target.value)}
-          error={fieldErrors.servicesOffered}
-          required
-          disabled={isSubmitting}
-        />
-
-        <Input
-          label="Service Area"
-          name="serviceArea"
-          placeholder="e.g., DHA Phase 5, Gulberg"
-          value={serviceArea}
-          onChange={(e) => setServiceArea(e.target.value)}
-          error={fieldErrors.serviceArea}
-          required
-          disabled={isSubmitting}
-        />
       </section>
 
-      {/* Section 3: Contact & Availability */}
-      <section className="space-y-4 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5">
-        <div className="border-b border-[#E5E3DC] pb-2.5">
-          <h2 className="font-display text-sm font-bold text-[#0F1E33]">
-            3. Contact &amp; Availability
-          </h2>
-          <p className="text-xs text-[#475569]">
-            Set your public business contact and current scheduling status.
-          </p>
+      <div aria-hidden="true" className="h-px w-full bg-[#434343]/60" />
+
+      {/* 03 Contact & Availability */}
+      <section aria-labelledby="section-03-heading" className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+          <div className="space-y-1.5 md:col-span-4">
+            <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+              03
+            </span>
+            <h2
+              id="section-03-heading"
+              className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]"
+            >
+              Contact &amp; Availability
+            </h2>
+            <p className="text-xs leading-relaxed text-[#9A9A9A]">
+              Set your public business contact and live booking status.
+            </p>
+          </div>
+
+          <div className="space-y-5 md:col-span-8">
+            <Input
+              label="Business Contact Phone"
+              name="contactPhone"
+              type="tel"
+              tone="tonal"
+              placeholder="e.g., 0300-1234567"
+              value={contactPhone}
+              onChange={(e) => setContactPhone(e.target.value)}
+              error={fieldErrors.contactPhone}
+              required
+              disabled={isSubmitting}
+            />
+
+            {/* Animated Monochrome Availability Status Selector */}
+            <div className="space-y-2">
+              <span
+                id={availabilityGroupId}
+                className="block font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
+              >
+                Availability Status
+              </span>
+
+              <div
+                role="radiogroup"
+                aria-labelledby={availabilityGroupId}
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+              >
+                {AVAILABILITY_OPTIONS.map((option) => {
+                  const selected = availabilityStatus === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`relative flex min-h-[56px] cursor-pointer items-center gap-3 overflow-hidden rounded-[7px] border px-3.5 py-2.5 transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+                        selected
+                          ? 'border-white/75 text-[#FFFFFF]'
+                          : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
+                      } ${isSubmitting ? 'cursor-not-allowed opacity-60' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="availabilityStatus"
+                        value={option.value}
+                        checked={selected}
+                        disabled={isSubmitting}
+                        onChange={() => setAvailabilityStatus(option.value)}
+                        className="sr-only"
+                      />
+
+                      {selected && (
+                        <motion.span
+                          layoutId="provider-availability-pill"
+                          transition={{
+                            duration: prefersReducedMotion ? 0 : 0.3,
+                            ease: TRIONN_EASE,
+                          }}
+                          className="absolute inset-0 bg-[#1A1A1A]"
+                        />
+                      )}
+
+                      <span className="relative z-10 flex min-w-0 items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${option.dotClass}`}
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-mono text-[11px] font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]">
+                            {option.label}
+                          </span>
+                          <span className="block text-[11px] text-[#9A9A9A]">
+                            {option.subtitle}
+                          </span>
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <Input
+              label="Availability Note (Optional)"
+              name="availabilityNote"
+              tone="tonal"
+              placeholder="e.g., Mon–Sat, 9:00 AM – 6:00 PM"
+              value={availabilityNote}
+              onChange={(e) => setAvailabilityNote(e.target.value)}
+              error={fieldErrors.availabilityNote}
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            label="Business Contact Phone"
-            name="contactPhone"
-            type="tel"
-            placeholder="e.g., 0300-1234567"
-            value={contactPhone}
-            onChange={(e) => setContactPhone(e.target.value)}
-            error={fieldErrors.contactPhone}
-            required
-            disabled={isSubmitting}
-          />
-
-          <Select
-            label="Availability Status"
-            name="availabilityStatus"
-            value={availabilityStatus}
-            onChange={(e) => setAvailabilityStatus(e.target.value as AvailabilityStatus)}
-            disabled={isSubmitting}
-            options={[
-              { value: 'AVAILABLE', label: 'Available' },
-              { value: 'BUSY', label: 'Busy' },
-              { value: 'UNAVAILABLE', label: 'Unavailable' },
-            ]}
-          />
-        </div>
-
-        <Input
-          label="Availability Note (Optional)"
-          name="availabilityNote"
-          placeholder="e.g., Mon–Sat, 9:00 AM – 6:00 PM"
-          value={availabilityNote}
-          onChange={(e) => setAvailabilityNote(e.target.value)}
-          error={fieldErrors.availabilityNote}
-          disabled={isSubmitting}
-        />
       </section>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end border-t border-[#434343]/60 pt-6">
         <Button type="submit" isLoading={isSubmitting}>
           Save Profile
         </Button>

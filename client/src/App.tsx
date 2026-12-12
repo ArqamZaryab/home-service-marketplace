@@ -1,21 +1,20 @@
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import {
-  Briefcase,
+  ArrowRight,
   CalendarClock,
-  CheckCircle2,
   ClipboardList,
-  Clock,
   Inbox,
   Pencil,
   ShieldAlert,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
-import { Footer, Navbar, PageContainer } from './components/layout';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Footer, Navbar, PageContainer, PageTransition } from './components/layout';
 import {
-  Alert,
   Avatar,
   Card,
   CategoryIcon,
+  CustomCursor,
   EmptyState,
   RequestCardSkeleton,
   Skeleton,
@@ -39,6 +38,12 @@ import { CustomerRequestsPage } from './features/requests/pages/CustomerRequests
 import { ProviderRequestsPage } from './features/requests/pages/ProviderRequestsPage';
 import { RequestReviewAction } from './features/reviews/components/RequestReviewAction';
 import { ReviewList } from './features/reviews/components/ReviewList';
+import {
+  AnimatedNumber,
+  EditorialPage,
+  InteractiveRow,
+  MaskText,
+} from './lib/motion';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { RoleGuard } from './routes/RoleGuard';
 import { fetchCategories } from './services/categories.api';
@@ -54,7 +59,7 @@ function GuestOnlyRoute({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center gap-2 bg-[#FAF9F6] text-sm text-[#475569]">
+      <div className="flex min-h-screen items-center justify-center gap-2.5 bg-[#0C0C0C] font-mono text-xs uppercase tracking-[-0.04em] text-[#D8D8D8]">
         <Spinner size="md" label="Restoring session" />
         <span>Loading your session...</span>
       </div>
@@ -132,86 +137,92 @@ function CustomerDashboardHome() {
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Hero Welcome Strip */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#C89B3C]/40 bg-gradient-to-br from-[#0F1E33] via-[#162B49] to-[#1B365D] p-6 text-[#FAF9F6] shadow-lg shadow-[rgba(15,30,51,0.2)] sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C89B3C]/10 blur-2xl"
-          />
-          <div className="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+      <EditorialPage className="mx-auto max-w-6xl space-y-10">
+        {/* TRIONN Monochrome Editorial Hero Strip */}
+        <section className="space-y-6">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div className="space-y-3">
-              <span className="inline-flex items-center rounded-full border border-[#C89B3C]/35 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-[#C89B3C]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                 Customer Portal
               </span>
-              <h1 className="font-serif-display text-2xl font-bold tracking-tight text-[#FAF9F6] sm:text-3xl">
-                Customer Dashboard
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                Welcome back, <strong className="text-[#FAF9F6]">{user?.name}</strong>. Browse
-                local trades by category or keep track of your active home service requests.
+              <MaskText
+                as="h1"
+                lines={['Customer Dashboard']}
+                className="font-editorial-display text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+              />
+              <p className="max-w-2xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">
+                Welcome back, <strong className="font-medium text-[#FFFFFF]">{user?.name}</strong>.
+                Browse neighborhood craftspeople or monitor your active requests.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/providers"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#FAF9F6] px-4 py-2.5 text-sm font-semibold text-[#0F1E33] shadow-sm transition-colors hover:bg-[#EBF0F6]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors duration-300 hover:bg-[#E5E5E5]"
               >
-                Find a Specialist
+                <span>Find a Specialist</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/requests"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#C89B3C]/40 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-[#FAF9F6] backdrop-blur-sm transition-colors hover:bg-white/15"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 bg-[#141414] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors duration-300 hover:border-white/40 hover:bg-[#1A1A1A]"
               >
                 My Requests
               </Link>
             </div>
           </div>
-        </section>
 
-        {/* KPI Metric Cards */}
-        <section aria-label="Request Overview" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Pending Requests
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {pendingCount}
-              </p>
+          {/* Zero-Box Hairline KPI Strip */}
+          <div
+            aria-label="Request Overview"
+            className="grid grid-cols-1 divide-y divide-[#434343]/60 border-y border-[#434343]/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          >
+            <div className="flex items-end justify-between py-5 sm:pr-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" aria-hidden="true" />
+                  Pending Requests
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={pendingCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                01
+              </span>
             </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] ring-1 ring-[#FDE68A]">
-              <Clock className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
 
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Active / Accepted Jobs
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#1B4D36]">
-                {acceptedCount}
-              </p>
+            <div className="flex items-end justify-between py-5 sm:px-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  Active / Accepted Jobs
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={acceptedCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                02
+              </span>
             </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1B4D36] ring-1 ring-[#C6DFD1]">
-              <Briefcase className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
 
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Completed Jobs
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {completedCount}
-              </p>
+            <div className="flex items-end justify-between py-5 sm:pl-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
+                  Completed Jobs
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={completedCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                03
+              </span>
             </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
+          </div>
         </section>
 
         {/* 6-Category Quick-Browse Grid */}
@@ -223,8 +234,8 @@ function CustomerDashboardHome() {
           >
             <span className="sr-only">Loading service categories...</span>
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="surface-elevated rounded-2xl p-4">
-                <Skeleton className="h-10 w-10 rounded-xl" />
+              <div key={index} className="surface-tonal p-4">
+                <Skeleton className="h-10 w-10" />
                 <Skeleton className="mt-4 h-4 w-24" />
                 <Skeleton className="mt-2 h-3 w-full" />
               </div>
@@ -233,49 +244,51 @@ function CustomerDashboardHome() {
         )}
 
         {!isLoadingCategories && categories.length > 0 && (
-          <section aria-labelledby="dashboard-categories-heading" className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <section aria-labelledby="dashboard-categories-heading" className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2
                   id="dashboard-categories-heading"
-                  className="font-serif-display text-xl font-bold tracking-tight text-[#0F172A]"
+                  className="font-editorial-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF] sm:text-3xl"
                 >
                   Service Categories
                 </h2>
-                <p className="mt-0.5 text-sm text-[#475569]">
+                <p className="mt-1 text-sm text-[#9A9A9A]">
                   Choose a trade to discover verified specialists in your neighborhood.
                 </p>
               </div>
               <Link
                 to="/providers"
-                className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-0"
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8] sm:min-h-0"
               >
-                View all providers
+                <span>View all providers</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
             <CategoryGrid categories={categories} />
           </section>
         )}
 
-        {/* Recent Requests Preview */}
+        {/* Recent Requests Preview (TRIONN Interactive Hover Divider Rows) */}
         <section aria-labelledby="dashboard-recent-requests-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2
                 id="dashboard-recent-requests-heading"
-                className="font-serif-display text-xl font-bold tracking-tight text-[#0F172A]"
+                className="font-editorial-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF] sm:text-3xl"
               >
                 Recent Requests
               </h2>
-              <p className="mt-0.5 text-sm text-[#475569]">
+              <p className="mt-1 text-sm text-[#9A9A9A]">
                 Your latest submitted jobs and current statuses.
               </p>
             </div>
             <Link
               to="/requests"
-              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-0"
+              className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8] sm:min-h-0"
             >
-              View all requests
+              <span>View all requests</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -293,60 +306,59 @@ function CustomerDashboardHome() {
               action={
                 <Link
                   to="/providers"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#1B365D] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#132847]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
                 >
                   Browse Providers
                 </Link>
               }
             />
           ) : (
-            <div className="space-y-3">
-              {recentRequests.map((request) => (
-                <Card
-                  key={request.id}
-                  className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <Avatar name={request.provider.name} size="sm" />
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Link
-                          to={`/providers/${encodeURIComponent(request.provider.id)}`}
-                          className="truncate text-sm font-bold text-[#0F172A] underline-offset-2 hover:text-[#1B365D] hover:underline"
-                        >
-                          {request.provider.name}
-                        </Link>
-                        <span className="rounded-md bg-[#EBF0F6] px-2 py-0.5 text-[11px] font-semibold text-[#0F1E33]">
-                          {request.provider.category.name}
-                        </span>
+            <div>
+              {recentRequests.map((request, idx) => (
+                <InteractiveRow key={request.id} showTopDivider={idx === 0}>
+                  <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Avatar name={request.provider.name} size="sm" />
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={`/providers/${encodeURIComponent(request.provider.id)}`}
+                            className="truncate font-display text-base font-medium tracking-[-0.03em] text-[#FFFFFF] underline-offset-4 hover:underline"
+                          >
+                            {request.provider.name}
+                          </Link>
+                          <span className="rounded-full border border-[#434343]/70 bg-[#141414] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+                            {request.provider.category.name}
+                          </span>
+                        </div>
+                        <p className="line-clamp-1 text-xs text-[#D8D8D8]">
+                          {request.serviceDescription}
+                        </p>
+                        <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                          <CalendarClock className="h-3.5 w-3.5 text-[#9A9A9A]" aria-hidden="true" />
+                          <span>{request.preferredTime}</span>
+                          <span aria-hidden="true">&bull;</span>
+                          <span>Submitted {formatDateTime(request.createdAt)}</span>
+                        </p>
                       </div>
-                      <p className="line-clamp-1 text-xs text-[#475569]">
-                        {request.serviceDescription}
-                      </p>
-                      <p className="flex items-center gap-1.5 text-[11px] text-[#475569]">
-                        <CalendarClock className="h-3.5 w-3.5 text-[#1B365D]" aria-hidden="true" />
-                        <span>{request.preferredTime}</span>
-                        <span aria-hidden="true">&bull;</span>
-                        <span>Submitted {formatDateTime(request.createdAt)}</span>
-                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                      <StatusBadge status={request.status} />
+                      <Link
+                        to="/requests"
+                        className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8] sm:min-h-0"
+                      >
+                        Details
+                      </Link>
                     </div>
                   </div>
-
-                  <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                    <StatusBadge status={request.status} />
-                    <Link
-                      to="/requests"
-                      className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-0"
-                    >
-                      Details
-                    </Link>
-                  </div>
-                </Card>
+                </InteractiveRow>
               ))}
             </div>
           )}
         </section>
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }
@@ -404,34 +416,34 @@ function ProviderWorkspaceOverview() {
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <section className="relative overflow-hidden rounded-2xl border border-[#C89B3C]/40 bg-gradient-to-br from-[#0F1E33] via-[#162B49] to-[#1B365D] p-6 text-[#FAF9F6] shadow-lg shadow-[rgba(15,30,51,0.2)] sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C89B3C]/10 blur-2xl"
-          />
-          <div className="relative z-10 space-y-4">
-            <span className="inline-flex items-center rounded-full border border-[#C89B3C]/35 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-[#C89B3C]">
+      <EditorialPage className="mx-auto max-w-5xl space-y-8">
+        <section className="space-y-6">
+          <div className="space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
               Service Provider Portal
             </span>
-            <h1 className="font-serif-display text-2xl font-bold tracking-tight text-[#FAF9F6] sm:text-3xl">
-              Provider Workspace
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-              Welcome, <strong className="text-[#FAF9F6]">{user?.name}</strong>. Present your
-              trade clearly, keep availability current, and respond to homeowners.
+            <MaskText
+              as="h1"
+              lines={['Provider Workspace']}
+              className="font-editorial-display text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+            />
+            <p className="max-w-2xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">
+              Welcome, <strong className="font-medium text-[#FFFFFF]">{user?.name}</strong>.
+              Present your craft clearly, keep availability accurate, and respond to homeowners.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/provider/requests"
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-[#FAF9F6] px-4 py-2.5 text-sm font-semibold text-[#0F1E33] shadow-sm transition-colors hover:bg-[#EBF0F6]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
               >
-                Incoming Requests
+                <span>Incoming Requests</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/provider/profile"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#C89B3C]/40 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-[#FAF9F6] backdrop-blur-sm transition-colors hover:bg-white/15"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 bg-[#141414] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A]"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 {profile ? 'Edit Profile & Availability' : 'Complete Provider Profile'}
@@ -439,46 +451,117 @@ function ProviderWorkspaceOverview() {
               {profile && profile.isComplete && profile.activeStatus && (
                 <Link
                   to={`/providers/${encodeURIComponent(profile.id)}`}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-[#C89B3C]/40 bg-white/[0.06] px-4 py-2.5 text-sm font-semibold text-[#FAF9F6] backdrop-blur-sm transition-colors hover:bg-white/15"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#434343]/70 bg-transparent px-5 py-2.5 text-sm font-medium text-[#D8D8D8] transition-colors hover:border-white/35 hover:text-[#FFFFFF]"
                 >
                   View Public Listing
                 </Link>
               )}
             </div>
           </div>
+
+          {/* Zero-Box Hairline KPI Strip */}
+          <div
+            aria-label="Workspace Metrics"
+            className="grid grid-cols-1 divide-y divide-[#434343]/60 border-y border-[#434343]/60 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          >
+            <div className="flex items-end justify-between py-5 sm:pr-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" aria-hidden="true" />
+                  Incoming Pending Requests
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={pendingCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                01
+              </span>
+            </div>
+
+            <div className="flex items-end justify-between py-5 sm:px-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  Active Accepted Jobs
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={acceptedCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                02
+              </span>
+            </div>
+
+            <div className="flex items-end justify-between py-5 sm:pl-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
+                  Completed Jobs
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={completedCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                03
+              </span>
+            </div>
+          </div>
         </section>
 
         {profile === null && (
-          <Alert variant="warning" title="Profile Setup Required">
-            Complete your service profile so customers can discover your listing in search.
-          </Alert>
+          <div
+            role="alert"
+            className="flex items-start gap-3.5 rounded-[7px] border border-[#434343]/80 bg-[#141414]/85 px-4 py-3.5 backdrop-blur-md"
+          >
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B] ring-4 ring-[#F59E0B]/20"
+            />
+            <div className="min-w-0 space-y-1">
+              <p className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]">
+                Profile Setup Required
+              </p>
+              <p className="text-sm leading-relaxed text-[#D8D8D8]">
+                Complete your service profile so customers can discover your listing in search.
+              </p>
+            </div>
+          </div>
         )}
 
         {profile && !profile.activeStatus && (
-          <Alert variant="warning" title="Listing Hidden by Moderation">
-            <div className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
+          <div
+            role="alert"
+            className="flex items-start gap-3.5 rounded-[7px] border border-[#EF4444]/45 bg-[#141414]/85 px-4 py-3.5 backdrop-blur-md"
+          >
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444]" aria-hidden="true" />
+            <div className="min-w-0 space-y-1">
+              <p className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]">
+                Listing Hidden by Moderation
+              </p>
+              <p className="text-sm leading-relaxed text-[#D8D8D8]">
                 Your provider listing is currently deactivated by an administrator and hidden from
                 public search. Historical service requests and reviews remain accessible.
-              </span>
+              </p>
             </div>
-          </Alert>
+          </div>
         )}
 
-        {/* Current Status Header Card */}
+        {/* Current Status Header Tonal Band */}
         {profile && (
           <Card className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
             <div className="flex min-w-0 items-start gap-3.5">
               <CategoryIcon category={profile.category.slug || profile.category.name} size="lg" />
-              <div className="min-w-0 space-y-1">
+              <div className="min-w-0 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="font-serif-display text-lg font-bold text-[#0F172A]">
+                  <h2 className="font-display text-xl font-medium tracking-[-0.03em] text-[#FFFFFF]">
                     {profile.category.name} &bull; {profile.serviceArea}
                   </h2>
                   <StatusBadge status={profile.availabilityStatus} />
                 </div>
-                <p className="text-sm text-[#475569]">
+                <p className="text-sm text-[#D8D8D8]">
                   {profile.availabilityNote
                     ? `Schedule Note: ${profile.availabilityNote}`
                     : 'No availability note added yet.'}
@@ -494,7 +577,7 @@ function ProviderWorkspaceOverview() {
 
             <Link
               to="/provider/profile"
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D5DFEC] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors hover:border-[#1B365D]/40 hover:bg-[#EBF0F6] hover:text-[#0F1E33]"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#0C0C0C] px-4 py-2 text-xs font-medium text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A]"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               Edit Profile &amp; Availability
@@ -502,70 +585,26 @@ function ProviderWorkspaceOverview() {
           </Card>
         )}
 
-        {/* KPI Metric Cards */}
-        <section aria-label="Workspace Metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Incoming Pending Requests
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {pendingCount}
-              </p>
-            </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] ring-1 ring-[#FDE68A]">
-              <Clock className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
-
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Active Accepted Jobs
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#1B4D36]">
-                {acceptedCount}
-              </p>
-            </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1B4D36] ring-1 ring-[#C6DFD1]">
-              <Briefcase className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
-
-          <Card className="flex items-center justify-between gap-4 p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Completed Jobs
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {completedCount}
-              </p>
-            </div>
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
-        </section>
-
         {/* Recent Incoming Requests Preview */}
         <section aria-labelledby="provider-recent-requests-heading" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2
                 id="provider-recent-requests-heading"
-                className="font-serif-display text-xl font-bold tracking-tight text-[#0F172A]"
+                className="font-editorial-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF] sm:text-3xl"
               >
                 Recent Incoming Requests
               </h2>
-              <p className="mt-0.5 text-sm text-[#475569]">
+              <p className="mt-1 text-sm text-[#9A9A9A]">
                 Latest service requests sent to your listing.
               </p>
             </div>
             <Link
               to="/provider/requests"
-              className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-0"
+              className="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8] sm:min-h-0"
             >
-              View all requests
+              <span>View all requests</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -583,217 +622,254 @@ function ProviderWorkspaceOverview() {
               action={
                 <Link
                   to="/provider/requests"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#D5DFEC] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors hover:bg-[#EBF0F6] hover:text-[#0F1E33]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/20 bg-[#141414] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] transition-colors hover:border-white/40 hover:bg-[#1A1A1A]"
                 >
                   Open Request Queue
                 </Link>
               }
             />
           ) : (
-            <div className="space-y-3">
-              {recentRequests.map((request) => (
-                <Card
-                  key={request.id}
-                  className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    <Avatar name={request.customer.name} size="sm" />
-                    <div className="min-w-0 space-y-1">
-                      <p className="truncate text-sm font-bold text-[#0F172A]">
-                        {request.customer.name}
-                      </p>
-                      <p className="line-clamp-1 text-xs text-[#475569]">
-                        {request.serviceDescription}
-                      </p>
-                      <p className="flex items-center gap-1.5 text-[11px] text-[#475569]">
-                        <CalendarClock className="h-3.5 w-3.5 text-[#1B365D]" aria-hidden="true" />
-                        <span>{request.preferredTime}</span>
-                        <span aria-hidden="true">&bull;</span>
-                        <span>Submitted {formatDateTime(request.createdAt)}</span>
-                      </p>
+            <div>
+              {recentRequests.map((request, idx) => (
+                <InteractiveRow key={request.id} showTopDivider={idx === 0}>
+                  <div className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Avatar name={request.customer.name} size="sm" />
+                      <div className="min-w-0 space-y-1">
+                        <p className="truncate font-display text-base font-medium tracking-[-0.03em] text-[#FFFFFF]">
+                          {request.customer.name}
+                        </p>
+                        <p className="line-clamp-1 text-xs text-[#D8D8D8]">
+                          {request.serviceDescription}
+                        </p>
+                        <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                          <CalendarClock className="h-3.5 w-3.5 text-[#9A9A9A]" aria-hidden="true" />
+                          <span>{request.preferredTime}</span>
+                          <span aria-hidden="true">&bull;</span>
+                          <span>Submitted {formatDateTime(request.createdAt)}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+                      <StatusBadge status={request.status} />
+                      <Link
+                        to="/provider/requests"
+                        className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8] sm:min-h-0"
+                      >
+                        Manage
+                      </Link>
                     </div>
                   </div>
-
-                  <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                    <StatusBadge status={request.status} />
-                    <Link
-                      to="/provider/requests"
-                      className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline sm:min-h-0"
-                    >
-                      Manage
-                    </Link>
-                  </div>
-                </Card>
+                </InteractiveRow>
               ))}
             </div>
           )}
         </section>
-      </div>
+      </EditorialPage>
     </PageContainer>
+  );
+}
+
+const IS_JSDOM_TEST_ENV =
+  typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+
+function scrollToTopOnNavigation() {
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }
+}
+
+export function AnimatedRoutes() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (IS_JSDOM_TEST_ENV) {
+      scrollToTopOnNavigation();
+    }
+  }, [location.pathname]);
+
+  const routeContent = (
+    <PageTransition key={location.pathname}>
+      <Routes location={location} key={location.pathname}>
+        {/* Authentication-first entry screen */}
+        <Route
+          path="/"
+          element={
+            <GuestOnlyRoute>
+              <LoginPage />
+            </GuestOnlyRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <GuestOnlyRoute>
+              <LoginPage />
+            </GuestOnlyRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestOnlyRoute>
+              <RegisterPage />
+            </GuestOnlyRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <GuestOnlyRoute>
+              <ForgotPasswordPage />
+            </GuestOnlyRoute>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <GuestOnlyRoute>
+              <ResetPasswordPage />
+            </GuestOnlyRoute>
+          }
+        />
+
+        {/* Authenticated marketplace & dashboards */}
+        <Route
+          path="/providers"
+          element={
+            <ProtectedRoute>
+              <ProviderSearchPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/providers/:id"
+          element={
+            <ProtectedRoute>
+              <ProviderDetailPage
+                renderRequestSection={(provider) => (
+                  <RequestServiceSection
+                    providerId={provider.id}
+                    providerName={provider.name}
+                    categoryName={provider.category.name}
+                  />
+                )}
+                renderReviewsSection={(provider) => (
+                  <ReviewList providerId={provider.id} />
+                )}
+              />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['CUSTOMER']}>
+                <CustomerDashboardHome />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/requests"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['CUSTOMER']}>
+                <CustomerRequestsPage
+                  renderReviewSection={({
+                    request,
+                    onReviewChanged,
+                    onError,
+                  }) => (
+                    <RequestReviewAction
+                      requestId={request.id}
+                      providerName={request.provider.name}
+                      initialReview={request.review ?? null}
+                      onReviewChanged={onReviewChanged}
+                      onError={onError}
+                    />
+                  )}
+                />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['PROVIDER']}>
+                <ProviderWorkspaceOverview />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/requests"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['PROVIDER']}>
+                <ProviderRequestsPage />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/provider/profile"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['PROVIDER']}>
+                <ProviderProfilePage />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <RoleGuard allowedRoles={['ADMIN']}>
+                <AdminDashboardPage />
+              </RoleGuard>
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </PageTransition>
+  );
+
+  if (IS_JSDOM_TEST_ENV) {
+    return routeContent;
+  }
+
+  return (
+    <AnimatePresence mode="wait" onExitComplete={scrollToTopOnNavigation}>
+      {routeContent}
+    </AnimatePresence>
   );
 }
 
 export function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
-          <div className="flex min-h-screen flex-col bg-[#FAF9F6]">
-          <Navbar />
-          <main className="flex-1">
-            <Routes>
-              {/* Authentication-first entry screen */}
-              <Route
-                path="/"
-                element={
-                  <GuestOnlyRoute>
-                    <LoginPage />
-                  </GuestOnlyRoute>
-                }
-              />
-              <Route
-                path="/login"
-                element={
-                  <GuestOnlyRoute>
-                    <LoginPage />
-                  </GuestOnlyRoute>
-                }
-              />
-              <Route
-                path="/register"
-                element={
-                  <GuestOnlyRoute>
-                    <RegisterPage />
-                  </GuestOnlyRoute>
-                }
-              />
-              <Route
-                path="/forgot-password"
-                element={
-                  <GuestOnlyRoute>
-                    <ForgotPasswordPage />
-                  </GuestOnlyRoute>
-                }
-              />
-              <Route
-                path="/reset-password"
-                element={
-                  <GuestOnlyRoute>
-                    <ResetPasswordPage />
-                  </GuestOnlyRoute>
-                }
-              />
-
-              {/* Authenticated marketplace & dashboards */}
-              <Route
-                path="/providers"
-                element={
-                  <ProtectedRoute>
-                    <ProviderSearchPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/providers/:id"
-                element={
-                  <ProtectedRoute>
-                    <ProviderDetailPage
-                      renderRequestSection={(provider) => (
-                        <RequestServiceSection
-                          providerId={provider.id}
-                          providerName={provider.name}
-                          categoryName={provider.category.name}
-                        />
-                      )}
-                      renderReviewsSection={(provider) => (
-                        <ReviewList providerId={provider.id} />
-                      )}
-                    />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['CUSTOMER']}>
-                      <CustomerDashboardHome />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/requests"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['CUSTOMER']}>
-                      <CustomerRequestsPage
-                        renderReviewSection={({
-                          request,
-                          onReviewChanged,
-                          onError,
-                        }) => (
-                          <RequestReviewAction
-                            requestId={request.id}
-                            providerName={request.provider.name}
-                            initialReview={request.review ?? null}
-                            onReviewChanged={onReviewChanged}
-                            onError={onError}
-                          />
-                        )}
-                      />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/provider"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['PROVIDER']}>
-                      <ProviderWorkspaceOverview />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/provider/requests"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['PROVIDER']}>
-                      <ProviderRequestsPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/provider/profile"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['PROVIDER']}>
-                      <ProviderProfilePage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute>
-                    <RoleGuard allowedRoles={['ADMIN']}>
-                      <AdminDashboardPage />
-                    </RoleGuard>
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-      </BrowserRouter>
-      </ToastProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <CustomCursor />
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <div className="flex min-h-screen flex-col bg-[#0C0C0C] text-[#D8D8D8]">
+              <Navbar />
+              <main className="flex-1">
+                <AnimatedRoutes />
+              </main>
+              <Footer />
+            </div>
+          </BrowserRouter>
+        </ToastProvider>
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 

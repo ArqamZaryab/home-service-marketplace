@@ -10,15 +10,17 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-[#E5E3DC] bg-white py-6 text-sm text-[#475569]">
+    <footer className="border-t border-[#434343]/45 bg-[#040508] py-6 text-sm text-[#D8D8D8]">
       <PageContainer className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
-        <div className="inline-flex items-center gap-2 font-medium text-[#0F172A]">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#0F1E33] text-[#C89B3C] ring-1 ring-[#C89B3C]/40">
+        <div className="inline-flex items-center gap-2.5 text-[#FFFFFF]">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[7px] border border-white/15 bg-[#141414] text-[#FFFFFF]">
             <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <span className="font-serif-display font-semibold">Home Service Marketplace</span>
+          <span className="font-display text-sm font-medium tracking-[-0.03em]">
+            Home Service Marketplace
+          </span>
         </div>
-        <p className="text-xs text-[#475569]">
+        <p className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
           Verified Local Specialists &bull; Direct Service Coordination
         </p>
       </PageContainer>

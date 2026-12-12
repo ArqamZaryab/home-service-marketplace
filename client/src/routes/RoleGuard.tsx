@@ -15,15 +15,15 @@ export function RoleGuard({ allowedRoles, children }: RoleGuardProps) {
 
   if (!user || !allowedRoles.includes(user.role)) {
     return (
-      <PageContainer className="py-10">
-        <Card className="mx-auto max-w-xl">
+      <PageContainer className="py-12">
+        <Card className="mx-auto max-w-xl p-6 sm:p-8">
           <Alert variant="error" title="Access Denied">
             You do not have permission to view this page with your current account role.
           </Alert>
-          <div className="mt-4">
+          <div className="mt-5">
             <Link
               to="/"
-              className="text-sm font-semibold text-[#1B365D] underline-offset-2 hover:text-[#132847] hover:underline"
+              className="inline-flex min-h-[44px] items-center font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF] underline underline-offset-4 hover:text-[#D8D8D8]"
             >
               Return to Home
             </Link>

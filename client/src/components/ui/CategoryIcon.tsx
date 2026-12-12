@@ -22,9 +22,9 @@ export interface CategoryIconProps {
 }
 
 const CONTAINER_SIZE_CLASSES: Record<CategoryIconSize, string> = {
-  sm: 'h-8 w-8 rounded-lg',
-  md: 'h-10 w-10 rounded-xl',
-  lg: 'h-12 w-12 rounded-xl',
+  sm: 'h-8 w-8 rounded-[7px]',
+  md: 'h-10 w-10 rounded-[7px]',
+  lg: 'h-12 w-12 rounded-[7px]',
 };
 
 const ICON_SIZE_CLASSES: Record<CategoryIconSize, string> = {
@@ -51,18 +51,18 @@ function resolveCategoryIcon(category: string): LucideIcon {
 }
 
 const VARIANT_CLASSES: Record<CategoryIconVariant, string> = {
-  mist: 'bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]',
-  dark: 'bg-white/[0.08] text-[#C89B3C] ring-1 ring-[#C89B3C]/30',
+  mist: 'bg-[#1A1A1A] text-[#FFFFFF] ring-1 ring-white/15',
+  dark: 'bg-[#1A1A1A] text-[#FFFFFF] ring-1 ring-white/15',
 };
 
 /**
- * Maps service category slugs/names to Lucide icons with an optional mist or dark-navy container.
+ * Maps service category slugs/names to monochrome Lucide icons inside a 7px tonal frame.
  */
 export function CategoryIcon({
   category,
   withContainer = true,
   size = 'md',
-  variant = 'mist',
+  variant = 'dark',
   className = '',
   iconClassName = '',
 }: CategoryIconProps) {

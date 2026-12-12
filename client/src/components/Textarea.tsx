@@ -4,12 +4,14 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   label: string;
   error?: string;
   helperText?: string;
+  tone?: 'deep' | 'tonal';
 }
 
 export function Textarea({
   label,
   error,
   helperText,
+  tone = 'deep',
   id,
   className = '',
   required,
@@ -21,13 +23,17 @@ export function Textarea({
   const helperId = `${textareaId}-helper`;
 
   const describedBy = error ? errorId : helperText ? helperId : undefined;
+  const surfaceBg = tone === 'tonal' ? 'bg-[#141414]' : 'bg-[#0C0C0C]';
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={textareaId} className="text-sm font-medium text-[#0F172A]">
+      <label
+        htmlFor={textareaId}
+        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
+      >
         {label}
         {required && (
-          <span className="ml-1 text-[#991B1B]" aria-hidden="true">
+          <span className="ml-1 text-[#EF4444]" aria-hidden="true">
             *
           </span>
         )}
@@ -37,20 +43,20 @@ export function Textarea({
         required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-[#0F172A] shadow-sm transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#1B365D] focus:outline-none focus:ring-2 focus:ring-[#1B365D]/15 disabled:cursor-not-allowed disabled:bg-[#FAF9F6] ${
+        className={`w-full rounded-[7px] border ${surfaceBg} px-3.5 py-2.5 text-sm text-[#FFFFFF] placeholder:text-[#737373] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#141414] disabled:text-[#737373] ${
           error
-            ? 'border-[#991B1B] focus:border-[#991B1B] focus:ring-[#991B1B]/15'
-            : 'border-[#D5DFEC] bg-white hover:border-[#1B365D]/45'
+            ? 'border-[#EF4444]/80 focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20'
+            : 'border-[#434343]/70 hover:border-white/35 focus:border-[#FFFFFF] focus:ring-2 focus:ring-white/20'
         } ${className}`.trim()}
         {...props}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-medium text-[#991B1B]">
+        <p id={errorId} role="alert" className="text-xs font-medium text-[#FCA5A5]">
           {error}
         </p>
       )}
       {!error && helperText && (
-        <p id={helperId} className="text-xs text-[#475569]">
+        <p id={helperId} className="font-mono text-[11px] tracking-[-0.02em] text-[#9A9A9A]">
           {helperText}
         </p>
       )}

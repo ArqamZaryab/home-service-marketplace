@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+import { RequestTimeline } from '../features/requests/RequestTimeline';
 import { RequestStatusStepper } from '../features/requests/components/RequestStatusStepper';
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -361,5 +362,27 @@ describe('Service Request Workflow & Tracking UI (M3)', () => {
     expect(
       screen.getByText('Closed: Request cancelled before completion')
     ).toBeInTheDocument();
+  });
+
+  it('RequestTimeline renders animated 01/02/03 progress rail, live pulse nodes, and terminal exception pills', () => {
+    const { rerender } = render(<RequestTimeline status="PENDING" />);
+    expect(screen.getByText('01 REQUESTED')).toBeInTheDocument();
+    expect(screen.getByText('02 ACCEPTED')).toBeInTheDocument();
+    expect(screen.getByText('03 COMPLETED')).toBeInTheDocument();
+    expect(screen.getByTestId('timeline-pulse-pending')).toBeInTheDocument();
+    expect(screen.getByTestId('timeline-fill-bar')).toHaveAttribute('style');
+
+    rerender(<RequestTimeline status="ACCEPTED" />);
+    expect(screen.queryByTestId('timeline-pulse-pending')).not.toBeInTheDocument();
+    expect(screen.getByTestId('timeline-pulse-accepted')).toBeInTheDocument();
+
+    rerender(<RequestTimeline status="COMPLETED" />);
+    expect(screen.queryByTestId('timeline-pulse-accepted')).not.toBeInTheDocument();
+
+    rerender(<RequestTimeline status="DECLINED" />);
+    expect(screen.getByText('Closed · Declined by Provider')).toBeInTheDocument();
+
+    rerender(<RequestTimeline status="CANCELLED" />);
+    expect(screen.getByText('Closed · Request Cancelled')).toBeInTheDocument();
   });
 });

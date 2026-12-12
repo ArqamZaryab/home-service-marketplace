@@ -1,7 +1,9 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Textarea } from '../../../components/Textarea';
-import { Alert, Button, Input } from '../../../components/ui';
+import { Alert, Button, HoldToConfirmButton, Input } from '../../../components/ui';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
+import { TRIONN_FAST_TRANSITION } from '../../../lib/motion';
 import { ApiClientError } from '../../../services/httpClient';
 import type { CreateServiceRequestPayload } from '../../../types/request.types';
 
@@ -35,6 +37,7 @@ export function RequestFormModal({
   onSubmit,
 }: RequestFormModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const [serviceDescription, setServiceDescription] = useState('');
   const [preferredTime, setPreferredTime] = useState('');
@@ -83,17 +86,22 @@ export function RequestFormModal({
     return errors;
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const validateAndReport = (): boolean => {
     setServerError(null);
-
     const errors = validateForm();
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      return false;
+    }
+    setFieldErrors({});
+    return true;
+  };
+
+  const submitValidatedRequest = async () => {
+    if (!validateAndReport()) {
       return;
     }
 
-    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
@@ -133,25 +141,37 @@ export function RequestFormModal({
     }
   };
 
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await submitValidatedRequest();
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1626]/65 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040508]/85 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="request-modal-title"
     >
-      <div
+      <motion.div
         ref={dialogRef}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E5E3DC] bg-white p-6 shadow-2xl focus:outline-none"
+        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={TRIONN_FAST_TRANSITION}
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[7px] border border-white/15 bg-[#141414] p-6 focus:outline-none"
       >
-        <div className="mb-5 border-b border-[#E5E3DC] pb-4">
-          <h2 id="request-modal-title" className="font-serif-display text-xl font-bold tracking-tight text-[#0F172A]">
+        <div className="mb-5 border-b border-[#434343]/50 pb-4">
+          <h2
+            id="request-modal-title"
+            className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+          >
             Request Service
           </h2>
-          <p className="mt-1 text-sm text-[#475569]">
-            Send a {categoryName} service request to <strong className="text-[#0F172A]">{providerName}</strong>. Your
-            address and phone are shared privately only with this specialist.
+          <p className="mt-1 text-sm text-[#D8D8D8]">
+            Send a {categoryName} service request to{' '}
+            <strong className="text-[#FFFFFF]">{providerName}</strong>. Your address and phone are
+            shared privately only with this specialist.
           </p>
         </div>
 
@@ -214,12 +234,18 @@ export function RequestFormModal({
             <Button variant="secondary" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type="submit" isLoading={isSubmitting}>
-              Submit Request
-            </Button>
+            <HoldToConfirmButton
+              type="submit"
+              label="Hold to Confirm Request"
+              completedLabel="Request Sent"
+              ariaLabel="Submit Request"
+              isLoading={isSubmitting}
+              onBeforeHold={validateAndReport}
+              onConfirm={submitValidatedRequest}
+            />
           </div>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 }

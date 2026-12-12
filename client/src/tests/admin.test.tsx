@@ -212,5 +212,10 @@ describe('Admin Dashboard & Moderation Flow', () => {
     await user.click(screen.getByRole('button', { name: 'Deactivate Listing' }));
 
     expect((await screen.findAllByText('Inactive')).length).toBeGreaterThanOrEqual(1);
+
+    // Filter pills update pressed state for ALL / ACTIVE / INACTIVE moderation views
+    const activeFilterBtn = screen.getByRole('button', { name: /^Active$/i });
+    await user.click(activeFilterBtn);
+    expect(activeFilterBtn).toHaveAttribute('aria-pressed', 'true');
   });
 });

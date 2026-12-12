@@ -1,8 +1,9 @@
-import { CheckCircle2, Layers, Shield, Users } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { PageContainer } from '../../../components/layout';
 import { Alert, Card, Skeleton, useToast } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { AnimatedNumber, EditorialPage, MaskText } from '../../../lib/motion';
 import {
   createAdminCategory,
   fetchAdminCategories,
@@ -212,84 +213,90 @@ export function AdminDashboardPage() {
 
   return (
     <PageContainer className="py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <section className="relative overflow-hidden rounded-2xl border border-[#C89B3C]/40 bg-gradient-to-br from-[#0F1E33] via-[#162B49] to-[#1B365D] p-6 text-[#FAF9F6] shadow-lg shadow-[rgba(15,30,51,0.2)] sm:p-8">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#C89B3C]/10 blur-2xl"
-          />
-          <div className="relative z-10 space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C89B3C]/35 bg-white/[0.06] px-3 py-1 text-xs font-semibold text-[#C89B3C]">
-              <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+      <EditorialPage className="mx-auto max-w-6xl space-y-8">
+        <section className="space-y-6">
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+              <Shield className="h-3.5 w-3.5 text-[#FFFFFF]" aria-hidden="true" />
               Admin Moderation Console
             </span>
-            <h1 className="font-serif-display text-2xl font-bold tracking-tight text-[#FAF9F6] sm:text-3xl">
-              Admin Dashboard
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-              Signed in as <strong className="text-[#FAF9F6]">{user?.name}</strong>. Manage
-              marketplace service categories and moderate provider listings safely with
+            <MaskText
+              as="h1"
+              lines={['Admin Dashboard']}
+              className="font-editorial-display text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+            />
+            <p className="max-w-2xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">
+              Signed in as <strong className="font-medium text-[#FFFFFF]">{user?.name}</strong>.
+              Manage marketplace service categories and moderate provider listings safely with
               non-destructive soft-deactivation.
             </p>
           </div>
-        </section>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Total Categories
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {categoriesPagination.total}
-              </p>
+          {/* Zero-Box Hairline KPI Strip matching CustomerDashboardHome */}
+          <div
+            aria-label="Platform Overview"
+            className="grid grid-cols-1 divide-y divide-[#434343]/60 border-y border-[#434343]/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+          >
+            <div className="flex items-end justify-between py-5 sm:pr-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
+                  Total Categories
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={categoriesPagination.total} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                01
+              </span>
             </div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D]">
-              <Layers className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
 
-          <Card className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Active Categories (Page)
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#1B4D36]">
-                {activeCategoryCount}
-              </p>
+            <div className="flex items-end justify-between py-5 sm:pl-6 lg:px-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  Active Categories (Page)
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={activeCategoryCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                02
+              </span>
             </div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1B4D36]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
 
-          <Card className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Total Listings
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#0F172A]">
-                {providersPagination.total}
-              </p>
+            <div className="flex items-end justify-between py-5 sm:border-t sm:border-[#434343]/60 sm:pr-6 lg:border-t-0 lg:px-6">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D8D8D8]" aria-hidden="true" />
+                  Total Listings
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={providersPagination.total} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                03
+              </span>
             </div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D]">
-              <Users className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
 
-          <Card className="flex items-center justify-between gap-3 p-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                Active Listings (Page)
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#1B4D36]">
-                {activeProviderCount}
-              </p>
+            <div className="flex items-end justify-between py-5 sm:border-t sm:border-[#434343]/60 sm:pl-6 lg:border-t-0">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+                  Active Listings (Page)
+                </p>
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                  <AnimatedNumber value={activeProviderCount} />
+                </p>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+                04
+              </span>
             </div>
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF3EE] text-[#1B4D36]">
-              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-          </Card>
+          </div>
         </section>
 
         {errorMessage && <Alert variant="error">{errorMessage}</Alert>}
@@ -299,16 +306,16 @@ export function AdminDashboardPage() {
             <span className="sr-only">Loading categories and provider listings...</span>
             <Card className="space-y-4 p-6">
               <Skeleton className="h-6 w-48" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-16 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-16 w-full" />
             </Card>
             <Card className="space-y-4 p-6">
               <Skeleton className="h-6 w-56" />
-              <Skeleton className="h-32 w-full rounded-xl" />
+              <Skeleton className="h-32 w-full" />
             </Card>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-12 pt-2">
             <CategoryManager
               categories={categories}
               pagination={categoriesPagination}
@@ -330,7 +337,7 @@ export function AdminDashboardPage() {
             />
           </div>
         )}
-      </div>
+      </EditorialPage>
     </PageContainer>
   );
 }

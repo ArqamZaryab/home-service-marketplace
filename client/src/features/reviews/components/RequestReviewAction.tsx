@@ -84,11 +84,11 @@ export function RequestReviewAction({
   };
 
   return (
-    <div className="rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4">
+    <div className="rounded-[7px] border border-[#434343]/60 bg-[#0C0C0C] p-4">
       {!initialReview ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#475569]">
-            Job completed! Share a rating and review for <strong className="text-[#0F172A]">{providerName}</strong>.
+          <p className="text-xs text-[#D8D8D8]">
+            Job completed! Share a rating and review for <strong className="text-[#FFFFFF]">{providerName}</strong>.
           </p>
           <Button size="sm" onClick={() => setIsModalOpen(true)}>
             Write Review
@@ -98,7 +98,9 @@ export function RequestReviewAction({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#0F1E33]">Your Review:</span>
+              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                Your Review:
+              </span>
               <StarRating rating={initialReview.rating} reviewCount={1} />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -118,7 +120,7 @@ export function RequestReviewAction({
               </Button>
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-[#475569]">{initialReview.comment}</p>
+          <p className="text-xs leading-relaxed text-[#D8D8D8]">{initialReview.comment}</p>
         </div>
       )}
 

@@ -16,13 +16,13 @@ const ROLE_OPTIONS: Array<{
   {
     value: 'CUSTOMER',
     title: 'Homeowner',
-    description: 'Find local pros, request visits, and share honest reviews.',
+    description: 'Book trusted specialists, track requests, and publish verified reviews.',
     icon: User,
   },
   {
     value: 'PROVIDER',
     title: 'Service Specialist',
-    description: 'Publish your profile, set availability, and manage jobs.',
+    description: 'List your craft, manage availability, and accept neighborhood jobs.',
     icon: Briefcase,
   },
 ];
@@ -30,8 +30,11 @@ const ROLE_OPTIONS: Array<{
 export function RoleSelector({ value, onChange, disabled = false }: RoleSelectorProps) {
   return (
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
-      <legend id="account-type-legend" className="text-sm font-medium text-[#E2E8F0]">
-        Account Type <span className="text-[#FCA5A5]" aria-hidden="true">*</span>
+      <legend
+        id="account-type-legend"
+        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
+      >
+        Account Type <span className="text-[#EF4444]" aria-hidden="true">*</span>
       </legend>
       <div
         role="radiogroup"
@@ -44,10 +47,10 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
           return (
             <label
               key={option.value}
-              className={`relative flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all duration-200 focus-within:ring-2 focus-within:ring-[#C89B3C] focus-within:ring-offset-2 focus-within:ring-offset-[#12233B] ${
+              className={`relative flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[7px] border p-3.5 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-[#141414] ${
                 selected
-                  ? 'border-[#C89B3C] bg-[#1B365D]/75 shadow-sm shadow-black/25'
-                  : 'border-white/15 bg-[#0B1626]/75 hover:border-[#C89B3C]/50 hover:bg-[#162B49]/75'
+                  ? 'border-white/65 bg-[#1A1A1A]'
+                  : 'border-[#434343]/60 bg-[#0C0C0C] hover:border-white/30 hover:bg-[#141414]'
               } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`.trim()}
             >
               <input
@@ -60,31 +63,31 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
               />
               <span
                 aria-hidden="true"
-                className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border transition-colors duration-300 ${
                   selected
-                    ? 'bg-[#C89B3C] text-[#0B1626]'
-                    : 'bg-white/10 text-[#CBD5E1]'
+                    ? 'border-white bg-[#FFFFFF] text-[#000000]'
+                    : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1 pr-5">
-                <span className="block text-sm font-semibold text-[#FAF9F6]">
+                <span className="block font-display text-sm font-semibold tracking-[-0.02em] text-[#FFFFFF]">
                   {option.title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-[#CBD5E1]">
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#9A9A9A]">
                   {option.description}
                 </span>
               </div>
               <span
                 aria-hidden="true"
-                className={`absolute right-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded-full border ${
+                className={`absolute right-3 top-3 inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors duration-300 ${
                   selected
-                    ? 'border-[#C89B3C] bg-[#C89B3C] text-[#0B1626]'
-                    : 'border-white/25 bg-transparent text-transparent'
+                    ? 'border-white bg-[#FFFFFF] text-[#000000]'
+                    : 'border-[#434343] bg-transparent text-transparent'
                 }`}
               >
-                <Check className="h-3 w-3" />
+                <Check className="h-2.5 w-2.5" />
               </span>
             </label>
           );

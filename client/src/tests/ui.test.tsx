@@ -1,18 +1,25 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Briefcase } from 'lucide-react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { PageTransition } from '../components/layout';
 import {
   Alert,
   Avatar,
   Button,
   ConfirmModal,
+  CustomCursor,
+  EditorialImage,
   EmptyState,
+  HoldToConfirmButton,
   Input,
   StatusBadge,
   ToastProvider,
   useToast,
 } from '../components/ui';
+import { AuthLayout } from '../features/auth/components/AuthLayout';
+import { getCategoryMedia } from '../lib/categoryMedia';
 
 describe('Shared UI Primitives (M0)', () => {
   it('Button handles clicks and disabled loading state', async () => {
@@ -196,6 +203,217 @@ describe('Shared UI Primitives (M0)', () => {
       expect(screen.queryByText('Profile saved successfully.')).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('HoldToConfirmButton cancels early pointer releases, confirms at 900ms, and supports keyboard/programmatic clicks', async () => {
+    vi.useFakeTimers();
+    const onConfirm = vi.fn();
+
+    try {
+      const { rerender } = render(
+        <HoldToConfirmButton
+          type="submit"
+          label="Hold to Confirm Request"
+          completedLabel="Request Sent"
+          ariaLabel="Submit Request"
+          onConfirm={onConfirm}
+        />
+      );
+
+      const button = screen.getByRole('button', { name: 'Submit Request' });
+      expect(button).toHaveAttribute('type', 'submit');
+      expect(button).toHaveTextContent('Hold to Confirm Request');
+
+      // Early pointer release or pointer leave (< 900ms) aborts confirmation
+      fireEvent.pointerDown(button, { button: 0, pointerType: 'mouse' });
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+      fireEvent.pointerUp(button);
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(onConfirm).not.toHaveBeenCalled();
+
+      fireEvent.pointerDown(button, { button: 0, pointerType: 'mouse' });
+      act(() => {
+        vi.advanceTimersByTime(450);
+      });
+      fireEvent.pointerLeave(button);
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(onConfirm).not.toHaveBeenCalled();
+
+      // Holding for full 900ms fires onConfirm once and morphs label to Request Sent
+      fireEvent.pointerDown(button, { button: 0, pointerType: 'mouse' });
+      act(() => {
+        vi.advanceTimersByTime(900);
+      });
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(button).toHaveTextContent('Request Sent');
+
+      // Loading state locks repeat clicks cleanly and resets back to idle when loading ends
+      rerender(
+        <HoldToConfirmButton
+          type="submit"
+          label="Hold to Confirm Request"
+          completedLabel="Request Sent"
+          ariaLabel="Submit Request"
+          isLoading
+          onConfirm={onConfirm}
+        />
+      );
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+
+      // Transition loading -> false resets button so validation + programmatic click can run again
+      rerender(
+        <HoldToConfirmButton
+          type="submit"
+          label="Hold to Confirm Request"
+          completedLabel="Request Sent"
+          ariaLabel="Submit Request"
+          isLoading={false}
+          onBeforeHold={() => false}
+          onConfirm={onConfirm}
+        />
+      );
+      expect(button).toHaveTextContent('Hold to Confirm Request');
+      fireEvent.click(button);
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <HoldToConfirmButton
+          type="submit"
+          label="Hold to Confirm Request"
+          completedLabel="Request Sent"
+          ariaLabel="Submit Request"
+          isLoading={false}
+          onBeforeHold={() => true}
+          onConfirm={onConfirm}
+        />
+      );
+      act(() => {
+        button.click();
+      });
+      expect(onConfirm).toHaveBeenCalledTimes(2);
+      expect(button).toHaveTextContent('Request Sent');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('CustomCursor stays hidden on coarse/reduced-motion devices and tracks interactive hovers on fine pointers', () => {
+    const originalMatchMedia = window.matchMedia;
+
+    try {
+      // Hidden by default in jsdom / coarse pointer
+      render(<CustomCursor />);
+      expect(screen.queryByTestId('custom-cursor')).not.toBeInTheDocument();
+
+      // Enable fine pointer + motion
+      window.matchMedia = (query: string) => ({
+        matches: query === '(pointer: fine)',
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      });
+
+      const { unmount } = render(
+        <div>
+          <CustomCursor />
+          <button type="button">Hover Me</button>
+          <p>Plain Text</p>
+        </div>
+      );
+
+      expect(screen.getByTestId('custom-cursor')).toBeInTheDocument();
+      const ring = screen.getByTestId('custom-cursor-ring');
+      expect(ring).toHaveAttribute('data-interactive', 'false');
+
+      fireEvent.pointerMove(screen.getByRole('button', { name: 'Hover Me' }), {
+        clientX: 120,
+        clientY: 200,
+      });
+      expect(ring).toHaveAttribute('data-interactive', 'true');
+
+      fireEvent.pointerMove(screen.getByText('Plain Text'), {
+        clientX: 40,
+        clientY: 50,
+      });
+      expect(ring).toHaveAttribute('data-interactive', 'false');
+      unmount();
+
+      // Disabled when prefers-reduced-motion: reduce is active
+      window.matchMedia = (query: string) => ({
+        matches: query === '(pointer: fine)' || query === '(prefers-reduced-motion: reduce)',
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      });
+
+      render(<CustomCursor />);
+      expect(screen.queryByTestId('custom-cursor')).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('PageTransition renders route views cleanly inside MemoryRouter', () => {
+    render(
+      <MemoryRouter initialEntries={['/demo']}>
+        <PageTransition>
+          <Routes>
+            <Route path="/demo" element={<div>Route Transition Ready</div>} />
+          </Routes>
+        </PageTransition>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('Route Transition Ready')).toBeInTheDocument();
+  });
+
+  it('getCategoryMedia, EditorialImage, and spatial AuthLayout render all 6 floating trade frames cleanly', () => {
+    const plumbing = getCategoryMedia('plumbing');
+    expect(plumbing.imageSrc).toBe('/images/trade-plumbing.jpg');
+    expect(getCategoryMedia('unknown-craft').imageSrc).toBe('/images/hero-craft.jpg');
+
+    render(
+      <MemoryRouter>
+        <AuthLayout title="Welcome back" subtitle="Sign in to book specialists.">
+          <div>Form Slot</div>
+        </AuthLayout>
+        <EditorialImage src={plumbing.imageSrc} alt={plumbing.alt} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByTestId('auth-stage-card')).toBeInTheDocument();
+    expect(screen.getByTestId('spatial-photo-frames')).toBeInTheDocument();
+    const figures = screen.getByTestId('spatial-photo-frames').querySelectorAll('figure');
+    expect(figures).toHaveLength(6);
+    expect(
+      screen.getByTestId('spatial-photo-frames').querySelectorAll('[data-depth-layer="background"]')
+    ).toHaveLength(2);
+    for (const label of [
+      '01 / PLUMBING',
+      '02 / ELECTRICAL',
+      '03 / CARPENTRY',
+      '04 / PAINTING',
+      '05 / CLEANING',
+      '06 / REPAIRS',
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
 });

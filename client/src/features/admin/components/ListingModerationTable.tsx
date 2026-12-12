@@ -1,10 +1,10 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { Search, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Pagination } from '../../../components/Pagination';
 import {
   Avatar,
   Button,
-  Card,
   CategoryIcon,
   ConfirmModal,
   EmptyState,
@@ -13,6 +13,7 @@ import {
   StatusBadge,
   TableRowSkeleton,
 } from '../../../components/ui';
+import { TRIONN_EASE } from '../../../lib/motion';
 import type {
   AdminProviderListing,
   AdminProviderStatusFilter,
@@ -42,6 +43,7 @@ export function ListingModerationTable({
   isLoading = false,
   onToggleProviderStatus,
 }: ListingModerationTableProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [pendingDeactivate, setPendingDeactivate] = useState<AdminProviderListing | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -76,23 +78,26 @@ export function ListingModerationTable({
   const totalCount = pagination?.total ?? providers.length;
 
   return (
-    <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E3DC] pb-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF0F6] text-[#1B365D] ring-1 ring-[#D5DFEC]">
+    <section aria-labelledby="admin-listings-heading" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/60 pb-4">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[7px] border border-[#434343]/70 bg-[#141414] text-[#FFFFFF]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-serif-display text-lg font-bold text-[#0F172A]">
+            <h2
+              id="admin-listings-heading"
+              className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+            >
               Provider Listing Moderation
             </h2>
-            <p className="text-xs text-[#475569]">
+            <p className="text-sm text-[#9A9A9A]">
               Soft-deactivate duplicate or inappropriate listings while preserving historical
               requests and reviews.
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-semibold tabular-nums text-[#475569]">
+        <span className="rounded-full border border-[#434343]/70 bg-[#141414] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
           {providers.length} of {totalCount} shown
         </span>
       </div>
@@ -103,26 +108,53 @@ export function ListingModerationTable({
             label="Filter Providers"
             placeholder="Search name, email, category, or area..."
             leftIcon={<Search className="h-4 w-4" />}
+            tone="tonal"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by listing status">
-          {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((status) => (
-            <button
-              key={status}
-              type="button"
-              onClick={() => onStatusFilterChange(status)}
-              className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:min-h-[36px] ${
-                statusFilter === status
-                  ? 'bg-[#0F1E33] text-[#FAF9F6]'
-                  : 'border border-[#E5E3DC] bg-white text-[#475569] hover:border-[#D5DFEC] hover:bg-[#EBF0F6] hover:text-[#0F1E33]'
-              }`}
-            >
-              {status === 'ALL' ? 'All Listings' : status === 'ACTIVE' ? 'Active' : 'Inactive'}
-            </button>
-          ))}
+          {(['ALL', 'ACTIVE', 'INACTIVE'] as const).map((status) => {
+            const active = statusFilter === status;
+            const dotClass =
+              status === 'ACTIVE'
+                ? 'bg-[#22C55E]'
+                : status === 'INACTIVE'
+                  ? 'bg-[#EF4444]'
+                  : null;
+
+            return (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onStatusFilterChange(status)}
+                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[-0.04em] transition-colors duration-300 sm:min-h-[36px] ${
+                  active
+                    ? 'border-white text-[#000000]'
+                    : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="admin-status-pill"
+                    transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: TRIONN_EASE }}
+                    className="absolute inset-0 rounded-full bg-[#FFFFFF]"
+                  />
+                )}
+                {dotClass && (
+                  <span
+                    aria-hidden="true"
+                    className={`relative z-10 h-1.5 w-1.5 rounded-full ${dotClass}`}
+                  />
+                )}
+                <span className="relative z-10">
+                  {status === 'ALL' ? 'All Listings' : status === 'ACTIVE' ? 'Active' : 'Inactive'}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -131,32 +163,32 @@ export function ListingModerationTable({
           <span className="sr-only">Loading provider listings...</span>
 
           <div className="space-y-3 md:hidden">
-            <Skeleton className="h-32 w-full rounded-xl" />
-            <Skeleton className="h-32 w-full rounded-xl" />
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border border-[#E5E3DC] md:block">
-            <table className="min-w-full divide-y divide-[#E5E3DC] text-left text-sm">
-              <thead className="bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wide text-[#475569]">
+          <div className="hidden overflow-hidden rounded-[7px] border border-[#434343]/60 bg-[#141414] md:block">
+            <table className="min-w-full divide-y divide-[#434343]/60 text-left text-sm">
+              <thead className="bg-[#141414] font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
                 <tr>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Provider
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Category &amp; Area
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Activity
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-3.5">
                     Status
                   </th>
-                  <th scope="col" className="px-4 py-3 text-right">
+                  <th scope="col" className="px-4 py-3.5 text-right">
                     Moderation
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white">
+              <tbody className="divide-y divide-[#434343]/50 bg-[#141414]">
                 <TableRowSkeleton columns={5} />
                 <TableRowSkeleton columns={5} />
                 <TableRowSkeleton columns={5} />
@@ -172,22 +204,22 @@ export function ListingModerationTable({
         />
       ) : (
         <>
-          {/* Mobile stacked cards (< 768px) */}
+          {/* Mobile stacked tonal cards (< 768px) */}
           <div className="space-y-3 md:hidden">
             {providers.map((provider) => (
               <div
                 key={`mobile-${provider.id}`}
-                className="space-y-3 rounded-xl border border-[#E5E3DC] bg-[#FAF9F6] p-4"
+                className="space-y-3 rounded-[7px] border border-[#434343]/60 bg-[#141414] p-4 transition-colors duration-300 hover:border-white/25"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 items-start gap-2.5">
                     <Avatar name={provider.name} size="sm" />
                     <div className="min-w-0">
-                      <h3 className="break-words text-sm font-semibold text-[#0F172A]">
+                      <h3 className="break-words font-display text-sm font-medium text-[#FFFFFF]">
                         {provider.name}
                       </h3>
-                      <p className="break-all text-xs text-[#475569]">{provider.email}</p>
-                      <p className="mt-0.5 text-xs tabular-nums text-[#475569]">
+                      <p className="break-all text-xs text-[#9A9A9A]">{provider.email}</p>
+                      <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#D8D8D8]">
                         {provider.contactPhone}
                       </p>
                     </div>
@@ -195,20 +227,20 @@ export function ListingModerationTable({
                   <StatusBadge status={provider.activeStatus ? 'Active' : 'Inactive'} />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs text-[#475569]">
+                <div className="grid grid-cols-2 gap-2 border-t border-[#434343]/40 pt-3 text-xs text-[#D8D8D8]">
                   <div className="flex items-start gap-2">
                     <CategoryIcon
                       category={provider.category.slug || provider.category.name}
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <span className="block truncate font-medium text-[#0F1E33]">
+                      <span className="block truncate font-medium text-[#FFFFFF]">
                         {provider.category.name}
                       </span>
-                      <span className="truncate">{provider.serviceArea}</span>
+                      <span className="truncate text-[#9A9A9A]">{provider.serviceArea}</span>
                     </div>
                   </div>
-                  <div className="text-right tabular-nums">
+                  <div className="text-right font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#9A9A9A]">
                     <div>{provider.requestCount} requests</div>
                     <div>{provider.reviewCount} reviews</div>
                   </div>
@@ -239,65 +271,70 @@ export function ListingModerationTable({
           </div>
 
           {/* Desktop / tablet table (>= 768px) */}
-          <div className="hidden overflow-hidden rounded-xl border border-[#E5E3DC] md:block">
+          <div className="hidden overflow-hidden rounded-[7px] border border-[#434343]/60 bg-[#141414] md:block">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#E5E3DC] text-left text-sm">
-                <thead className="bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wider text-[#475569]">
+              <table className="min-w-full divide-y divide-[#434343]/60 text-left text-sm">
+                <thead className="bg-[#141414] font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
                   <tr>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-4 py-3.5">
                       Provider
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-4 py-3.5">
                       Category &amp; Area
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-4 py-3.5">
                       Activity
                     </th>
-                    <th scope="col" className="px-4 py-3">
+                    <th scope="col" className="px-4 py-3.5">
                       Status
                     </th>
-                    <th scope="col" className="px-4 py-3 text-right">
+                    <th scope="col" className="px-4 py-3.5 text-right">
                       Moderation
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E3DC] bg-white">
+                <tbody className="divide-y divide-[#434343]/50 bg-[#141414]">
                   {providers.map((provider) => (
-                    <tr key={provider.id} className="transition-colors hover:bg-[#EBF0F6]/45">
-                      <td className="px-4 py-3.5 align-top">
+                    <tr
+                      key={provider.id}
+                      className="transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#1A1A1A]"
+                    >
+                      <td className="px-4 py-4 align-top">
                         <div className="flex items-start gap-3">
                           <Avatar name={provider.name} size="sm" />
                           <div className="min-w-0">
-                            <div className="font-semibold text-[#0F172A]">{provider.name}</div>
-                            <div className="text-xs text-[#475569]">{provider.email}</div>
-                            <div className="mt-0.5 text-xs tabular-nums text-[#475569]">
+                            <div className="font-display font-medium text-[#FFFFFF]">
+                              {provider.name}
+                            </div>
+                            <div className="text-xs text-[#9A9A9A]">{provider.email}</div>
+                            <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#D8D8D8]">
                               {provider.contactPhone}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 align-top">
+                      <td className="px-4 py-4 align-top">
                         <div className="flex items-start gap-2.5">
                           <CategoryIcon
                             category={provider.category.slug || provider.category.name}
                             size="sm"
                           />
                           <div>
-                            <div className="font-medium text-[#0F1E33]">
+                            <div className="font-medium text-[#FFFFFF]">
                               {provider.category.name}
                             </div>
-                            <div className="text-xs text-[#475569]">{provider.serviceArea}</div>
+                            <div className="text-xs text-[#9A9A9A]">{provider.serviceArea}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 align-top text-xs tabular-nums text-[#475569]">
+                      <td className="px-4 py-4 align-top font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
                         <div>{provider.requestCount} requests</div>
                         <div>{provider.reviewCount} reviews</div>
                       </td>
-                      <td className="px-4 py-3.5 align-top">
+                      <td className="px-4 py-4 align-top">
                         <StatusBadge status={provider.activeStatus ? 'Active' : 'Inactive'} />
                       </td>
-                      <td className="px-4 py-3.5 text-right align-top">
+                      <td className="px-4 py-4 text-right align-top">
                         <Button
                           type="button"
                           size="sm"
@@ -345,6 +382,6 @@ export function ListingModerationTable({
         onConfirm={() => void handleConfirmDeactivate()}
         onCancel={() => setPendingDeactivate(null)}
       />
-    </Card>
+    </section>
   );
 }
