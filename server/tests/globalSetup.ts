@@ -1,13 +1,17 @@
 import dotenv from 'dotenv';
-import { ensureTestDatabaseSchema } from './helpers/testDb';
+import { ensureTestDatabaseSchema, resolveTestDatabaseUrls } from './helpers/testDb';
 
 export function setup(): void {
   dotenv.config();
 
-  // Always isolate Vitest runs from the user's development database (file:./dev.db).
-  process.env.DATABASE_URL = 'file:./test.db';
-  process.env.DIRECT_URL = 'file:./test.db';
+  const resolved = resolveTestDatabaseUrls();
+  if (!resolved) {
+    // Allow unit-only test runs (tests/unit) when no local PostgreSQL URL is configured.
+    process.env.HSM_TEST_DB_CONFIGURED = '0';
+    return;
+  }
 
+  process.env.HSM_TEST_DB_CONFIGURED = '1';
   ensureTestDatabaseSchema();
   process.env.HSM_TEST_DB_READY = '1';
 }

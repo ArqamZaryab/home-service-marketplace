@@ -48,26 +48,15 @@ describe('Environment Configuration Validation (M6 Batch 4)', () => {
     }
   });
 
-  it('requires RESEND_API_KEY and EMAIL_FROM in production while allowing omission in development and test', () => {
+  it('allows omitting RESEND_API_KEY and EMAIL_FROM in all environments (forgot-password returns 503 until configured)', () => {
     expect(() => parseEnv({ ...VALID_BASE_ENV, NODE_ENV: 'development' })).not.toThrow();
     expect(() => parseEnv({ ...VALID_BASE_ENV, NODE_ENV: 'test' })).not.toThrow();
-
     expect(() =>
       parseEnv({
         ...VALID_BASE_ENV,
         NODE_ENV: 'production',
-        EMAIL_FROM: 'noreply@example.com',
       })
-    ).toThrow(/RESEND_API_KEY/i);
-
-    expect(() =>
-      parseEnv({
-        ...VALID_BASE_ENV,
-        NODE_ENV: 'production',
-        RESEND_API_KEY: 're_live_1234567890',
-      })
-    ).toThrow(/EMAIL_FROM/i);
-
+    ).not.toThrow();
     expect(() =>
       parseEnv({
         ...VALID_BASE_ENV,
@@ -87,29 +76,44 @@ describe('Environment Configuration Validation (M6 Batch 4)', () => {
     ).toThrow(/wildcard/i);
   });
 
-  it('requires DIRECT_URL in production when DATABASE_URL uses a Neon pooler endpoint', () => {
-    expect(() =>
-      parseEnv({
-        ...VALID_BASE_ENV,
-        NODE_ENV: 'production',
-        DATABASE_URL:
-          'postgresql://user:pass@ep-cool-mode-123456-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require',
-        RESEND_API_KEY: 're_live_1234567890',
-        EMAIL_FROM: 'noreply@example.com',
-      })
-    ).toThrow(/DIRECT_URL/i);
-
-    const validPooledEnv = parseEnv({
+  it('resolves Vercel Storage Postgres environment fallbacks cleanly (Prisma Postgres & Supabase)', () => {
+    const prismaPostgresEnv = parseEnv({
       ...VALID_BASE_ENV,
       NODE_ENV: 'production',
-      DATABASE_URL:
-        'postgresql://user:pass@ep-cool-mode-123456-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require',
-      DIRECT_URL:
-        'postgresql://user:pass@ep-cool-mode-123456.us-east-2.aws.neon.tech/neondb?sslmode=require',
-      RESEND_API_KEY: 're_live_1234567890',
-      EMAIL_FROM: 'noreply@example.com',
+      DATABASE_URL: 'postgresql://user:pass@db.prisma.io:5432/postgres?sslmode=require',
+      DATABASE_URL_POOLED: 'prisma+postgres://accelerate.prisma-data.net/?api_key=abc',
     });
 
-    expect(validPooledEnv.DIRECT_URL).toContain('ep-cool-mode-123456.');
+    expect(prismaPostgresEnv.DATABASE_URL).toBe(
+      'prisma+postgres://accelerate.prisma-data.net/?api_key=abc'
+    );
+    expect(prismaPostgresEnv.DIRECT_URL).toBe(
+      'postgresql://user:pass@db.prisma.io:5432/postgres?sslmode=require'
+    );
+
+    const { DATABASE_URL: _removed, ...envWithoutDatabaseUrl } = VALID_BASE_ENV;
+
+    const supabasePrismaEnv = parseEnv({
+      ...envWithoutDatabaseUrl,
+      NODE_ENV: 'production',
+      POSTGRES_PRISMA_URL: 'postgresql://postgres:pass@aws-pooler.supabase.com:6543/postgres?pgbouncer=true',
+      POSTGRES_URL_NON_POOLING: 'postgresql://postgres:pass@aws-db.supabase.com:5432/postgres',
+    });
+
+    expect(supabasePrismaEnv.DATABASE_URL).toContain('pgbouncer=true');
+    expect(supabasePrismaEnv.DIRECT_URL).toContain(':5432/postgres');
+
+    const supabasePostgresUrlOnlyEnv = parseEnv({
+      ...envWithoutDatabaseUrl,
+      NODE_ENV: 'production',
+      POSTGRES_URL: 'postgresql://postgres:pass@aws-pooler.supabase.com:6543/postgres',
+    });
+
+    expect(supabasePostgresUrlOnlyEnv.DATABASE_URL).toContain('aws-pooler.supabase.com');
+  });
+
+  it('fails clearly when no supported database environment variable is set', () => {
+    const { DATABASE_URL: _removed, ...envWithoutDatabaseUrl } = VALID_BASE_ENV;
+    expect(() => parseEnv(envWithoutDatabaseUrl)).toThrow(/DATABASE_URL|POSTGRES_URL/i);
   });
 });

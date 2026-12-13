@@ -4,9 +4,10 @@ import { prisma } from './config/prisma';
 import { logger } from './utils/logger';
 import { isEmailServiceConfigured } from './utils/mailer';
 
-if (env.NODE_ENV === 'development' && !isEmailServiceConfigured()) {
+if (env.NODE_ENV !== 'test' && !isEmailServiceConfigured()) {
   logger.warn(
-    'Password-reset emails are disabled in development (missing or placeholder RESEND_API_KEY / EMAIL_FROM).'
+    { env: env.NODE_ENV },
+    'Password-reset emails are disabled (missing or placeholder RESEND_API_KEY / EMAIL_FROM).'
   );
 }
 

@@ -52,13 +52,15 @@ describe('Pagination & Filter Utilities', () => {
     expect(schema.safeParse({ limit: '100' }).success).toBe(false);
   });
 
-  it('builds SQLite-compatible substring filters for search queries', () => {
+  it('builds PostgreSQL case-insensitive substring filters for search queries', () => {
     expect(caseInsensitiveContains('dha')).toEqual({
       contains: 'dha',
+      mode: 'insensitive',
     });
 
     expect(caseInsensitiveContains('plumbing')).toEqual({
       contains: 'plumbing',
+      mode: 'insensitive',
     });
   });
 });

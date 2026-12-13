@@ -5,6 +5,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env';
+import { getAllowedClientOrigins } from './config/origins';
 import { prisma } from './config/prisma';
 import { csrfProtection } from './middleware/csrfProtection';
 import { errorHandler } from './middleware/errorHandler';
@@ -62,7 +63,13 @@ export function createApp(configureExtraRoutes?: (app: Express) => void) {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CLIENT_ORIGIN,
+      origin(requestOrigin, callback) {
+        if (!requestOrigin || getAllowedClientOrigins().has(requestOrigin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
       allowedHeaders: ['Content-Type', 'X-Requested-With', 'X-Request-Id'],
     })

@@ -31,12 +31,35 @@ const PLACEHOLDER_SECRET_SUBSTRINGS = [
   'replace-with',
 ];
 
+const RUNTIME_DATABASE_URL_KEYS = [
+  'DATABASE_URL_POOLED',
+  'POSTGRES_PRISMA_URL',
+  'DATABASE_URL',
+  'POSTGRES_URL',
+] as const;
+
+export function resolveRuntimeDatabaseUrl(rawEnv: NodeJS.ProcessEnv): string | undefined {
+  for (const key of RUNTIME_DATABASE_URL_KEYS) {
+    const value = rawEnv[key]?.trim();
+    if (value) {
+      return value;
+    }
+  }
+  return undefined;
+}
+
 const rawEnvSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(5000),
-    DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    DIRECT_URL: z.string().min(1).optional(),
+    DATABASE_URL: z
+      .string()
+      .trim()
+      .min(
+        1,
+        'Database connection string is required (DATABASE_URL, DATABASE_URL_POOLED, POSTGRES_PRISMA_URL, or POSTGRES_URL).'
+      ),
+    DIRECT_URL: optionalTrimmedString,
     CLIENT_ORIGIN: z
       .string()
       .min(1)
@@ -71,34 +94,6 @@ const rawEnvSchema = z
           'JWT_SECRET cannot use a placeholder or example value when NODE_ENV=production.',
       });
     }
-
-    if (!data.RESEND_API_KEY) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['RESEND_API_KEY'],
-        message: 'RESEND_API_KEY is required when NODE_ENV=production.',
-      });
-    }
-
-    if (!data.EMAIL_FROM) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['EMAIL_FROM'],
-        message: 'EMAIL_FROM is required when NODE_ENV=production.',
-      });
-    }
-
-    if (
-      data.DATABASE_URL.includes('-pooler') &&
-      (!data.DIRECT_URL || data.DIRECT_URL.trim().length === 0)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['DIRECT_URL'],
-        message:
-          'DIRECT_URL is required in production when DATABASE_URL uses a pooled Neon endpoint (-pooler).',
-      });
-    }
   });
 
 export interface EnvConfig {
@@ -116,7 +111,19 @@ export interface EnvConfig {
 }
 
 export function parseEnv(rawEnv: NodeJS.ProcessEnv): EnvConfig {
-  const parsed = rawEnvSchema.safeParse(rawEnv);
+  const resolvedDatabaseUrl = resolveRuntimeDatabaseUrl(rawEnv);
+  const resolvedDirectUrl =
+    rawEnv.DIRECT_URL?.trim() ||
+    rawEnv.POSTGRES_URL_NON_POOLING?.trim() ||
+    (rawEnv.DATABASE_URL_POOLED?.trim() ? rawEnv.DATABASE_URL?.trim() : undefined);
+
+  const normalizedEnv: NodeJS.ProcessEnv = {
+    ...rawEnv,
+    DATABASE_URL: resolvedDatabaseUrl ?? rawEnv.DATABASE_URL ?? '',
+    ...(resolvedDirectUrl ? { DIRECT_URL: resolvedDirectUrl } : {}),
+  };
+
+  const parsed = rawEnvSchema.safeParse(normalizedEnv);
 
   if (!parsed.success) {
     const formatted = parsed.error.issues

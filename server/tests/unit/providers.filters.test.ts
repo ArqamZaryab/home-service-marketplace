@@ -34,14 +34,14 @@ describe('Provider Search Filter Builder & Validation Schema', () => {
             OR: [{ slug: 'plumbing' }, { id: 'plumbing' }],
           },
         },
-        { serviceArea: { contains: 'DHA' } },
+        { serviceArea: { contains: 'DHA', mode: 'insensitive' } },
         {
           OR: [
-            { user: { name: { contains: 'pipe' } } },
-            { servicesOffered: { contains: 'pipe' } },
-            { bioDescription: { contains: 'pipe' } },
-            { serviceArea: { contains: 'pipe' } },
-            { category: { name: { contains: 'pipe' } } },
+            { user: { name: { contains: 'pipe', mode: 'insensitive' } } },
+            { servicesOffered: { contains: 'pipe', mode: 'insensitive' } },
+            { bioDescription: { contains: 'pipe', mode: 'insensitive' } },
+            { serviceArea: { contains: 'pipe', mode: 'insensitive' } },
+            { category: { name: { contains: 'pipe', mode: 'insensitive' } } },
           ],
         },
       ])

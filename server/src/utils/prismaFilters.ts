@@ -6,5 +6,6 @@ import type { Prisma } from '@prisma/client';
 export function caseInsensitiveContains(value: string): Prisma.StringFilter {
   return {
     contains: value,
+    mode: 'insensitive',
   };
 }

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { env } from '../../config/env';
+import { getPublicClientBaseUrl } from '../../config/origins';
 import {
   BadRequestError,
   ConflictError,
@@ -158,7 +159,7 @@ export const authService = {
       expiresAt
     );
 
-    const clientBaseUrl = env.CLIENT_ORIGIN.replace(/\/$/, '');
+    const clientBaseUrl = getPublicClientBaseUrl();
     const resetUrl = `${clientBaseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
 
     // Dispatch non-blocking so active and non-existent emails return identical 200 responses,

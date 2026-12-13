@@ -107,7 +107,11 @@ export async function seedAdminUser(prisma: PrismaClient): Promise<SeedAdminResu
 }
 
 async function main(): Promise<void> {
-  const databaseUrl = process.env.DATABASE_URL;
+  const databaseUrl =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL_POOLED ||
+    process.env.POSTGRES_PRISMA_URL;
   const prisma = new PrismaClient(
     databaseUrl
       ? { datasources: { db: { url: withPostgresConnectionTimeouts(databaseUrl) } } }

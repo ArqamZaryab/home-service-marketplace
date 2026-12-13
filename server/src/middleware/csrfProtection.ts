@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { env } from '../config/env';
+import { getAllowedClientOrigins } from '../config/origins';
 import { ForbiddenError } from '../utils/errors';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -14,10 +14,6 @@ function getFirstHeaderValue(value: string | string[] | undefined): string | und
   return undefined;
 }
 
-function getExpectedClientOrigin(): string {
-  return new URL(env.CLIENT_ORIGIN).origin;
-}
-
 /**
  * Enforces same-origin validation and a custom XMLHttpRequest header on state-changing API requests.
  */
@@ -27,11 +23,11 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
     return;
   }
 
-  const expectedOrigin = getExpectedClientOrigin();
+  const allowedOrigins = getAllowedClientOrigins();
   const originHeader = getFirstHeaderValue(req.headers.origin)?.trim();
 
   if (originHeader) {
-    if (originHeader !== expectedOrigin) {
+    if (!allowedOrigins.has(originHeader)) {
       next(new ForbiddenError('Invalid request origin.'));
       return;
     }
@@ -40,7 +36,7 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
     if (refererHeader) {
       try {
         const refererOrigin = new URL(refererHeader).origin;
-        if (refererOrigin !== expectedOrigin) {
+        if (!allowedOrigins.has(refererOrigin)) {
           next(new ForbiddenError('Invalid request origin.'));
           return;
         }
