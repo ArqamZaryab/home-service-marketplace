@@ -15,6 +15,16 @@ const CANDIDATE_ENV_KEYS = [
   'PRISMA_DATABASE_URL',
 ];
 
+const CANDIDATE_ENV_SUFFIXES = [
+  '_DIRECT_URL',
+  '_POSTGRES_URL_NON_POOLING',
+  '_DATABASE_URL',
+  '_POSTGRES_URL',
+  '_DATABASE_URL_POOLED',
+  '_POSTGRES_PRISMA_URL',
+  '_PRISMA_DATABASE_URL',
+];
+
 function runCommand(command, extraEnv = {}) {
   execSync(command, {
     cwd: serverRoot,
@@ -31,10 +41,29 @@ function isDirectPostgresUrl(url) {
 }
 
 function resolveMigrationDatabaseUrl(env) {
-  const candidates = CANDIDATE_ENV_KEYS.map((key) => ({
-    key,
-    value: env[key]?.trim(),
-  })).filter((entry) => Boolean(entry.value));
+  const seenKeys = new Set();
+  const candidates = [];
+
+  for (const key of CANDIDATE_ENV_KEYS) {
+    const value = env[key]?.trim();
+    if (value) {
+      seenKeys.add(key);
+      candidates.push({ key, value });
+    }
+  }
+
+  for (const suffix of CANDIDATE_ENV_SUFFIXES) {
+    for (const [key, rawValue] of Object.entries(env)) {
+      if (seenKeys.has(key)) {
+        continue;
+      }
+      const value = rawValue?.trim();
+      if (value && key.toUpperCase().endsWith(suffix)) {
+        seenKeys.add(key);
+        candidates.push({ key, value });
+      }
+    }
+  }
 
   const directMatch = candidates.find((entry) => isDirectPostgresUrl(entry.value));
   if (directMatch) {

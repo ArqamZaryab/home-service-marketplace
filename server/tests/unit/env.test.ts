@@ -118,6 +118,20 @@ describe('Environment Configuration Validation (M6 Batch 4)', () => {
     });
 
     expect(prismaAccelerateEnv.DATABASE_URL).toContain('accelerate.prisma-data.net');
+
+    const prefixedEnv = parseEnv({
+      ...envWithoutDatabaseUrl,
+      NODE_ENV: 'production',
+      PORT: '',
+      CLIENT_ORIGIN: '',
+      JWT_EXPIRES_IN: '',
+      HOME_SERVICE_DB_DATABASE_URL: 'postgresql://user:pass@db.prisma.io:5432/postgres',
+    });
+
+    expect(prefixedEnv.PORT).toBe(5000);
+    expect(prefixedEnv.CLIENT_ORIGIN).toBe('http://localhost:5173');
+    expect(prefixedEnv.JWT_EXPIRES_IN).toBe('7d');
+    expect(prefixedEnv.DATABASE_URL).toBe('postgresql://user:pass@db.prisma.io:5432/postgres');
   });
 
   it('fails clearly when no supported database environment variable is set', () => {
