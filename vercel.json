@@ -10,11 +10,11 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "dist/index.js",
+      "entrypoint": "vercel-entry.js",
       "installCommand": "npm install --include=dev",
       "buildCommand": "npm run vercel-build",
       "functions": {
-        "dist/index.js": {
+        "vercel-entry.js": {
           "includeFiles": "dist/**"
         }
       }
