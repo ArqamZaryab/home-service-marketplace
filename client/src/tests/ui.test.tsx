@@ -308,6 +308,7 @@ describe('Shared UI Primitives (M0)', () => {
 
   it('CustomCursor stays hidden on coarse/reduced-motion devices and tracks interactive hovers on fine pointers', () => {
     const originalMatchMedia = window.matchMedia;
+    const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
     try {
       // Hidden by default in jsdom / coarse pointer
@@ -330,25 +331,38 @@ describe('Shared UI Primitives (M0)', () => {
         <div>
           <CustomCursor />
           <button type="button">Hover Me</button>
+          <input aria-label="Search Field" type="text" />
           <p>Plain Text</p>
         </div>
       );
 
       expect(screen.getByTestId('custom-cursor')).toBeInTheDocument();
-      const ring = screen.getByTestId('custom-cursor-ring');
-      expect(ring).toHaveAttribute('data-interactive', 'false');
+      expect(screen.getByTestId('custom-cursor-trail')).toBeInTheDocument();
+      expect(screen.queryByTestId('custom-cursor-ring')).not.toBeInTheDocument();
+      const dot = screen.getByTestId('custom-cursor-dot');
+      expect(dot).toHaveAttribute('data-interactive', 'false');
+      expect(dot).toHaveAttribute('data-cursor-mode', 'default');
 
       fireEvent.pointerMove(screen.getByRole('button', { name: 'Hover Me' }), {
         clientX: 120,
         clientY: 200,
       });
-      expect(ring).toHaveAttribute('data-interactive', 'true');
+      expect(dot).toHaveAttribute('data-interactive', 'true');
+      expect(dot).toHaveAttribute('data-cursor-mode', 'interactive');
+
+      fireEvent.pointerMove(screen.getByLabelText('Search Field'), {
+        clientX: 90,
+        clientY: 140,
+      });
+      expect(dot).toHaveAttribute('data-interactive', 'false');
+      expect(dot).toHaveAttribute('data-cursor-mode', 'text');
 
       fireEvent.pointerMove(screen.getByText('Plain Text'), {
         clientX: 40,
         clientY: 50,
       });
-      expect(ring).toHaveAttribute('data-interactive', 'false');
+      expect(dot).toHaveAttribute('data-interactive', 'false');
+      expect(dot).toHaveAttribute('data-cursor-mode', 'default');
       unmount();
 
       // Disabled when prefers-reduced-motion: reduce is active
@@ -366,6 +380,7 @@ describe('Shared UI Primitives (M0)', () => {
       render(<CustomCursor />);
       expect(screen.queryByTestId('custom-cursor')).not.toBeInTheDocument();
     } finally {
+      getContextSpy.mockRestore();
       window.matchMedia = originalMatchMedia;
     }
   });
