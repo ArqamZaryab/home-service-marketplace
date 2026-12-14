@@ -10,9 +10,14 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "src/index.ts",
+      "entrypoint": "dist/index.js",
       "installCommand": "npm install --include=dev",
-      "buildCommand": "npm run vercel-build"
+      "buildCommand": "npm run vercel-build",
+      "functions": {
+        "dist/index.js": {
+          "includeFiles": "dist/**"
+        }
+      }
     }
   },
   "rewrites": [

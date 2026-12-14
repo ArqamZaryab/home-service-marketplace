@@ -103,7 +103,7 @@ async function bundleServerForVercel() {
   mkdirSync(distDir, { recursive: true });
 
   await esbuild.build({
-    entryPoints: [join(serverRoot, 'src', 'app.ts'), join(serverRoot, 'src', 'index.ts')],
+    entryPoints: [join(serverRoot, 'src', 'index.ts')],
     bundle: true,
     platform: 'node',
     target: 'node20',
@@ -113,7 +113,7 @@ async function bundleServerForVercel() {
   });
 
   copyPrismaRuntimeAssets();
-  console.log('[vercel-build] Bundled standalone dist/app.js and dist/index.js with Prisma engines.');
+  console.log('[vercel-build] Bundled standalone dist/index.js with Prisma engines.');
 }
 
 async function main() {
