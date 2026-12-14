@@ -1,5 +1,8 @@
+import type { NextFunction, Request, Response } from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getAllowedClientOrigins, getPublicClientBaseUrl } from '../../src/config/origins';
+import { csrfProtection } from '../../src/middleware/csrfProtection';
+import { ForbiddenError } from '../../src/utils/errors';
 
 describe('origins configuration for Vercel Services and local dev', () => {
   const originalEnv = { ...process.env };
@@ -38,5 +41,35 @@ describe('origins configuration for Vercel Services and local dev', () => {
     const localOrigins = getAllowedClientOrigins();
     expect(localOrigins.has('http://localhost:3000')).toBe(true);
     expect(getPublicClientBaseUrl()).toBe('http://localhost:3000');
+  });
+
+  it('allows matching HTTPS x-forwarded-host origins on Vercel while rejecting external origins', () => {
+    process.env.VERCEL = '1';
+
+    const createReq = (origin: string, forwardedHost: string) =>
+      ({
+        method: 'POST',
+        headers: {
+          origin,
+          'x-forwarded-host': forwardedHost,
+          'x-requested-with': 'XMLHttpRequest',
+        },
+      }) as unknown as Request;
+
+    const sameHostNext = vi.fn() as unknown as NextFunction;
+    csrfProtection(
+      createReq('https://custom-preview.vercel.app', 'custom-preview.vercel.app'),
+      {} as Response,
+      sameHostNext
+    );
+    expect(sameHostNext).toHaveBeenCalledWith();
+
+    const evilNext = vi.fn() as unknown as NextFunction;
+    csrfProtection(
+      createReq('https://evil.example.com', 'custom-preview.vercel.app'),
+      {} as Response,
+      evilNext
+    );
+    expect(evilNext).toHaveBeenCalledWith(expect.any(ForbiddenError));
   });
 });

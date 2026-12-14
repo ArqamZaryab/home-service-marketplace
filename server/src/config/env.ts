@@ -36,6 +36,7 @@ const RUNTIME_DATABASE_URL_KEYS = [
   'POSTGRES_PRISMA_URL',
   'DATABASE_URL',
   'POSTGRES_URL',
+  'PRISMA_DATABASE_URL',
 ] as const;
 
 export function resolveRuntimeDatabaseUrl(rawEnv: NodeJS.ProcessEnv): string | undefined {

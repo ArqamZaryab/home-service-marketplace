@@ -46,6 +46,19 @@ export function errorHandler(
       sendError(res, 'Invalid resource reference.', 400);
       return;
     }
+    if (err.code === 'P2021' || err.code === 'P2022') {
+      sendError(
+        res,
+        'Database schema is not initialized yet. Run schema push and seed.',
+        503
+      );
+      return;
+    }
+  }
+
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    sendError(res, 'Unable to connect to the database. Verify database configuration.', 503);
+    return;
   }
 
   if (process.env.NODE_ENV !== 'test') {

@@ -78,20 +78,49 @@ export function createApp(configureExtraRoutes?: (app: Express) => void) {
   app.use(express.json({ limit: '1mb' }));
   app.use('/api/v1', csrfProtection);
 
-  app.get('/api/v1/health', async (_req, res, next) => {
+  app.get('/api/v1/health', async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
+    } catch (error) {
+      logger.error({ err: error }, 'Healthcheck database connectivity failed');
+      res.status(503).json({
+        success: false,
+        message: 'Database connection failed.',
+        data: {
+          status: 'error',
+          database: 'disconnected',
+          schemaReady: false,
+          timestamp: new Date().toISOString(),
+        },
+      });
+      return;
+    }
+
+    try {
+      const categoriesCount = await prisma.serviceCategory.count();
       sendSuccess(
         res,
         {
           status: 'ok',
           database: 'connected',
+          schemaReady: true,
+          categoriesSeeded: categoriesCount > 0,
           timestamp: new Date().toISOString(),
         },
         'Service is healthy.'
       );
     } catch (error) {
-      next(error);
+      logger.error({ err: error }, 'Healthcheck schema verification failed');
+      res.status(503).json({
+        success: false,
+        message: 'Database connected, but tables are not initialized yet.',
+        data: {
+          status: 'error',
+          database: 'schema_missing',
+          schemaReady: false,
+          timestamp: new Date().toISOString(),
+        },
+      });
     }
   });
 

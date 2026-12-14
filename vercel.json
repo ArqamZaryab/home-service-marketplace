@@ -11,6 +11,7 @@
       "root": "server",
       "framework": "express",
       "entrypoint": "src/index.ts",
+      "installCommand": "npm install --include=dev",
       "buildCommand": "npm run vercel-build"
     }
   },

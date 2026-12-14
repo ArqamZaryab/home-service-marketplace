@@ -386,4 +386,38 @@ describe('M6 Batch 3: Resilience, WCAG 2.1 AA, Abortable Search & Redirects', ()
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/providers/42');
   });
+
+  it('surfaces a diagnostic routing error when an API call receives HTML instead of JSON', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/register');
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/auth/me')) {
+        return Promise.resolve(
+          jsonResponse({ success: false, message: 'Authentication token is missing.' }, 401)
+        );
+      }
+      return Promise.resolve(
+        new Response('<!doctype html><html><body>SPA</body></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        })
+      );
+    });
+
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/full name/i), 'Alice Customer');
+    await user.type(screen.getByLabelText(/email address/i), 'alice@example.com');
+    await user.type(screen.getByLabelText(/^password/i), 'Password123');
+    await user.type(screen.getByLabelText(/confirm password/i), 'Password123');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(
+      await screen.findByText(/API route returned HTML instead of JSON/i)
+    ).toBeInTheDocument();
+  });
 });

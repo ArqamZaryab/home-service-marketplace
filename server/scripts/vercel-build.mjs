@@ -5,6 +5,16 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const serverRoot = resolve(scriptDir, '..');
 
+const CANDIDATE_ENV_KEYS = [
+  'DIRECT_URL',
+  'POSTGRES_URL_NON_POOLING',
+  'DATABASE_URL',
+  'POSTGRES_URL',
+  'DATABASE_URL_POOLED',
+  'POSTGRES_PRISMA_URL',
+  'PRISMA_DATABASE_URL',
+];
+
 function runCommand(command, extraEnv = {}) {
   execSync(command, {
     cwd: serverRoot,
@@ -16,38 +26,39 @@ function runCommand(command, extraEnv = {}) {
   });
 }
 
-function resolveMigrationDatabaseUrl(env) {
-  const candidates = [
-    env.DIRECT_URL,
-    env.POSTGRES_URL_NON_POOLING,
-    env.DATABASE_URL,
-    env.POSTGRES_URL,
-    env.DATABASE_URL_POOLED,
-    env.POSTGRES_PRISMA_URL,
-  ];
-  return candidates.map((value) => value?.trim()).find(Boolean);
+function isDirectPostgresUrl(url) {
+  return url.startsWith('postgres://') || url.startsWith('postgresql://');
 }
 
-function isPostgresUrl(url) {
-  return (
-    url.startsWith('postgres://') ||
-    url.startsWith('postgresql://') ||
-    url.startsWith('prisma+postgres://')
-  );
+function resolveMigrationDatabaseUrl(env) {
+  const candidates = CANDIDATE_ENV_KEYS.map((key) => ({
+    key,
+    value: env[key]?.trim(),
+  })).filter((entry) => Boolean(entry.value));
+
+  const directMatch = candidates.find((entry) => isDirectPostgresUrl(entry.value));
+  if (directMatch) {
+    return directMatch;
+  }
+
+  return candidates.find((entry) => entry.value.startsWith('prisma+postgres://')) ?? null;
 }
 
 runCommand('npx prisma generate');
 runCommand('npx tsc');
 
-const migrationUrl = resolveMigrationDatabaseUrl(process.env);
-if (migrationUrl && isPostgresUrl(migrationUrl)) {
-  console.log('[vercel-build] Syncing PostgreSQL schema and seeding core data...');
+const migrationTarget = resolveMigrationDatabaseUrl(process.env);
+if (migrationTarget) {
+  console.log(
+    `[vercel-build] Found PostgreSQL URL in ${migrationTarget.key}; syncing schema and seeding core data...`
+  );
   runCommand('npx prisma db push --skip-generate', {
-    DATABASE_URL: migrationUrl,
+    DATABASE_URL: migrationTarget.value,
   });
   runCommand('npx tsx prisma/seed.ts', {
-    DATABASE_URL: migrationUrl,
+    DATABASE_URL: migrationTarget.value,
   });
+  console.log('[vercel-build] Schema push and database seed completed.');
 } else {
   console.log(
     '[vercel-build] Skipping prisma db push and seed (no PostgreSQL connection string found at build time).'

@@ -110,6 +110,14 @@ describe('Environment Configuration Validation (M6 Batch 4)', () => {
     });
 
     expect(supabasePostgresUrlOnlyEnv.DATABASE_URL).toContain('aws-pooler.supabase.com');
+
+    const prismaAccelerateEnv = parseEnv({
+      ...envWithoutDatabaseUrl,
+      NODE_ENV: 'production',
+      PRISMA_DATABASE_URL: 'prisma+postgres://accelerate.prisma-data.net/?api_key=xyz',
+    });
+
+    expect(prismaAccelerateEnv.DATABASE_URL).toContain('accelerate.prisma-data.net');
   });
 
   it('fails clearly when no supported database environment variable is set', () => {

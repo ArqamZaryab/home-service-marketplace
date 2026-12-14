@@ -115,10 +115,23 @@ export async function httpRequest<T>(
   }
 
   if (!response.ok || payload?.success === false) {
+    const fallbackMessage = contentType.includes('text/html')
+      ? `API route returned HTML instead of JSON (HTTP ${response.status}). Check Vercel Root Directory and /api routing.`
+      : `Unable to complete the request (HTTP ${response.status}).`;
+
     throw new ApiClientError(
-      payload?.message || 'Unable to complete the request. Please try again.',
+      payload?.message || fallbackMessage,
       response.status,
       payload?.errors
+    );
+  }
+
+  if (!payload) {
+    throw new ApiClientError(
+      contentType.includes('text/html')
+        ? `API route returned HTML instead of JSON (HTTP ${response.status}). Check Vercel Root Directory and /api routing.`
+        : `API returned a non-JSON response (${contentType || 'unknown'}).`,
+      response.status
     );
   }
 

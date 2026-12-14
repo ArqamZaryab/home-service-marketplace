@@ -14,6 +14,38 @@ function getFirstHeaderValue(value: string | string[] | undefined): string | und
   return undefined;
 }
 
+function isTrustedRequestOrigin(
+  candidateOrigin: string,
+  allowedOrigins: Set<string>,
+  req: Request
+): boolean {
+  if (allowedOrigins.has(candidateOrigin)) {
+    return true;
+  }
+
+  if (process.env.VERCEL !== '1') {
+    return false;
+  }
+
+  const forwardedHost = getFirstHeaderValue(req.headers['x-forwarded-host'])
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  if (!forwardedHost) {
+    return false;
+  }
+
+  try {
+    const parsedOrigin = new URL(candidateOrigin);
+    return (
+      parsedOrigin.protocol === 'https:' &&
+      parsedOrigin.host.toLowerCase() === forwardedHost
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Enforces same-origin validation and a custom XMLHttpRequest header on state-changing API requests.
  */
@@ -27,7 +59,7 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
   const originHeader = getFirstHeaderValue(req.headers.origin)?.trim();
 
   if (originHeader) {
-    if (!allowedOrigins.has(originHeader)) {
+    if (!isTrustedRequestOrigin(originHeader, allowedOrigins, req)) {
       next(new ForbiddenError('Invalid request origin.'));
       return;
     }
@@ -36,7 +68,7 @@ export function csrfProtection(req: Request, _res: Response, next: NextFunction)
     if (refererHeader) {
       try {
         const refererOrigin = new URL(refererHeader).origin;
-        if (!allowedOrigins.has(refererOrigin)) {
+        if (!isTrustedRequestOrigin(refererOrigin, allowedOrigins, req)) {
           next(new ForbiddenError('Invalid request origin.'));
           return;
         }
