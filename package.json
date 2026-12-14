@@ -1,0 +1,26 @@
+{
+  "name": "home-service-marketplace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Home Service Marketplace monorepo (client + server)",
+  "scripts": {
+    "postinstall": "prisma generate --schema=server/prisma/schema.prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "@vercel/functions": "^3.12.1",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "prisma": "^6.6.0",
+    "resend": "^4.3.0",
+    "zod": "^3.24.2"
+  }
+}
