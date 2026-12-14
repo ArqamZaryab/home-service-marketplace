@@ -19,7 +19,15 @@
     {
       "source": "/api/(.*)",
       "destination": {
-        "service": "server"
+        "service": "server",
+        "path": "/api/$1"
+      }
+    },
+    {
+      "source": "/((?!api/|assets/|images/|.*\\.[^/]+$).*)",
+      "destination": {
+        "service": "client",
+        "path": "/index.html"
       }
     },
     {

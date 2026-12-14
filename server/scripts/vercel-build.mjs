@@ -81,13 +81,18 @@ if (migrationTarget) {
   console.log(
     `[vercel-build] Found PostgreSQL URL in ${migrationTarget.key}; syncing schema and seeding core data...`
   );
-  runCommand('npx prisma db push --skip-generate', {
-    DATABASE_URL: migrationTarget.value,
-  });
-  runCommand('npx tsx prisma/seed.ts', {
-    DATABASE_URL: migrationTarget.value,
-  });
-  console.log('[vercel-build] Schema push and database seed completed.');
+  try {
+    runCommand('npx prisma db push --skip-generate', {
+      DATABASE_URL: migrationTarget.value,
+    });
+    runCommand('npx tsx prisma/seed.ts', {
+      DATABASE_URL: migrationTarget.value,
+    });
+    console.log('[vercel-build] Schema push and database seed completed.');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[vercel-build] Schema push/seed failed (${migrationTarget.key}): ${message}`);
+  }
 } else {
   console.log(
     '[vercel-build] Skipping prisma db push and seed (no PostgreSQL connection string found at build time).'
