@@ -333,6 +333,16 @@ export function CustomCursor() {
         return;
       }
 
+      if (
+        event.target instanceof Element &&
+        event.target.closest('[data-cursor-suppress="true"]')
+      ) {
+        updateVisible(false);
+        trailEnergyRef.current = 0;
+        clearCanvas();
+        return;
+      }
+
       const wasHidden = !visibleRef.current;
       pointerPosRef.current = { x: event.clientX, y: event.clientY };
 

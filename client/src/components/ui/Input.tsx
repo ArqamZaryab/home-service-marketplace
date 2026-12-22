@@ -6,7 +6,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
   leftIcon?: ReactNode;
   surface?: 'light' | 'dark';
-  tone?: 'deep' | 'tonal';
+  tone?: 'deep' | 'tonal' | 'obsidian';
 }
 
 export function Input({
@@ -27,17 +27,27 @@ export function Input({
   const helperId = `${inputId}-helper`;
 
   const describedBy = error ? errorId : helperText ? helperId : undefined;
-  const surfaceBg = tone === 'tonal' ? 'bg-[#141414]' : 'bg-[#0C0C0C]';
+  const isObsidian = tone === 'obsidian';
+  const surfaceBg = isObsidian
+    ? 'bg-[#121413]'
+    : tone === 'tonal'
+      ? 'bg-[#141414]'
+      : 'bg-[#0C0C0C]';
 
   const stateClasses = error
     ? `border-[#EF4444]/80 ${surfaceBg} focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20`
-    : `border-[#434343]/70 ${surfaceBg} hover:border-white/35 focus:border-[#FFFFFF] focus:ring-2 focus:ring-white/20`;
+    : isObsidian
+      ? `border-white/10 ${surfaceBg} hover:border-white/25 focus:border-[#E8EE26] focus:ring-2 focus:ring-[#E8EE26]/25`
+      : `border-[#434343]/70 ${surfaceBg} hover:border-white/35 focus:border-[#FFFFFF] focus:ring-2 focus:ring-white/20`;
+
+  const inputAutofillClass = isObsidian ? 'obsidian-field-input' : 'dark-field-input';
+  const labelColorClass = isObsidian ? 'text-[#D6D2CA]' : 'text-[#D8D8D8]';
 
   return (
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={inputId}
-        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
+        className={`font-mono text-xs font-medium uppercase tracking-[-0.04em] ${labelColorClass}`}
       >
         {label}
         {required && (
@@ -60,7 +70,7 @@ export function Input({
           required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={`dark-field-input min-h-[44px] w-full rounded-[7px] border px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#737373] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#141414] disabled:text-[#737373] ${
+          className={`${inputAutofillClass} min-h-[44px] w-full rounded-[7px] border px-3.5 py-2 text-sm text-[#FFFFFF] placeholder:text-[#737373] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#141414] disabled:text-[#737373] ${
             leftIcon ? 'pl-10' : ''
           } ${stateClasses} ${className}`.trim()}
           {...props}

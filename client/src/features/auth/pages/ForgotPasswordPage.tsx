@@ -61,7 +61,7 @@ export function ForgotPasswordPage() {
           Remembered your password?{' '}
           <Link
             to="/login"
-            className="font-semibold text-[#FFFFFF] underline underline-offset-4 transition-colors hover:text-[#D8D8D8]"
+            className="font-semibold text-[#E8EE26] underline underline-offset-4 transition-colors hover:text-[#F4F1EA]"
           >
             Back to Sign In
           </Link>
@@ -83,6 +83,7 @@ export function ForgotPasswordPage() {
 
         <Input
           surface="dark"
+          tone="obsidian"
           label="Email Address"
           type="email"
           name="email"
@@ -95,7 +96,7 @@ export function ForgotPasswordPage() {
           disabled={isSubmitting}
         />
 
-        <Button type="submit" variant="primary" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="volt" className="w-full" isLoading={isSubmitting}>
           Send Reset Link
         </Button>
       </form>

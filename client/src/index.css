@@ -144,6 +144,15 @@
   caret-color: #ffffff;
 }
 
+.obsidian-field-input:-webkit-autofill,
+.obsidian-field-input:-webkit-autofill:hover,
+.obsidian-field-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f4f1ea;
+  -webkit-box-shadow: 0 0 0px 1000px #121413 inset;
+  transition: background-color 9999s ease-in-out 0s;
+  caret-color: #e8ee26;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .surface-tonal,
   .surface-tonal-interactive:hover,

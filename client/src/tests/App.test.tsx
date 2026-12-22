@@ -46,9 +46,10 @@ describe('Authentication-First Entry Experience', () => {
     expect(screen.queryByText(/service categories/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/customer dashboard/i)).not.toBeInTheDocument();
 
-    // Spatial full-viewport auth stage and surrounding monochrome trade frames render
+    // Split-screen editorial auth stage and dual-layer craftsman reveal render
     expect(screen.getByTestId('auth-stage-card')).toBeInTheDocument();
-    expect(screen.getByTestId('spatial-photo-frames')).toBeInTheDocument();
+    expect(screen.getByTestId('craftsman-reveal')).toBeInTheDocument();
+    expect(screen.getByText(/Craftsmanship\./i)).toBeInTheDocument();
     expect(screen.getByText(/06 TRADES/i)).toBeInTheDocument();
   });
 

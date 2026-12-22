@@ -131,7 +131,7 @@ export function LoginPage() {
           <Link
             to="/register"
             state={locationState ?? undefined}
-            className="font-semibold text-[#FFFFFF] underline underline-offset-4 transition-colors hover:text-[#D8D8D8]"
+            className="font-semibold text-[#E8EE26] underline underline-offset-4 transition-colors hover:text-[#F4F1EA]"
           >
             Create an account
           </Link>
@@ -153,6 +153,7 @@ export function LoginPage() {
 
         <Input
           surface="dark"
+          tone="obsidian"
           label="Email Address"
           type="email"
           name="email"
@@ -167,6 +168,7 @@ export function LoginPage() {
 
         <Input
           surface="dark"
+          tone="obsidian"
           label="Password"
           type="password"
           name="password"
@@ -182,13 +184,13 @@ export function LoginPage() {
         <div className="flex justify-end">
           <Link
             to="/forgot-password"
-            className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[-0.04em] text-[#D8D8D8] underline-offset-4 transition-colors hover:text-[#FFFFFF] hover:underline sm:min-h-0"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[-0.04em] text-[#D6D2CA]/80 underline-offset-4 transition-colors hover:text-[#E8EE26] hover:underline sm:min-h-0"
           >
             Forgot Password?
           </Link>
         </div>
 
-        <Button type="submit" variant="primary" className="w-full" isLoading={isSubmitting}>
+        <Button type="submit" variant="volt" className="w-full" isLoading={isSubmitting}>
           Sign In
         </Button>
       </form>

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Spinner } from './Spinner';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'brass';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'brass' | 'volt';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,6 +16,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'bg-[#FFFFFF] text-[#000000] hover:bg-[#E5E5E5] focus-visible:outline-[#FFFFFF] disabled:bg-[#434343] disabled:text-[#A3A3A3]',
   brass:
     'bg-[#FFFFFF] text-[#000000] hover:bg-[#E5E5E5] focus-visible:outline-[#FFFFFF] disabled:bg-[#434343] disabled:text-[#A3A3A3]',
+  volt:
+    'bg-[#E8EE26] text-[#121413] font-mono font-bold uppercase tracking-[0.06em] hover:bg-[#DCE31E] focus-visible:outline-[#E8EE26] disabled:bg-[#222B2E] disabled:text-[#8E989A]',
   secondary:
     'border border-white/15 bg-[#141414] text-[#FFFFFF] hover:border-white/35 hover:bg-[#1A1A1A] focus-visible:outline-[#FFFFFF] disabled:border-[#434343]/50 disabled:bg-[#0C0C0C] disabled:text-[#737373]',
   danger:

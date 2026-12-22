@@ -399,12 +399,12 @@ describe('Shared UI Primitives (M0)', () => {
     expect(screen.getByText('Route Transition Ready')).toBeInTheDocument();
   });
 
-  it('getCategoryMedia, EditorialImage, and spatial AuthLayout render all 6 floating trade frames cleanly', () => {
+  it('getCategoryMedia, EditorialImage, and split-screen AuthLayout with CraftsmanReveal render desktop lens and touch fallback cleanly', () => {
     const plumbing = getCategoryMedia('plumbing');
     expect(plumbing.imageSrc).toBe('/images/trade-plumbing.jpg');
     expect(getCategoryMedia('unknown-craft').imageSrc).toBe('/images/hero-craft.jpg');
 
-    render(
+    const { unmount } = render(
       <MemoryRouter>
         <AuthLayout title="Welcome back" subtitle="Sign in to book specialists.">
           <div>Form Slot</div>
@@ -414,21 +414,44 @@ describe('Shared UI Primitives (M0)', () => {
     );
 
     expect(screen.getByTestId('auth-stage-card')).toBeInTheDocument();
-    expect(screen.getByTestId('spatial-photo-frames')).toBeInTheDocument();
-    const figures = screen.getByTestId('spatial-photo-frames').querySelectorAll('figure');
-    expect(figures).toHaveLength(6);
-    expect(
-      screen.getByTestId('spatial-photo-frames').querySelectorAll('[data-depth-layer="background"]')
-    ).toHaveLength(2);
-    for (const label of [
-      '01 / PLUMBING',
-      '02 / ELECTRICAL',
-      '03 / CARPENTRY',
-      '04 / PAINTING',
-      '05 / CLEANING',
-      '06 / REPAIRS',
-    ]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
+    const revealStage = screen.getByTestId('craftsman-reveal');
+    expect(revealStage).toBeInTheDocument();
+    expect(revealStage.querySelector('img[src="/images/craftsman-statue.png"]')).toBeInTheDocument();
+    expect(revealStage.querySelector('img[src="/images/craftsman-real.png"]')).toBeInTheDocument();
+    expect(screen.getByTestId('craftsman-reveal-lens')).toBeInTheDocument();
+    expect(screen.getByText('[ LIVE PRO ]')).toBeInTheDocument();
+    expect(screen.getByText(/Craftsmanship\./i)).toBeInTheDocument();
+    unmount();
+
+    // Coarse / touch fallback replaces hover lens with STATUE / LIVE toggle pill
+    const originalMatchMedia = window.matchMedia;
+    try {
+      window.matchMedia = (query: string) => ({
+        matches: query === '(pointer: coarse)',
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      });
+
+      render(
+        <MemoryRouter>
+          <AuthLayout title="Welcome back" subtitle="Sign in to book specialists.">
+            <div>Form Slot</div>
+          </AuthLayout>
+        </MemoryRouter>
+      );
+
+      expect(screen.queryByTestId('craftsman-reveal-lens')).not.toBeInTheDocument();
+      const touchToggle = screen.getByTestId('craftsman-touch-toggle');
+      expect(touchToggle).toHaveAttribute('aria-pressed', 'false');
+      fireEvent.click(touchToggle);
+      expect(touchToggle).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      window.matchMedia = originalMatchMedia;
     }
   });
 });

@@ -32,7 +32,7 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
     <fieldset className="flex flex-col gap-2" disabled={disabled}>
       <legend
         id="account-type-legend"
-        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D8D8D8]"
+        className="font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#D6D2CA]"
       >
         Account Type <span className="text-[#EF4444]" aria-hidden="true">*</span>
       </legend>
@@ -47,10 +47,10 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
           return (
             <label
               key={option.value}
-              className={`relative flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[7px] border p-3.5 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus-within:ring-2 focus-within:ring-white focus-within:ring-offset-2 focus-within:ring-offset-[#141414] ${
+              className={`relative flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[7px] border p-3.5 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] focus-within:ring-2 focus-within:ring-[#E8EE26] focus-within:ring-offset-2 focus-within:ring-offset-[#181B1A] ${
                 selected
-                  ? 'border-white/65 bg-[#1A1A1A]'
-                  : 'border-[#434343]/60 bg-[#0C0C0C] hover:border-white/30 hover:bg-[#141414]'
+                  ? 'border-[#E8EE26]/80 bg-[#222B2E]/65'
+                  : 'border-white/10 bg-[#121413] hover:border-white/25 hover:bg-[#1A1F1E]'
               } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`.trim()}
             >
               <input
@@ -65,17 +65,17 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
                 aria-hidden="true"
                 className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border transition-colors duration-300 ${
                   selected
-                    ? 'border-white bg-[#FFFFFF] text-[#000000]'
-                    : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8]'
+                    ? 'border-[#E8EE26] bg-[#E8EE26] text-[#121413]'
+                    : 'border-white/10 bg-[#181B1A] text-[#D6D2CA]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1 pr-5">
-                <span className="block font-display text-sm font-semibold tracking-[-0.02em] text-[#FFFFFF]">
+                <span className="block font-display text-sm font-semibold tracking-[-0.02em] text-[#F4F1EA]">
                   {option.title}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-[#9A9A9A]">
+                <span className="mt-0.5 block text-xs leading-relaxed text-[#D6D2CA]/70">
                   {option.description}
                 </span>
               </div>
@@ -83,8 +83,8 @@ export function RoleSelector({ value, onChange, disabled = false }: RoleSelector
                 aria-hidden="true"
                 className={`absolute right-3 top-3 inline-flex h-4 w-4 items-center justify-center rounded-full border transition-colors duration-300 ${
                   selected
-                    ? 'border-white bg-[#FFFFFF] text-[#000000]'
-                    : 'border-[#434343] bg-transparent text-transparent'
+                    ? 'border-[#E8EE26] bg-[#E8EE26] text-[#121413]'
+                    : 'border-white/20 bg-transparent text-transparent'
                 }`}
               >
                 <Check className="h-2.5 w-2.5" />
