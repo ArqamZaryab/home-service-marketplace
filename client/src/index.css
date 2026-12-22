@@ -21,16 +21,20 @@
 }
 
 @layer base {
-  html {
+  html,
+  body,
+  #root {
     background-color: var(--color-canvas);
     color: var(--color-silver);
+    min-height: 100%;
+  }
+
+  html {
     color-scheme: dark;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-canvas);
-    color: var(--color-silver);
     @apply antialiased;
   }
 

@@ -255,31 +255,31 @@ function CustomerDashboardHome() {
             ))}
           </nav>
 
-          {/* Warm Stone Active-Requests Status Strip */}
+          {/* Unified Dark Obsidian Active-Requests Status Strip */}
           <div
             aria-label="Active Request Lifecycle"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#121413]/12 bg-[#F4EFE6] px-4 py-3 text-[#121413] sm:px-5"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-[#161918] px-4 py-3 text-[#F4EFE6] sm:px-5"
           >
             <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] sm:text-[11px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121413] px-2.5 py-1 text-[#E8EE26]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E8EE26]/45 bg-[#121413] px-2.5 py-1 text-[#E8EE26]">
                 01 REQUESTED ({pendingCount})
               </span>
-              <span aria-hidden="true" className="text-[#121413]/40">
+              <span aria-hidden="true" className="text-[#8F8D86]">
                 &rarr;
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#121413]/20 px-2.5 py-1 text-[#121413]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#121413] px-2.5 py-1 text-[#D6D2CA]">
                 02 ACCEPTED ({acceptedCount})
               </span>
-              <span aria-hidden="true" className="text-[#121413]/40">
+              <span aria-hidden="true" className="text-[#8F8D86]">
                 &rarr;
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#121413]/20 px-2.5 py-1 text-[#121413]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#121413] px-2.5 py-1 text-[#D6D2CA]">
                 03 COMPLETED ({completedCount})
               </span>
             </div>
             <Link
               to="/requests"
-              className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#121413] underline underline-offset-4 hover:opacity-75"
+              className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#E8EE26] underline underline-offset-4 hover:text-[#F4EFE6]"
             >
               <span>Track Live</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />

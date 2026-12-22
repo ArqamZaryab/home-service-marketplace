@@ -299,36 +299,36 @@ export function EditorialLandingSections() {
       </section>
 
       {/* ===================================================================== */}
-      {/* B) 3-PHASE SCROLL NARRATIVE (WARM STONE #F4EFE6)                      */}
+      {/* B) 3-PHASE SCROLL NARRATIVE (UNIFIED OBSIDIAN / CHARCOAL #161918)     */}
       {/* ===================================================================== */}
       <section
         aria-labelledby="landing-narrative-heading"
         data-testid="landing-phase-narrative"
-        className="w-full border-b border-[#121413]/12 bg-[#F4EFE6] py-20 text-[#121413] sm:py-28 lg:py-32"
+        className="w-full border-b border-white/[0.08] bg-[#161918] py-20 text-[#D6D2CA] sm:py-28 lg:py-32"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
             {/* Sticky Left Index */}
             <div className="space-y-8 lg:sticky lg:top-24 lg:col-span-5">
               <div className="space-y-4">
-                <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#121413]/70">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#121413]" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E8EE26]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
                   <span>DISPATCH ARCHITECTURE</span>
                 </p>
                 <div id="landing-narrative-heading">
                   <MaskedEditorialLines
                     lines={['Built for every', 'stage of the job.']}
-                    className="font-display text-4xl font-medium leading-[0.98] tracking-[-0.03em] text-[#121413] sm:text-5xl"
+                    className="font-display text-4xl font-medium leading-[0.98] tracking-[-0.03em] text-[#F4EFE6] sm:text-5xl"
                   />
                 </div>
-                <p className="max-w-md text-sm leading-relaxed text-[#121413]/70 sm:text-base">
+                <p className="max-w-md text-sm leading-relaxed text-[#B8B5AD] sm:text-base">
                   A disciplined three-phase workflow engineered so homeowners and verified trades
                   stay aligned from first request to signed completion.
                 </p>
               </div>
 
               {/* Interactive Phase Stepper Index */}
-              <div className="border-t border-[#121413]/12" role="tablist" aria-label="Service phases">
+              <div className="border-t border-white/[0.08]" role="tablist" aria-label="Service phases">
                 {NARRATIVE_PHASES.map((phase, idx) => {
                   const isActive = activePhaseIndex === idx;
                   return (
@@ -344,8 +344,8 @@ export function EditorialLandingSections() {
                           block: 'center',
                         });
                       }}
-                      className={`group flex min-h-[52px] w-full items-center justify-between gap-3 border-b border-[#121413]/12 py-3.5 text-left transition-colors ${
-                        isActive ? 'text-[#121413]' : 'text-[#121413]/45 hover:text-[#121413]/80'
+                      className={`group flex min-h-[52px] w-full items-center justify-between gap-3 border-b border-white/[0.08] py-3.5 text-left transition-colors ${
+                        isActive ? 'text-[#F4EFE6]' : 'text-[#8F8D86] hover:text-[#D6D2CA]'
                       }`}
                     >
                       <span className="flex items-center gap-3">
@@ -353,18 +353,26 @@ export function EditorialLandingSections() {
                           aria-hidden="true"
                           className={`inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
                             isActive
-                              ? 'border-[#121413] bg-[#E8EE26]'
-                              : 'border-[#121413]/25 bg-transparent'
+                              ? 'border-[#E8EE26] bg-[#E8EE26]'
+                              : 'border-white/25 bg-transparent'
                           }`}
                         />
-                        <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
+                        <span
+                          className={`font-mono text-[11px] uppercase tracking-[0.06em] ${
+                            isActive ? 'text-[#E8EE26]' : 'text-[#8F8D86]'
+                          }`}
+                        >
                           {phase.index}
                         </span>
                         <span className="font-display text-base font-medium tracking-[-0.02em]">
                           {phase.title}
                         </span>
                       </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.04em]">
+                      <span
+                        className={`font-mono text-[10px] uppercase tracking-[0.04em] ${
+                          isActive ? 'text-[#E8EE26]' : 'text-[#8F8D86]'
+                        }`}
+                      >
                         {isActive ? 'ACTIVE' : `0${idx + 1}`}
                       </span>
                     </button>
@@ -374,7 +382,7 @@ export function EditorialLandingSections() {
             </div>
 
             {/* Right Narrative Chapters */}
-            <div className="divide-y divide-[#121413]/12 border-y border-[#121413]/12 lg:col-span-7">
+            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-7">
               {NARRATIVE_PHASES.map((phase, idx) => {
                 const isActive = activePhaseIndex === idx;
                 return (
@@ -385,30 +393,37 @@ export function EditorialLandingSections() {
                     }}
                     data-phase-index={idx}
                     onMouseEnter={() => setActivePhaseIndex(idx)}
-                    className={`relative py-10 transition-colors duration-300 sm:py-12 ${
+                    className={`relative py-10 transition-opacity duration-300 sm:py-12 ${
                       isActive ? 'opacity-100' : 'opacity-75 hover:opacity-100'
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 top-0 h-px transition-all duration-300 ${
+                        isActive ? 'w-28 bg-[#E8EE26]' : 'w-0 bg-transparent'
+                      }`}
+                    />
+
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#121413]/70">
+                      <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#8F8D86]">
                         <span
                           aria-hidden="true"
                           className={`h-2 w-2 rounded-full transition-colors ${
-                            isActive ? 'bg-[#E8EE26] ring-1 ring-[#121413]' : 'bg-[#121413]/25'
+                            isActive ? 'bg-[#E8EE26]' : 'bg-white/25'
                           }`}
                         />
-                        <span>{phase.monoCode}</span>
+                        <span className={isActive ? 'text-[#E8EE26]' : ''}>{phase.monoCode}</span>
                       </span>
-                      <span className="font-mono text-xs text-[#121413]/55">{phase.index}</span>
+                      <span className="font-mono text-xs text-[#8F8D86]">{phase.index}</span>
                     </div>
 
-                    <h3 className="mt-4 font-display text-3xl font-medium leading-[1.0] tracking-[-0.03em] text-[#121413] sm:text-4xl">
+                    <h3 className="mt-4 font-display text-3xl font-medium leading-[1.0] tracking-[-0.03em] text-[#F4EFE6] sm:text-4xl">
                       {phase.title}
                     </h3>
-                    <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.06em] text-[#121413]/65">
+                    <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.06em] text-[#8F8D86]">
                       {phase.subtitle}
                     </p>
-                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#121413]/80 sm:text-base">
+                    <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#D6D2CA] sm:text-base">
                       {phase.description}
                     </p>
 
@@ -418,8 +433,8 @@ export function EditorialLandingSections() {
                           key={item}
                           className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.03em] transition-colors ${
                             isActive
-                              ? 'border-[#121413] bg-[#121413] text-[#F4EFE6]'
-                              : 'border-[#121413]/15 bg-transparent text-[#121413]/75'
+                              ? 'border-[#E8EE26]/45 bg-[#121413] text-[#F4EFE6]'
+                              : 'border-white/10 bg-[#121413]/60 text-[#B8B5AD]'
                           }`}
                         >
                           {item}
@@ -651,24 +666,24 @@ export function EditorialLandingSections() {
       </section>
 
       {/* ===================================================================== */}
-      {/* D) SINGLE-CARD EDITORIAL PROOF SLIDER (WARM STONE #F4EFE6)            */}
+      {/* D) SINGLE-CARD EDITORIAL PROOF SLIDER (UNIFIED DARK CARD #171A19)     */}
       {/* ===================================================================== */}
       <section
         aria-labelledby="landing-proof-heading"
         data-testid="landing-proof-slider"
-        className="w-full border-b border-[#121413]/12 bg-[#F4EFE6] py-20 text-[#121413] sm:py-28 lg:py-32"
+        className="w-full border-b border-white/[0.08] bg-[#121413] py-20 text-[#D6D2CA] sm:py-28 lg:py-32"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Header Row with Martian Mono Counter & Prev/Next Arrows */}
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#121413]/12 pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#121413]/70">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#121413]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#E8EE26]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
                 <span>VERIFIED HOMEOWNER PROOF</span>
               </p>
               <h2
                 id="landing-proof-heading"
-                className="font-display text-3xl font-medium leading-[1.0] tracking-[-0.03em] text-[#121413] sm:text-4xl"
+                className="font-display text-3xl font-medium leading-[1.0] tracking-[-0.03em] text-[#F4EFE6] sm:text-4xl"
               >
                 Measured on completed work.
               </h2>
@@ -677,7 +692,7 @@ export function EditorialLandingSections() {
             <div className="flex items-center gap-3">
               <span
                 data-testid="proof-slider-counter"
-                className="font-mono text-xs font-medium tracking-[0.08em] text-[#121413]"
+                className="font-mono text-xs font-medium tracking-[0.08em] text-[#F4EFE6]"
               >
                 {formattedProofCounter}
               </span>
@@ -686,7 +701,7 @@ export function EditorialLandingSections() {
                   type="button"
                   onClick={() => handleStepProof(-1)}
                   aria-label="Previous homeowner quote"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#121413]/20 bg-transparent text-[#121413] transition-colors hover:border-[#121413] hover:bg-[#121413] hover:text-[#F4EFE6]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-[#171A19] text-[#F4EFE6] transition-colors hover:border-[#E8EE26] hover:text-[#E8EE26]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -694,7 +709,7 @@ export function EditorialLandingSections() {
                   type="button"
                   onClick={() => handleStepProof(1)}
                   aria-label="Next homeowner quote"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#121413]/20 bg-transparent text-[#121413] transition-colors hover:border-[#121413] hover:bg-[#121413] hover:text-[#F4EFE6]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-[#171A19] text-[#F4EFE6] transition-colors hover:border-[#E8EE26] hover:text-[#E8EE26]"
                 >
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -702,55 +717,57 @@ export function EditorialLandingSections() {
             </div>
           </div>
 
-          {/* Single Oversized Editorial Proof Card */}
+          {/* Single Oversized Dark Editorial Proof Card */}
           <div className="pt-10 sm:pt-12">
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={activeProof.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: EDITORIAL_EASE }}
-                className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12"
-              >
-                <div className="space-y-6 lg:col-span-8">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#121413]/20 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#121413]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#121413]" aria-hidden="true" />
-                    <span>{activeProof.tradeCode} // COMPLETED JOB</span>
-                  </span>
+            <div className="rounded-[12px] border border-white/10 bg-[#171A19] p-6 sm:p-10">
+              <AnimatePresence mode="wait">
+                <motion.article
+                  key={activeProof.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.4, ease: EDITORIAL_EASE }}
+                  className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12"
+                >
+                  <div className="space-y-6 lg:col-span-8">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EE26]/35 bg-[#121413] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#E8EE26]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
+                      <span>{activeProof.tradeCode} // COMPLETED JOB</span>
+                    </span>
 
-                  <blockquote className="font-display text-2xl font-medium leading-[1.15] tracking-[-0.03em] text-[#121413] sm:text-3xl lg:text-[2.35rem] lg:leading-[1.12]">
-                    &ldquo;{activeProof.quote}&rdquo;
-                  </blockquote>
+                    <blockquote className="font-display text-2xl font-medium leading-[1.15] tracking-[-0.03em] text-[#F4EFE6] sm:text-3xl lg:text-[2.25rem] lg:leading-[1.14]">
+                      &ldquo;{activeProof.quote}&rdquo;
+                    </blockquote>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.06em] text-[#121413]/75">
-                    <span className="font-semibold text-[#121413]">{activeProof.author}</span>
-                    <span aria-hidden="true">/</span>
-                    <span>{activeProof.location}</span>
+                    <div className="flex flex-wrap items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.06em] text-[#8F8D86]">
+                      <span className="font-semibold text-[#F4EFE6]">{activeProof.author}</span>
+                      <span aria-hidden="true">/</span>
+                      <span>{activeProof.location}</span>
+                    </div>
                   </div>
-                </div>
 
-                {/* 2 Bold Metric Callouts */}
-                <div className="grid grid-cols-2 divide-x divide-[#121413]/12 border-t border-[#121413]/12 pt-6 lg:col-span-4 lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-                  <div className="pr-4 lg:pb-8 lg:pr-0">
-                    <p className="font-display text-5xl font-medium leading-[0.95] tracking-[-0.04em] tabular-nums text-[#121413] sm:text-6xl">
-                      {activeProof.metricOneValue}
-                    </p>
-                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#121413]/65">
-                      {activeProof.metricOneLabel}
-                    </p>
+                  {/* 2 Bold Metric Callouts */}
+                  <div className="grid grid-cols-2 divide-x divide-white/[0.08] border-t border-white/[0.08] pt-6 lg:col-span-4 lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+                    <div className="pr-4 lg:pb-8 lg:pr-0">
+                      <p className="font-display text-5xl font-medium leading-[0.95] tracking-[-0.04em] tabular-nums text-[#F4EFE6] sm:text-6xl">
+                        {activeProof.metricOneValue}
+                      </p>
+                      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#8F8D86]">
+                        {activeProof.metricOneLabel}
+                      </p>
+                    </div>
+                    <div className="pl-4 lg:pl-0 lg:pt-8">
+                      <p className="font-display text-5xl font-medium leading-[0.95] tracking-[-0.04em] tabular-nums text-[#F4EFE6] sm:text-6xl">
+                        {activeProof.metricTwoValue}
+                      </p>
+                      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#8F8D86]">
+                        {activeProof.metricTwoLabel}
+                      </p>
+                    </div>
                   </div>
-                  <div className="pl-4 lg:pl-0 lg:pt-8">
-                    <p className="font-display text-5xl font-medium leading-[0.95] tracking-[-0.04em] tabular-nums text-[#121413] sm:text-6xl">
-                      {activeProof.metricTwoValue}
-                    </p>
-                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[#121413]/65">
-                      {activeProof.metricTwoLabel}
-                    </p>
-                  </div>
-                </div>
-              </motion.article>
-            </AnimatePresence>
+                </motion.article>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </section>
@@ -761,7 +778,7 @@ export function EditorialLandingSections() {
       <section
         aria-labelledby="landing-pillars-heading"
         data-testid="landing-pillars-footer"
-        className="w-full bg-[#121413] pt-20 text-[#F4EFE6] sm:pt-28"
+        className="w-full bg-[#151817] pt-20 text-[#F4EFE6] sm:pt-28"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Numbered Pillars Header */}
@@ -779,23 +796,23 @@ export function EditorialLandingSections() {
           </div>
 
           {/* 3 Numbered Pillars */}
-          <div className="grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-white/[0.08] border-y border-white/[0.08] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
             {EDITORIAL_PILLARS.map((pillar) => (
               <div key={pillar.code} className="space-y-5 py-8 lg:px-8 lg:first:pl-0 lg:last:pr-0">
                 <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.08em]">
                   <span className="text-[#E8EE26]">{pillar.index}</span>
-                  <span className="text-[#D6D2CA]/45">{pillar.code}</span>
+                  <span className="text-[#8F8D86]">{pillar.code}</span>
                 </div>
                 <h3 className="font-display text-2xl font-medium tracking-[-0.03em] text-[#F4EFE6]">
                   {pillar.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-[#D6D2CA]/80">{pillar.description}</p>
+                <p className="text-sm leading-relaxed text-[#B8B5AD]">{pillar.description}</p>
               </div>
             ))}
           </div>
 
           {/* Embossed Closing Band + Trust Medallions + Primary Signal Volt CTA */}
-          <div className="my-16 rounded-[12px] border border-white/10 bg-[#181B1A]/75 px-6 py-12 sm:my-20 sm:px-10 sm:py-16">
+          <div className="my-16 rounded-[12px] border border-white/10 bg-[#181C1B] px-6 py-12 sm:my-20 sm:px-10 sm:py-16">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-7">
                 <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#E8EE26]">
@@ -806,7 +823,7 @@ export function EditorialLandingSections() {
                   lines={['Ready when your home', 'needs a master.']}
                   className="font-display text-4xl font-medium leading-[0.96] tracking-[-0.03em] text-[#F4EFE6] sm:text-5xl"
                 />
-                <p className="max-w-lg text-sm leading-relaxed text-[#D6D2CA]/80 sm:text-base">
+                <p className="max-w-lg text-sm leading-relaxed text-[#B8B5AD] sm:text-base">
                   Sign in or register your homeowner or specialist account above to browse live
                   availability and send direct service requests.
                 </p>
@@ -814,7 +831,7 @@ export function EditorialLandingSections() {
                   <button
                     type="button"
                     onClick={scrollToAuthPanel}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#E8EE26] px-7 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#121413] transition-all duration-200 hover:bg-[#DCE31E] active:scale-[0.98]"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full bg-[#E8EE26] px-7 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#121413] transition-all duration-200 hover:bg-[#DCE31E] active:scale-[0.97]"
                   >
                     <span>Book a Specialist</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -822,18 +839,18 @@ export function EditorialLandingSections() {
                 </div>
               </div>
 
-              {/* Subtle Circular Trust Medallions */}
+              {/* Subtle Metallic Hairline Circular Trust Medallions */}
               <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:col-span-5">
                 {TRUST_MEDALLIONS.map((medallion) => (
                   <div
                     key={medallion.label}
-                    className="flex aspect-square flex-col items-center justify-center rounded-full border border-white/15 bg-[#121413] p-3 text-center"
+                    className="flex aspect-square flex-col items-center justify-center rounded-full border border-white/15 bg-white/[0.02] p-3 text-center text-[#D6D2CA]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
                     <span className="mt-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] text-[#F4EFE6] sm:text-[10px]">
                       {medallion.label}
                     </span>
-                    <span className="mt-1 hidden font-mono text-[8px] uppercase tracking-[0.04em] text-[#D6D2CA]/55 sm:block">
+                    <span className="mt-1 hidden font-mono text-[8px] uppercase tracking-[0.04em] text-[#8F8D86] sm:block">
                       {medallion.sub}
                     </span>
                   </div>
@@ -843,9 +860,9 @@ export function EditorialLandingSections() {
           </div>
 
           {/* Clean Minimal Embossed Footer */}
-          <footer className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-8 text-center sm:flex-row sm:text-left">
+          <footer className="flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] py-8 text-center sm:flex-row sm:text-left">
             <div className="inline-flex items-center gap-2.5 text-[#F4EFE6]">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[#E8EE26]/40 bg-[#181B1A] text-[#E8EE26]">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-[#E8EE26]/40 bg-[#121413] text-[#E8EE26]">
                 <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span className="font-display text-sm font-medium tracking-[-0.03em]">
@@ -853,7 +870,7 @@ export function EditorialLandingSections() {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#D6D2CA]/55">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#8F8D86]">
               <span>TRD-01 — TRD-07</span>
               <span aria-hidden="true">&bull;</span>
               <span>VERIFIED LOCAL PROS</span>
