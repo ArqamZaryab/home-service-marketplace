@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   MapPin,
+  Pencil,
   Phone,
   ShieldCheck,
   Wrench,
@@ -21,9 +22,12 @@ import {
   StarRating,
   StatusBadge,
 } from '../../../components/ui';
+import { getTradeMedia, handleImageError } from '../../../config/tradeMedia';
+import { useAuth } from '../../../context/AuthContext';
 import { EditorialPage } from '../../../lib/motion';
 import { fetchProviderById } from '../../../services/providers.api';
 import type { AvailabilityStatus, PublicProvider } from '../../../types/provider.types';
+import { TradePortfolioGallery } from '../components/TradePortfolioGallery';
 
 export interface ProviderDetailPageProps {
   renderRequestSection?: (provider: PublicProvider) => ReactNode;
@@ -60,6 +64,7 @@ export function ProviderDetailPage({
   renderReviewsSection,
 }: ProviderDetailPageProps) {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [provider, setProvider] = useState<PublicProvider | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -102,13 +107,15 @@ export function ProviderDetailPage({
   }, [id]);
 
   const serviceTags = provider ? parseServicesOffered(provider.servicesOffered) : [];
+  const trade = provider ? getTradeMedia(provider.category) : null;
+  const isOwnProfile = Boolean(provider && user && user.id === provider.userId);
 
   return (
     <PageContainer className="py-8 sm:py-10">
       <EditorialPage className="mx-auto max-w-6xl space-y-6">
         <Link
           to="/providers"
-          className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#D8D8D8] underline-offset-4 transition-colors hover:text-[#FFFFFF] hover:underline sm:min-h-0"
+          className="inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#D6D2CA] underline-offset-4 transition-colors hover:text-[#E8EE26] hover:underline sm:min-h-0"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Providers
@@ -147,66 +154,118 @@ export function ProviderDetailPage({
           </Alert>
         )}
 
-        {!isLoading && provider && (
+        {!isLoading && provider && trade && (
           <>
-            {/* Profile Hero Summary */}
-            <Card className="space-y-5 p-6 sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex min-w-0 items-start gap-4">
-                  <Avatar name={provider.name} size="lg" />
-                  <div className="min-w-0 space-y-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
-                      <CategoryIcon
-                        category={provider.category.slug || provider.category.name}
-                        withContainer={false}
-                        size="sm"
-                        className="text-[#FFFFFF]"
-                      />
-                      <span>{provider.category.name}</span>
+            {/* Profile Hero Summary with Trade-Specific Cover Strip */}
+            <Card
+              data-testid={isOwnProfile ? 'provider-detail-own' : 'provider-detail-hero'}
+              className={`overflow-hidden p-0 ${
+                isOwnProfile ? 'border-[#E8EE26]/50' : ''
+              }`}
+            >
+              <div className="relative h-44 w-full overflow-hidden border-b border-white/10 bg-[#181B1A] sm:h-56">
+                <img
+                  src={trade.cover}
+                  alt={trade.coverAlt}
+                  loading="eager"
+                  onError={handleImageError}
+                  className="h-full w-full object-cover object-[50%_20%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#181B1A] via-[#121413]/45 to-transparent"
+                />
+                <div className="absolute left-5 right-5 top-4 flex flex-wrap items-center justify-between gap-2 sm:left-8 sm:right-8">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[#E8EE26]/45 bg-[#121413]/85 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.04em] text-[#E8EE26] backdrop-blur-md">
+                      {trade.tradeCode}
                     </span>
-                    <h1 className="font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#FFFFFF] sm:text-4xl">
-                      {provider.name}
-                    </h1>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <StarRating
-                        rating={provider.averageRating}
-                        reviewCount={provider.reviewCount}
-                        className="tabular-nums"
-                      />
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[-0.04em] text-[#D8D8D8]">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9A9A9A]" aria-hidden="true" />
-                        <span>{provider.serviceArea}</span>
+                    {isOwnProfile && (
+                      <span
+                        data-testid="provider-detail-you-pill"
+                        className="rounded-full bg-[#E8EE26] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-[#121413]"
+                      >
+                        YOU
                       </span>
-                    </div>
+                    )}
                   </div>
+                  <StatusBadge
+                    status={provider.availabilityStatus}
+                    className="bg-[#121413]/85 backdrop-blur-md"
+                  />
                 </div>
-
-                <StatusBadge status={provider.availabilityStatus} />
               </div>
 
-              {provider.availabilityNote && (
-                <div className="flex items-start gap-2.5 rounded-[7px] border border-[#434343]/70 bg-[#0C0C0C] px-4 py-3 text-sm text-[#D8D8D8]">
-                  <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#FFFFFF]" aria-hidden="true" />
-                  <span>
-                    <strong className="text-[#FFFFFF]">Schedule Note:</strong> {provider.availabilityNote}
-                  </span>
+              <div className="space-y-5 p-6 sm:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex min-w-0 items-start gap-4">
+                    <Avatar name={provider.name} size="lg" activeRing={isOwnProfile} />
+                    <div className="min-w-0 space-y-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[-0.04em] text-[#A8A39A]">
+                        <CategoryIcon
+                          category={provider.category.slug || provider.category.name}
+                          withContainer={false}
+                          size="sm"
+                          className="text-[#E8EE26]"
+                        />
+                        <span>{provider.category.name}</span>
+                      </span>
+                      <h1 className="font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#F4EFE6] sm:text-4xl">
+                        {provider.name}
+                      </h1>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <StarRating
+                          rating={provider.averageRating}
+                          reviewCount={provider.reviewCount}
+                          className="tabular-nums"
+                        />
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[-0.04em] text-[#D6D2CA]">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E8EE26]" aria-hidden="true" />
+                          <span>{provider.serviceArea}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isOwnProfile && (
+                    <Link
+                      to="/provider/profile"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E8EE26] px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.05em] text-[#121413] transition-colors hover:bg-[#DCE31E]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit My Listing</span>
+                    </Link>
+                  )}
                 </div>
-              )}
+
+                {provider.availabilityNote && (
+                  <div className="flex items-start gap-2.5 rounded-[8px] border border-white/10 bg-[#121413] px-4 py-3 text-sm text-[#D6D2CA]">
+                    <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#E8EE26]" aria-hidden="true" />
+                    <span>
+                      <strong className="text-[#F4EFE6]">Schedule Note:</strong> {provider.availabilityNote}
+                    </span>
+                  </div>
+                )}
+              </div>
             </Card>
 
             {/* Sticky 2-Column Layout (no overflow-hidden ancestors) */}
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* Right Sticky Booking & Contact Panel */}
+              {/* Right Sticky Booking & Contact + Visual Trade Gallery Panel */}
               <aside
                 aria-label="Booking and Contact"
-                className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-4"
+                className="order-1 space-y-6 lg:sticky lg:top-24 lg:order-2 lg:col-span-4"
               >
-                <Card className="space-y-4 p-5 sm:p-6">
-                  <div className="space-y-1.5 border-b border-[#434343]/50 pb-4">
-                    <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[#FFFFFF]">
+                <Card
+                  className={`space-y-4 p-5 sm:p-6 ${
+                    isOwnProfile ? 'border-[#E8EE26]/50' : ''
+                  }`}
+                >
+                  <div className="space-y-1.5 border-b border-white/10 pb-4">
+                    <h2 className="font-display text-lg font-medium tracking-[-0.03em] text-[#F4EFE6]">
                       Book &amp; Contact
                     </h2>
-                    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+                    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D6D2CA]">
                       <span
                         aria-hidden="true"
                         className={`h-1.5 w-1.5 shrink-0 rounded-full ${BOOKING_STATUS_SUMMARY[provider.availabilityStatus].dotClass}`}
@@ -217,9 +276,9 @@ export function ProviderDetailPage({
 
                   <a
                     href={`tel:${provider.contactPhone}`}
-                    className="flex min-h-[44px] items-center gap-3 rounded-[7px] border border-[#434343]/70 bg-[#0C0C0C] px-3.5 py-2.5 font-mono text-sm font-medium text-[#FFFFFF] transition-colors duration-300 hover:border-white/35 hover:bg-[#1A1A1A]"
+                    className="flex min-h-[44px] items-center gap-3 rounded-[8px] border border-white/10 bg-[#121413] px-3.5 py-2.5 font-mono text-sm font-medium text-[#F4EFE6] transition-colors duration-300 hover:border-[#E8EE26]/50 hover:bg-[#1E2221]"
                   >
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-white/10 bg-[#141414] text-[#FFFFFF]">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[#E8EE26]/30 bg-[#181B1A] text-[#E8EE26]">
                       <Phone className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 truncate tabular-nums">{provider.contactPhone}</span>
@@ -227,38 +286,45 @@ export function ProviderDetailPage({
 
                   {renderRequestSection?.(provider)}
 
-                  <ul className="space-y-2 border-t border-[#434343]/50 pt-3.5 text-xs text-[#9A9A9A]">
+                  <ul className="space-y-2 border-t border-white/10 pt-3.5 text-xs text-[#A8A39A]">
                     <li className="flex items-center gap-2">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#E8EE26]" aria-hidden="true" />
                       <span>Direct booking with verified local specialist</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#E8EE26]" aria-hidden="true" />
                       <span>Cancel anytime while status is Pending</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#D8D8D8]" aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#E8EE26]" aria-hidden="true" />
                       <span>Verified reviews submitted after completion</span>
                     </li>
                   </ul>
                 </Card>
+
+                {/* Dedicated Visual Trade Portfolio Side Panel */}
+                <TradePortfolioGallery
+                  providerKey={provider.id}
+                  category={provider.category}
+                  isOwnProfile={isOwnProfile}
+                />
               </aside>
 
               {/* Left Column: About & Services + Customer Reviews */}
               <div className="order-2 space-y-6 lg:order-1 lg:col-span-8">
                 <Card className="space-y-5 p-6">
                   <div className="space-y-2">
-                    <h2 className="font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
+                    <h2 className="font-display text-xl font-medium tracking-[-0.04em] text-[#F4EFE6]">
                       About
                     </h2>
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#D8D8D8]">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#D6D2CA]">
                       {provider.bioDescription}
                     </p>
                   </div>
 
-                  <div className="space-y-3 border-t border-[#434343]/50 pt-5">
-                    <h2 className="flex items-center gap-2 font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]">
-                      <Wrench className="h-4 w-4 text-[#D8D8D8]" aria-hidden="true" />
+                  <div className="space-y-3 border-t border-white/10 pt-5">
+                    <h2 className="flex items-center gap-2 font-display text-xl font-medium tracking-[-0.04em] text-[#F4EFE6]">
+                      <Wrench className="h-4 w-4 text-[#E8EE26]" aria-hidden="true" />
                       Services Offered
                     </h2>
 
@@ -267,15 +333,15 @@ export function ProviderDetailPage({
                         {serviceTags.map((service) => (
                           <li
                             key={service}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#434343]/80 bg-[#0C0C0C] px-3 py-1 font-mono text-xs text-[#D8D8D8]"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#121413] px-3 py-1 font-mono text-xs text-[#F4EFE6]"
                           >
-                            <Check className="h-3 w-3 shrink-0 text-[#FFFFFF]" aria-hidden="true" />
+                            <Check className="h-3 w-3 shrink-0 text-[#E8EE26]" aria-hidden="true" />
                             <span>{service}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm leading-relaxed text-[#D8D8D8]">
+                      <p className="text-sm leading-relaxed text-[#D6D2CA]">
                         {provider.servicesOffered}
                       </p>
                     )}

@@ -31,19 +31,19 @@ export function RequestTimeline({ status }: RequestTimelineProps) {
       aria-label="Request workflow progress"
       data-testid="request-timeline"
       data-status={status}
-      className="rounded-[7px] border border-[#434343]/60 bg-[#0C0C0C] px-3 py-3.5 sm:px-4"
+      className="rounded-[8px] border border-white/10 bg-[#121413] px-3 py-3.5 sm:px-4"
     >
       <div className="relative">
         {/* Continuous 1px track spanning node 01 center through node 03 center */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute left-[16.6667%] right-[16.6667%] top-3 h-[1px] overflow-hidden transition-opacity duration-300 ${
-            isTerminal ? 'bg-[#434343]/35 opacity-45' : 'bg-[#434343]/70'
+            isTerminal ? 'bg-white/10 opacity-45' : 'bg-white/15'
           }`}
         >
           <motion.span
             data-testid="timeline-fill-bar"
-            className="block h-full w-full origin-left bg-[#FFFFFF]"
+            className="block h-full w-full origin-left bg-[#E8EE26]"
             initial={prefersReducedMotion ? false : { scaleX: 0 }}
             animate={{ scaleX: targetFillScaleX }}
             transition={{
@@ -98,23 +98,23 @@ export function RequestTimeline({ status }: RequestTimelineProps) {
                     aria-hidden="true"
                     className={`relative z-10 inline-flex h-6 w-6 items-center justify-center rounded-full font-mono text-[10px] font-semibold transition-colors duration-300 ${
                       isCompleted || isActive
-                        ? 'bg-[#FFFFFF] text-[#000000]'
-                        : 'border border-[#434343] bg-[#141414] text-[#9A9A9A]'
+                        ? 'bg-[#E8EE26] text-[#121413]'
+                        : 'border border-white/15 bg-[#181B1A] text-[#A8A39A]'
                     }`}
                   >
                     {isCompleted ? (
                       <Check className="h-3.5 w-3.5 stroke-[2.5]" />
                     ) : isActive ? (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#000000]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#121413]" />
                     ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#434343]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
                     )}
                   </span>
                 </span>
 
                 <span
-                  className={`font-mono text-[10px] uppercase leading-tight tracking-[-0.04em] sm:text-[11px] ${
-                    isCompleted || isActive ? 'text-[#FFFFFF]' : 'text-[#9A9A9A]'
+                  className={`font-mono text-[10px] uppercase leading-tight tracking-[0.02em] sm:text-[11px] ${
+                    isCompleted || isActive ? 'text-[#F4EFE6]' : 'text-[#A8A39A]'
                   }`}
                 >
                   {`${step.code} ${step.label}`}

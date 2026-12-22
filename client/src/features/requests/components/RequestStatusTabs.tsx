@@ -50,17 +50,17 @@ export function RequestStatusTabs({
             type="button"
             aria-pressed={isActive}
             onClick={() => onSelect(tab.value)}
-            className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[-0.04em] tabular-nums transition-colors duration-300 sm:min-h-[36px] ${
+            className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.02em] tabular-nums transition-colors duration-300 sm:min-h-[36px] ${
               isActive
-                ? 'border-white text-[#000000]'
-                : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
+                ? 'border-[#E8EE26] font-bold text-[#121413]'
+                : 'border-white/15 bg-[#181B1A] text-[#D6D2CA] hover:border-[#E8EE26]/50 hover:text-[#F4EFE6]'
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId="request-status-pill"
                 transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: TRIONN_EASE }}
-                className="absolute inset-0 rounded-full bg-[#FFFFFF]"
+                className="absolute inset-0 rounded-full bg-[#E8EE26]"
               />
             )}
             <span className="relative z-10">{`${tab.label} (${count})`}</span>

@@ -1,3 +1,8 @@
+export {
+  ActiveUserIdentityCard,
+  formatActiveRoleBadge,
+  type ActiveUserIdentityCardProps,
+} from './ActiveUserIdentityCard';
 export { Alert, type AlertProps, type AlertVariant } from './Alert';
 export { Avatar, type AvatarProps, type AvatarSize, type AvatarVariant } from './Avatar';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';

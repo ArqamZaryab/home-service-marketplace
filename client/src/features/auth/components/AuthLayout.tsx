@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { TRIONN_EASE, TRIONN_TRANSITION } from '../../../lib/motion';
 import { CraftsmanReveal } from './CraftsmanReveal';
+import { EditorialLandingSections } from './EditorialLandingSections';
 
 export interface AuthLayoutProps {
   title: string;
@@ -29,8 +30,8 @@ export function AuthLayout({
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#121413] text-[#D6D2CA] lg:h-screen lg:overflow-hidden">
-      <div className="grid min-h-screen grid-cols-1 lg:h-full lg:grid-cols-12">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#121413] text-[#D6D2CA]">
+      <div className="grid min-h-screen grid-cols-1 lg:min-h-[100svh] lg:grid-cols-12">
         {/* LEFT STAGE: Interactive Dual-Layer Craftsman Reveal + Editorial Framing */}
         <section
           aria-label="Craftsmanship Showcase"
@@ -187,10 +188,13 @@ export function AuthLayout({
 
           <footer className="relative z-10 mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 font-mono text-[10px] uppercase tracking-[0.06em] text-[#D6D2CA]/55">
             <span>SIGN IN REQUIRED TO BOOK</span>
-            <span>HOME SERVICE MARKETPLACE</span>
+            <span>SCROLL TO EXPLORE ↓</span>
           </footer>
         </main>
       </div>
+
+      {/* primesec.ai-rhythm alternating Obsidian / Warm Stone editorial landing bands */}
+      <EditorialLandingSections />
     </div>
   );
 }

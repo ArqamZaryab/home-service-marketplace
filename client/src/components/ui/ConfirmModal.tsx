@@ -59,15 +59,15 @@ export function ConfirmModal({
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={TRIONN_FAST_TRANSITION}
-        className="w-full max-w-md rounded-[7px] border border-white/15 bg-[#141414] p-6 focus:outline-none"
+        className="w-full max-w-md rounded-[10px] border border-white/15 bg-[#181B1A] p-6 focus:outline-none"
       >
         <h2
           id="confirm-modal-title"
-          className="font-display text-xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+          className="font-display text-xl font-medium tracking-[-0.04em] text-[#F4EFE6]"
         >
           {title}
         </h2>
-        <p id="confirm-modal-description" className="mt-2 text-sm leading-relaxed text-[#D8D8D8]">
+        <p id="confirm-modal-description" className="mt-2 text-sm leading-relaxed text-[#D6D2CA]">
           {description}
         </p>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -78,7 +78,7 @@ export function ConfirmModal({
             label={`Hold · ${confirmLabel}`}
             completedLabel="Confirmed"
             ariaLabel={confirmLabel}
-            confirmVariant={confirmVariant === 'danger' ? 'danger' : 'monochrome'}
+            confirmVariant={confirmVariant === 'danger' ? 'danger' : 'volt'}
             isLoading={isConfirming}
             onConfirm={onConfirm}
           />

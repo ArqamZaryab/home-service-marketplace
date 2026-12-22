@@ -1,7 +1,13 @@
 import { Shield } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { PageContainer } from '../../../components/layout';
-import { Alert, Card, Skeleton, useToast } from '../../../components/ui';
+import {
+  ActiveUserIdentityCard,
+  Alert,
+  Card,
+  Skeleton,
+  useToast,
+} from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { AnimatedNumber, EditorialPage, MaskText } from '../../../lib/motion';
 import {
@@ -215,84 +221,91 @@ export function AdminDashboardPage() {
     <PageContainer className="py-8 sm:py-10">
       <EditorialPage className="mx-auto max-w-6xl space-y-8">
         <section className="space-y-6">
+          {user && (
+            <ActiveUserIdentityCard
+              user={user}
+              subtitle="Platform moderation console · non-destructive soft-deactivation"
+            />
+          )}
+
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
-              <Shield className="h-3.5 w-3.5 text-[#FFFFFF]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EE26]/35 bg-[#181B1A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.04em] text-[#E8EE26]">
+              <Shield className="h-3.5 w-3.5 text-[#E8EE26]" aria-hidden="true" />
               Admin Moderation Console
             </span>
             <MaskText
               as="h1"
               lines={['Admin Dashboard']}
-              className="font-editorial-display text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+              className="font-editorial-display text-[clamp(2.25rem,5vw,4rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#F4EFE6]"
             />
-            <p className="max-w-2xl text-sm leading-relaxed text-[#D8D8D8] sm:text-base">
-              Signed in as <strong className="font-medium text-[#FFFFFF]">{user?.name}</strong>.
+            <p className="max-w-2xl text-sm leading-relaxed text-[#D6D2CA] sm:text-base">
+              Signed in as <strong className="font-medium text-[#F4EFE6]">{user?.name}</strong>.
               Manage marketplace service categories and moderate provider listings safely with
               non-destructive soft-deactivation.
             </p>
           </div>
 
-          {/* Zero-Box Hairline KPI Strip matching CustomerDashboardHome */}
+          {/* Hairline KPI Strip */}
           <div
             aria-label="Platform Overview"
-            className="grid grid-cols-1 divide-y divide-[#434343]/60 border-y border-[#434343]/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+            className="grid grid-cols-1 divide-y divide-white/10 border-y border-white/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
           >
             <div className="flex items-end justify-between py-5 sm:pr-6">
               <div>
-                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]" aria-hidden="true" />
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.02em] text-[#A8A39A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
                   Total Categories
                 </p>
-                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.05em] tabular-nums text-[#F4EFE6]">
                   <AnimatedNumber value={categoriesPagination.total} />
                 </p>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/30">
                 01
               </span>
             </div>
 
             <div className="flex items-end justify-between py-5 sm:pl-6 lg:px-6">
               <div>
-                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.02em] text-[#A8A39A]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   Active Categories (Page)
                 </p>
-                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.05em] tabular-nums text-[#F4EFE6]">
                   <AnimatedNumber value={activeCategoryCount} />
                 </p>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/30">
                 02
               </span>
             </div>
 
-            <div className="flex items-end justify-between py-5 sm:border-t sm:border-[#434343]/60 sm:pr-6 lg:border-t-0 lg:px-6">
+            <div className="flex items-end justify-between py-5 sm:border-t sm:border-white/10 sm:pr-6 lg:border-t-0 lg:px-6">
               <div>
-                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#D8D8D8]" aria-hidden="true" />
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.02em] text-[#A8A39A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D6D2CA]" aria-hidden="true" />
                   Total Listings
                 </p>
-                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.05em] tabular-nums text-[#F4EFE6]">
                   <AnimatedNumber value={providersPagination.total} />
                 </p>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/30">
                 03
               </span>
             </div>
 
-            <div className="flex items-end justify-between py-5 sm:border-t sm:border-[#434343]/60 sm:pl-6 lg:border-t-0">
+            <div className="flex items-end justify-between py-5 sm:border-t sm:border-white/10 sm:pl-6 lg:border-t-0">
               <div>
-                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.04em] text-[#9A9A9A]">
+                <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[-0.02em] text-[#A8A39A]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   Active Listings (Page)
                 </p>
-                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.06em] tabular-nums text-[#FFFFFF]">
+                <p className="mt-2 font-display text-5xl font-medium tracking-[-0.05em] tabular-nums text-[#F4EFE6]">
                   <AnimatedNumber value={activeProviderCount} />
                 </p>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[-0.04em] text-[#434343]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.04em] text-white/30">
                 04
               </span>
             </div>

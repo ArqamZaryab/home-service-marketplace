@@ -3,6 +3,7 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
+  useTransform,
   type AnimationPlaybackControls,
 } from 'framer-motion';
 import {
@@ -16,7 +17,7 @@ import {
 } from 'react';
 import { TRIONN_FAST_TRANSITION } from '../../lib/motion';
 
-export type HoldToConfirmVariant = 'monochrome' | 'danger';
+export type HoldToConfirmVariant = 'volt' | 'monochrome' | 'danger';
 
 export interface HoldToConfirmButtonProps
   extends Omit<
@@ -33,7 +34,7 @@ export interface HoldToConfirmButtonProps
   holdDurationMs?: number;
   /** Locks repeat activations and displays the completed/loading state. */
   isLoading?: boolean;
-  /** Subtle hairline treatment while preserving monochrome contrast fill. */
+  /** Visual accent style: 'volt' (#E8EE26 sweep), 'monochrome' (#FFFFFF), or 'danger' (#EF4444 border). */
   confirmVariant?: HoldToConfirmVariant;
   /** Optional pre-flight check (e.g., form validation). Return false to abort filling. */
   onBeforeHold?: () => boolean;
@@ -44,9 +45,9 @@ export interface HoldToConfirmButtonProps
 const DEFAULT_HOLD_DURATION_MS = 900;
 
 /**
- * Tactile TRIONN-style hold-to-confirm button with left-to-right white progress sweep,
- * mix-blend-difference label inversion, spring snap-back on early release, and full
- * keyboard / programmatic click accessibility.
+ * Tactile hold-to-confirm button styled for our Obsidian (#121413) & Signal Volt (#E8EE26)
+ * design system, with crisp left-to-right progress sweep, spring snap-back on early release,
+ * and full keyboard / programmatic click accessibility.
  */
 export function HoldToConfirmButton({
   label,
@@ -54,7 +55,7 @@ export function HoldToConfirmButton({
   ariaLabel,
   holdDurationMs = DEFAULT_HOLD_DURATION_MS,
   isLoading = false,
-  confirmVariant = 'monochrome',
+  confirmVariant = 'volt',
   disabled = false,
   type = 'button',
   className = '',
@@ -64,6 +65,10 @@ export function HoldToConfirmButton({
 }: HoldToConfirmButtonProps) {
   const prefersReducedMotion = useReducedMotion();
   const fillProgress = useMotionValue(0);
+  const clipRight = useTransform(fillProgress, (value) => {
+    const clamped = Math.max(0, Math.min(1, value));
+    return `inset(0 ${(1 - clamped) * 100}% 0 0)`;
+  });
 
   const [isHolding, setIsHolding] = useState(false);
   const [hasCompletedHold, setHasCompletedHold] = useState(false);
@@ -272,10 +277,58 @@ export function HoldToConfirmButton({
   };
 
   const showCompleted = isLoading || hasCompletedHold;
-  const borderClass =
-    confirmVariant === 'danger'
-      ? 'border-[#EF4444]/60 hover:border-[#EF4444]'
+
+  const isVolt = confirmVariant === 'volt';
+  const isDanger = confirmVariant === 'danger';
+
+  const borderClass = isDanger
+    ? 'border-[#EF4444]/60 hover:border-[#EF4444]'
+    : isVolt
+      ? 'border-[#E8EE26]/55 hover:border-[#E8EE26]'
       : 'border-[#434343] hover:border-white/60';
+
+  const fillBgClass = isDanger
+    ? 'bg-[#EF4444]'
+    : isVolt
+      ? 'bg-[#E8EE26]'
+      : 'bg-[#FFFFFF]';
+
+  const idleTextClass = isDanger
+    ? 'text-[#FCA5A5]'
+    : isVolt
+      ? 'text-[#E8EE26]'
+      : 'text-[#F4EFE6]';
+
+  const filledTextClass = isDanger ? 'text-[#FFFFFF]' : 'text-[#121413]';
+
+  const renderLabelContent = (forOverlay: boolean) => (
+    <>
+      {showCompleted ? (
+        <>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            className="h-3.5 w-3.5 shrink-0"
+          >
+            <motion.path
+              d="M3.2 8.4L6.4 11.6L12.8 4.4"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={prefersReducedMotion || forOverlay ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.26, ease: [0.19, 1, 0.22, 1] }}
+            />
+          </svg>
+          <span>{completedLabel}</span>
+        </>
+      ) : (
+        <span>{label}</span>
+      )}
+    </>
+  );
 
   return (
     <motion.button
@@ -288,46 +341,38 @@ export function HoldToConfirmButton({
       onPointerLeave={cancelIncompleteHold}
       onPointerCancel={cancelIncompleteHold}
       onClick={handleClick}
-      animate={prefersReducedMotion ? undefined : { scale: isHolding ? 0.98 : 1 }}
+      animate={prefersReducedMotion ? undefined : { scale: isHolding ? 0.97 : 1 }}
       transition={{ duration: 0.16, ease: [0.19, 1, 0.22, 1] }}
-      className={`relative isolate inline-flex min-h-[44px] min-w-[220px] select-none touch-none items-center justify-center overflow-hidden rounded-full border bg-[#141414] px-6 py-2.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFFFF] disabled:cursor-not-allowed disabled:border-[#434343]/40 disabled:opacity-60 ${borderClass} ${className}`.trim()}
+      className={`relative isolate inline-flex min-h-[44px] min-w-[200px] select-none touch-none items-center justify-center overflow-hidden rounded-full border bg-[#121413] px-5 py-2.5 transition-colors duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8EE26] disabled:cursor-not-allowed disabled:border-[#434343]/40 disabled:opacity-60 ${borderClass} ${className}`.trim()}
       {...restProps}
     >
-      {/* Pure white hold-progress fill swept from left to right */}
+      {/* Progress fill swept smoothly from left to right */}
       <motion.span
         aria-hidden="true"
         data-testid="hold-progress-fill"
         style={{ scaleX: fillProgress, transformOrigin: 'left center' }}
-        className="pointer-events-none absolute inset-0 bg-[#FFFFFF]"
+        className={`pointer-events-none absolute inset-0 ${fillBgClass}`}
       />
 
-      {/* Blend-difference foreground so typography inverts cleanly from white to black */}
-      <span className="relative z-10 inline-flex items-center justify-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#FFFFFF] mix-blend-difference">
-        {showCompleted ? (
-          <>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 16 16"
-              fill="none"
-              className="h-3.5 w-3.5 shrink-0"
-            >
-              <motion.path
-                d="M3.2 8.4L6.4 11.6L12.8 4.4"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.26, ease: [0.19, 1, 0.22, 1] }}
-              />
-            </svg>
-            <span>{completedLabel}</span>
-          </>
-        ) : (
-          <span>{label}</span>
-        )}
+      {/* Base accessible label */}
+      <span
+        className={`relative z-10 inline-flex items-center justify-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] ${
+          showCompleted ? filledTextClass : idleTextClass
+        }`}
+      >
+        {renderLabelContent(false)}
       </span>
+
+      {/* Clipped high-contrast label sweeping cleanly in lockstep with the progress fill */}
+      {!showCompleted && (
+        <motion.span
+          aria-hidden="true"
+          style={{ clipPath: clipRight }}
+          className={`pointer-events-none absolute inset-0 z-20 inline-flex items-center justify-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] ${filledTextClass}`}
+        >
+          {renderLabelContent(true)}
+        </motion.span>
+      )}
     </motion.button>
   );
 }

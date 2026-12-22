@@ -13,6 +13,7 @@ import {
   StatusBadge,
   TableRowSkeleton,
 } from '../../../components/ui';
+import { getTradeMedia, handleImageError } from '../../../config/tradeMedia';
 import { TRIONN_EASE } from '../../../lib/motion';
 import type {
   AdminProviderListing,
@@ -79,25 +80,25 @@ export function ListingModerationTable({
 
   return (
     <section aria-labelledby="admin-listings-heading" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/60 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex min-w-0 items-center gap-3.5">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[7px] border border-[#434343]/70 bg-[#141414] text-[#FFFFFF]">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#E8EE26]/35 bg-[#181B1A] text-[#E8EE26]">
             <Users className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <h2
               id="admin-listings-heading"
-              className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+              className="font-display text-2xl font-medium tracking-[-0.04em] text-[#F4EFE6]"
             >
               Provider Listing Moderation
             </h2>
-            <p className="text-sm text-[#9A9A9A]">
+            <p className="text-sm text-[#A8A39A]">
               Soft-deactivate duplicate or inappropriate listings while preserving historical
               requests and reviews.
             </p>
           </div>
         </div>
-        <span className="rounded-full border border-[#434343]/70 bg-[#141414] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
+        <span className="rounded-full border border-white/15 bg-[#181B1A] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.02em] tabular-nums text-[#D6D2CA]">
           {providers.length} of {totalCount} shown
         </span>
       </div>
@@ -108,7 +109,7 @@ export function ListingModerationTable({
             label="Filter Providers"
             placeholder="Search name, email, category, or area..."
             leftIcon={<Search className="h-4 w-4" />}
-            tone="tonal"
+            tone="obsidian"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -130,17 +131,17 @@ export function ListingModerationTable({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onStatusFilterChange(status)}
-                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[-0.04em] transition-colors duration-300 sm:min-h-[36px] ${
+                className={`relative inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.02em] transition-colors duration-300 sm:min-h-[36px] ${
                   active
-                    ? 'border-white text-[#000000]'
-                    : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
+                    ? 'border-[#E8EE26] font-bold text-[#121413]'
+                    : 'border-white/15 bg-[#181B1A] text-[#D6D2CA] hover:border-[#E8EE26]/50 hover:text-[#F4EFE6]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="admin-status-pill"
                     transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: TRIONN_EASE }}
-                    className="absolute inset-0 rounded-full bg-[#FFFFFF]"
+                    className="absolute inset-0 rounded-full bg-[#E8EE26]"
                   />
                 )}
                 {dotClass && (
@@ -271,10 +272,10 @@ export function ListingModerationTable({
           </div>
 
           {/* Desktop / tablet table (>= 768px) */}
-          <div className="hidden overflow-hidden rounded-[7px] border border-[#434343]/60 bg-[#141414] md:block">
+          <div className="hidden overflow-hidden rounded-[10px] border border-white/10 bg-[#181B1A] md:block">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#434343]/60 text-left text-sm">
-                <thead className="bg-[#141414] font-mono text-[11px] uppercase tracking-[-0.04em] text-[#9A9A9A]">
+              <table className="min-w-full divide-y divide-white/10 text-left text-sm">
+                <thead className="bg-[#121413] font-mono text-[11px] uppercase tracking-[0.04em] text-[#A8A39A]">
                   <tr>
                     <th scope="col" className="px-4 py-3.5">
                       Provider
@@ -293,70 +294,84 @@ export function ListingModerationTable({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#434343]/50 bg-[#141414]">
-                  {providers.map((provider) => (
-                    <tr
-                      key={provider.id}
-                      className="transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#1A1A1A]"
-                    >
-                      <td className="px-4 py-4 align-top">
-                        <div className="flex items-start gap-3">
-                          <Avatar name={provider.name} size="sm" />
-                          <div className="min-w-0">
-                            <div className="font-display font-medium text-[#FFFFFF]">
-                              {provider.name}
-                            </div>
-                            <div className="text-xs text-[#9A9A9A]">{provider.email}</div>
-                            <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#D8D8D8]">
-                              {provider.contactPhone}
+                <tbody className="divide-y divide-white/10 bg-[#181B1A]">
+                  {providers.map((provider) => {
+                    const trade = getTradeMedia(provider.category);
+                    return (
+                      <tr
+                        key={provider.id}
+                        className="transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#202423]"
+                      >
+                        <td className="px-4 py-4 align-top">
+                          <div className="flex items-start gap-3">
+                            <Avatar name={provider.name} size="sm" />
+                            <div className="min-w-0">
+                              <div className="font-display font-medium text-[#F4EFE6]">
+                                {provider.name}
+                              </div>
+                              <div className="text-xs text-[#A8A39A]">{provider.email}</div>
+                              <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#D6D2CA]">
+                                {provider.contactPhone}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 align-top">
-                        <div className="flex items-start gap-2.5">
-                          <CategoryIcon
-                            category={provider.category.slug || provider.category.name}
+                        </td>
+                        <td className="px-4 py-4 align-top">
+                          <div className="flex items-start gap-2.5">
+                            <div className="relative h-9 w-12 shrink-0 overflow-hidden rounded-[5px] border border-white/15 bg-[#121413]">
+                              <img
+                                src={trade.cover}
+                                alt={trade.coverAlt}
+                                loading="lazy"
+                                decoding="async"
+                                onError={handleImageError}
+                                className="h-full w-full object-cover object-[50%_20%]"
+                              />
+                            </div>
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium text-[#F4EFE6]">
+                                  {provider.category.name}
+                                </span>
+                                <span className="rounded-full border border-[#E8EE26]/35 bg-[#121413] px-2 py-0.5 font-mono text-[9px] uppercase text-[#E8EE26]">
+                                  {trade.code}
+                                </span>
+                              </div>
+                              <div className="text-xs text-[#A8A39A]">{provider.serviceArea}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 align-top font-mono text-[11px] uppercase tracking-[-0.02em] tabular-nums text-[#D6D2CA]">
+                          <div>{provider.requestCount} requests</div>
+                          <div>{provider.reviewCount} reviews</div>
+                        </td>
+                        <td className="px-4 py-4 align-top">
+                          <StatusBadge status={provider.activeStatus ? 'Active' : 'Inactive'} />
+                        </td>
+                        <td className="px-4 py-4 text-right align-top">
+                          <Button
+                            type="button"
                             size="sm"
-                          />
-                          <div>
-                            <div className="font-medium text-[#FFFFFF]">
-                              {provider.category.name}
-                            </div>
-                            <div className="text-xs text-[#9A9A9A]">{provider.serviceArea}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 align-top font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
-                        <div>{provider.requestCount} requests</div>
-                        <div>{provider.reviewCount} reviews</div>
-                      </td>
-                      <td className="px-4 py-4 align-top">
-                        <StatusBadge status={provider.activeStatus ? 'Active' : 'Inactive'} />
-                      </td>
-                      <td className="px-4 py-4 text-right align-top">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={provider.activeStatus ? 'danger' : 'secondary'}
-                          isLoading={updatingId === provider.id}
-                          onClick={() => void handleToggleClick(provider)}
-                        >
-                          {provider.activeStatus ? (
-                            <>
-                              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                              Deactivate
-                            </>
-                          ) : (
-                            <>
-                              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                              Reactivate
-                            </>
-                          )}
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
+                            variant={provider.activeStatus ? 'danger' : 'secondary'}
+                            isLoading={updatingId === provider.id}
+                            onClick={() => void handleToggleClick(provider)}
+                          >
+                            {provider.activeStatus ? (
+                              <>
+                                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                                Deactivate
+                              </>
+                            ) : (
+                              <>
+                                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                Reactivate
+                              </>
+                            )}
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

@@ -36,6 +36,7 @@ export function ProviderFilters({
           <Select
             label="Category"
             name="category"
+            tone="tonal"
             placeholder="All categories"
             value={filters.category ?? ''}
             onChange={(e) => onChange({ ...filters, category: e.target.value })}
@@ -50,6 +51,7 @@ export function ProviderFilters({
           <Input
             label="Service Area"
             name="area"
+            tone="obsidian"
             placeholder="e.g., DHA, Gulberg, Clifton"
             helperText="Partial area names supported."
             leftIcon={<MapPin className="h-4 w-4" />}
@@ -62,6 +64,7 @@ export function ProviderFilters({
           <Input
             label="Keyword"
             name="q"
+            tone="obsidian"
             placeholder="e.g., pipe repair, wiring"
             leftIcon={<Search className="h-4 w-4" />}
             value={filters.q ?? ''}
@@ -70,7 +73,7 @@ export function ProviderFilters({
         </div>
 
         <div className="flex items-start gap-2 md:col-span-3 md:pt-[22px]">
-          <Button type="submit" className="flex-1" isLoading={isLoading}>
+          <Button type="submit" variant="volt" className="flex-1" isLoading={isLoading}>
             <Search className="h-4 w-4" aria-hidden="true" />
             Search
           </Button>

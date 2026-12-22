@@ -291,6 +291,7 @@ describe('Ratings & Reviews UI (M4)', () => {
         screen.getByText('Arrived on time and solved the leak immediately.')
       ).toBeInTheDocument();
     });
-    expect(screen.getByText('Alice Customer')).toBeInTheDocument();
+    expect(screen.getByTestId('review-card-own')).toHaveTextContent('Alice Customer');
+    expect(screen.getByTestId('review-card-own')).toHaveTextContent('YOU');
   });
 });

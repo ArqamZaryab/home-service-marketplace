@@ -53,14 +53,14 @@ export function RequestServiceSection({
       )}
 
       {isAuthenticated && user?.role === 'CUSTOMER' && (
-        <Button className="w-full" onClick={() => setIsModalOpen(true)}>
+        <Button variant="volt" className="w-full" onClick={() => setIsModalOpen(true)}>
           Request Service
         </Button>
       )}
 
       {isAuthenticated && user?.role !== 'CUSTOMER' && (
-        <p className="rounded-[7px] border border-[#434343]/60 bg-[#0C0C0C] px-3.5 py-2.5 text-xs leading-relaxed text-[#D8D8D8]">
-          Signed in as <strong className="text-[#FFFFFF]">{user?.role}</strong>. Use a Homeowner account to submit service
+        <p className="rounded-[8px] border border-white/10 bg-[#121413] px-3.5 py-2.5 text-xs leading-relaxed text-[#D6D2CA]">
+          Signed in as <strong className="text-[#E8EE26]">{user?.role}</strong>. Use a Homeowner account to submit service
           requests.
         </p>
       )}

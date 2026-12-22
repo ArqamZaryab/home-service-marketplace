@@ -10,6 +10,7 @@ import {
   Input,
   StatusBadge,
 } from '../../../components/ui';
+import { getTradeMedia, handleImageError } from '../../../config/tradeMedia';
 import { InteractiveRow } from '../../../lib/motion';
 import type { AdminCategory, CreateAdminCategoryPayload } from '../../../services/admin.api';
 import type { PaginationMeta } from '../../../types/pagination.types';
@@ -108,35 +109,35 @@ export function CategoryManager({
 
   return (
     <section aria-labelledby="admin-categories-heading" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/60 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex items-center gap-3.5">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[7px] border border-[#434343]/70 bg-[#141414] text-[#FFFFFF]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#E8EE26]/35 bg-[#181B1A] text-[#E8EE26]">
             <Layers className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
             <h2
               id="admin-categories-heading"
-              className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+              className="font-display text-2xl font-medium tracking-[-0.04em] text-[#F4EFE6]"
             >
               Service Categories
             </h2>
-            <p className="text-sm text-[#9A9A9A]">
+            <p className="text-sm text-[#A8A39A]">
               Add new marketplace categories or deactivate unused ones without affecting past
               bookings.
             </p>
           </div>
         </div>
-        <span className="rounded-full border border-[#434343]/70 bg-[#141414] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#D8D8D8]">
+        <span className="rounded-full border border-white/15 bg-[#181B1A] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.02em] tabular-nums text-[#D6D2CA]">
           {totalCount} total
         </span>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-[7px] border border-[#434343]/60 bg-[#141414] p-5 sm:p-6"
+        className="rounded-[10px] border border-white/10 bg-[#181B1A] p-5 sm:p-6"
         noValidate
       >
-        <div className="mb-4 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[-0.04em] text-[#FFFFFF]">
+        <div className="mb-4 flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.04em] text-[#E8EE26]">
           <FolderPlus className="h-4 w-4" aria-hidden="true" />
           <span>Add New Category</span>
         </div>
@@ -150,6 +151,7 @@ export function CategoryManager({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             label="Category Name"
+            tone="obsidian"
             placeholder="e.g. HVAC & Cooling"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -157,6 +159,7 @@ export function CategoryManager({
           />
           <Input
             label="URL Slug (Optional)"
+            tone="obsidian"
             placeholder="e.g. hvac-cooling"
             helperText="Auto-generated from name if left blank."
             value={slug}
@@ -167,6 +170,7 @@ export function CategoryManager({
         <div className="mt-4">
           <Input
             label="Description"
+            tone="obsidian"
             placeholder="Brief description of services included in this category."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -175,7 +179,7 @@ export function CategoryManager({
         </div>
 
         <div className="mt-5 flex justify-end">
-          <Button type="submit" isLoading={isCreating}>
+          <Button type="submit" variant="volt" isLoading={isCreating}>
             Create Category
           </Button>
         </div>
@@ -189,49 +193,69 @@ export function CategoryManager({
         />
       ) : (
         <div>
-          {categories.map((category, idx) => (
-            <InteractiveRow
-              key={category.id}
-              showTopDivider={idx === 0}
-              className="rounded-[7px] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#141414]"
-            >
-              <div className="flex flex-col justify-between gap-3 px-3 py-4 sm:flex-row sm:items-center sm:px-4">
-                <div className="flex min-w-0 items-start gap-3">
-                  <CategoryIcon category={category.slug || category.name} size="md" />
-                  <div className="min-w-0 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="break-words font-display text-base font-medium tracking-[-0.03em] text-[#FFFFFF]">
-                        {category.name}
-                      </h3>
-                      <span className="rounded-full border border-[#434343]/70 bg-[#141414] px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[-0.02em] text-[#9A9A9A]">
-                        {category.slug}
-                      </span>
-                      <StatusBadge status={category.activeStatus ? 'Active' : 'Inactive'} />
+          {categories.map((category, idx) => {
+            const trade = getTradeMedia({ slug: category.slug, name: category.name });
+            return (
+              <InteractiveRow
+                key={category.id}
+                showTopDivider={idx === 0}
+                className="rounded-[8px] transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[#181B1A]"
+              >
+                <div className="flex flex-col justify-between gap-3 px-3 py-4 sm:flex-row sm:items-center sm:px-4">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="relative hidden h-12 w-16 shrink-0 overflow-hidden rounded-[6px] border border-white/15 bg-[#121413] sm:block">
+                      <img
+                        src={trade.cover}
+                        alt={trade.coverAlt}
+                        loading="lazy"
+                        decoding="async"
+                        onError={handleImageError}
+                        className="h-full w-full object-cover object-[50%_20%]"
+                      />
                     </div>
-                    <p className="break-words text-sm text-[#D8D8D8]">{category.description}</p>
-                    <p className="font-mono text-[11px] uppercase tracking-[-0.04em] tabular-nums text-[#9A9A9A]">
-                      {category.providerCount}{' '}
-                      {category.providerCount === 1 ? 'provider' : 'providers'} assigned
-                    </p>
+                    <CategoryIcon
+                      category={category.slug || category.name}
+                      size="md"
+                      className="sm:hidden"
+                    />
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="break-words font-display text-base font-medium tracking-[-0.03em] text-[#F4EFE6]">
+                          {category.name}
+                        </h3>
+                        <span className="rounded-full border border-[#E8EE26]/35 bg-[#121413] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.04em] text-[#E8EE26]">
+                          {trade.code}
+                        </span>
+                        <span className="rounded-full border border-white/10 bg-[#121413] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[-0.02em] text-[#A8A39A]">
+                          {category.slug}
+                        </span>
+                        <StatusBadge status={category.activeStatus ? 'Active' : 'Inactive'} />
+                      </div>
+                      <p className="break-words text-sm text-[#D6D2CA]">{category.description}</p>
+                      <p className="font-mono text-[11px] uppercase tracking-[-0.02em] tabular-nums text-[#A8A39A]">
+                        {category.providerCount}{' '}
+                        {category.providerCount === 1 ? 'provider' : 'providers'} assigned
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex w-full shrink-0 items-center sm:w-auto">
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      variant={category.activeStatus ? 'danger' : 'secondary'}
+                      isLoading={updatingId === category.id}
+                      onClick={() => void handleToggleClick(category)}
+                    >
+                      <Power className="h-3.5 w-3.5" aria-hidden="true" />
+                      {category.activeStatus ? 'Deactivate' : 'Reactivate'}
+                    </Button>
                   </div>
                 </div>
-
-                <div className="flex w-full shrink-0 items-center sm:w-auto">
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    variant={category.activeStatus ? 'danger' : 'secondary'}
-                    isLoading={updatingId === category.id}
-                    onClick={() => void handleToggleClick(category)}
-                  >
-                    <Power className="h-3.5 w-3.5" aria-hidden="true" />
-                    {category.activeStatus ? 'Deactivate' : 'Reactivate'}
-                  </Button>
-                </div>
-              </div>
-            </InteractiveRow>
-          ))}
+              </InteractiveRow>
+            );
+          })}
         </div>
       )}
 

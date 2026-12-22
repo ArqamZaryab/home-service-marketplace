@@ -159,18 +159,18 @@ export function RequestFormModal({
         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={TRIONN_FAST_TRANSITION}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[7px] border border-white/15 bg-[#141414] p-6 focus:outline-none"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[10px] border border-[#E8EE26]/30 bg-[#181B1A] p-6 focus:outline-none"
       >
-        <div className="mb-5 border-b border-[#434343]/50 pb-4">
+        <div className="mb-5 border-b border-white/10 pb-4">
           <h2
             id="request-modal-title"
-            className="font-display text-2xl font-medium tracking-[-0.04em] text-[#FFFFFF]"
+            className="font-display text-2xl font-medium tracking-[-0.04em] text-[#F4EFE6]"
           >
             Request Service
           </h2>
-          <p className="mt-1 text-sm text-[#D8D8D8]">
+          <p className="mt-1 text-sm text-[#D6D2CA]">
             Send a {categoryName} service request to{' '}
-            <strong className="text-[#FFFFFF]">{providerName}</strong>. Your address and phone are
+            <strong className="text-[#F4EFE6]">{providerName}</strong>. Your address and phone are
             shared privately only with this specialist.
           </p>
         </div>
@@ -197,6 +197,7 @@ export function RequestFormModal({
           <Input
             label="Preferred Date / Time"
             name="preferredTime"
+            tone="obsidian"
             placeholder="e.g., Tomorrow 10:00 AM - 12:00 PM"
             value={preferredTime}
             onChange={(e) => setPreferredTime(e.target.value)}
@@ -209,6 +210,7 @@ export function RequestFormModal({
             label="Private Contact Phone"
             name="contactPhone"
             type="tel"
+            tone="obsidian"
             placeholder="e.g., 0300-1234567"
             helperText="Shared only with the assigned provider."
             value={contactPhone}
@@ -236,9 +238,10 @@ export function RequestFormModal({
             </Button>
             <HoldToConfirmButton
               type="submit"
-              label="Hold to Confirm Request"
+              label="Hold to Book Pro"
               completedLabel="Request Sent"
               ariaLabel="Submit Request"
+              confirmVariant="volt"
               isLoading={isSubmitting}
               onBeforeHold={validateAndReport}
               onConfirm={submitValidatedRequest}

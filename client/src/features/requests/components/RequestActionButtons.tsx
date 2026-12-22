@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { Button, ConfirmModal, type RequestStatus } from '../../../components/ui';
+import {
+  Button,
+  ConfirmModal,
+  HoldToConfirmButton,
+  type RequestStatus,
+} from '../../../components/ui';
 import type { UpdatableRequestStatus } from '../../../types/request.types';
 
 export interface RequestActionButtonsProps {
@@ -10,7 +15,9 @@ export interface RequestActionButtonsProps {
 }
 
 /**
- * Role-scoped status transition controls with ConfirmModal guards on destructive actions (FR-12).
+ * Role-scoped status transition controls with Signal Volt HoldToConfirmButton
+ * for high-stakes job transitions (Accept Job, Mark Complete) and ConfirmModal
+ * guards on destructive actions (FR-12).
  */
 export function RequestActionButtons({
   role,
@@ -69,15 +76,16 @@ export function RequestActionButtons({
   if (status === 'PENDING') {
     return (
       <>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="primary"
-            size="sm"
+        <div className="flex flex-wrap items-center gap-2">
+          <HoldToConfirmButton
+            label="Hold · Accept Job"
+            completedLabel="Job Accepted"
+            ariaLabel="Accept Request"
+            confirmVariant="volt"
             isLoading={isUpdating}
-            onClick={() => void onUpdateStatus('ACCEPTED')}
-          >
-            Accept Request
-          </Button>
+            className="min-h-[40px] min-w-[180px] px-4 py-2"
+            onConfirm={() => onUpdateStatus('ACCEPTED')}
+          />
           <Button
             variant="danger"
             size="sm"
@@ -105,14 +113,15 @@ export function RequestActionButtons({
 
   if (status === 'ACCEPTED') {
     return (
-      <Button
-        variant="primary"
-        size="sm"
+      <HoldToConfirmButton
+        label="Hold · Mark Complete"
+        completedLabel="Completed"
+        ariaLabel="Mark Completed"
+        confirmVariant="volt"
         isLoading={isUpdating}
-        onClick={() => void onUpdateStatus('COMPLETED')}
-      >
-        Mark Completed
-      </Button>
+        className="min-h-[40px] min-w-[190px] px-4 py-2"
+        onConfirm={() => onUpdateStatus('COMPLETED')}
+      />
     );
   }
 

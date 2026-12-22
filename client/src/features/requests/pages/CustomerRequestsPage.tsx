@@ -162,23 +162,24 @@ export function CustomerRequestsPage({ renderReviewSection }: CustomerRequestsPa
   return (
     <PageContainer className="py-8 sm:py-10">
       <EditorialPage className="mx-auto max-w-4xl space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#434343]/50 pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-5">
           <div>
-            <span className="inline-flex items-center rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EE26]/35 bg-[#181B1A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.04em] text-[#E8EE26]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
               Customer Requests
             </span>
             <MaskText
               as="h1"
               lines={['My Service Requests']}
-              className="mt-2 font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#FFFFFF] sm:text-4xl"
+              className="mt-2 font-editorial-display text-3xl font-medium tracking-[-0.05em] text-[#F4EFE6] sm:text-4xl"
             />
-            <p className="mt-1.5 text-sm text-[#D8D8D8]">
+            <p className="mt-1.5 text-sm text-[#D6D2CA]">
               Follow every job from initial inquiry through completion and homeowner review.
             </p>
           </div>
           <Link
             to="/providers"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5]"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-[#E8EE26] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.05em] text-[#121413] transition-colors hover:bg-[#DCE31E]"
           >
             Find Providers
           </Link>

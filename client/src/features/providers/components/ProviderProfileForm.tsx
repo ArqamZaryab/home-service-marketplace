@@ -13,6 +13,7 @@ import type {
 export interface ProviderProfileFormProps {
   categories: ServiceCategory[];
   initialProfile: ProviderOwnProfile | null;
+  onCategoryChange?: (categoryId: string) => void;
   onSave: (payload: UpsertProviderProfileRequest) => Promise<void>;
 }
 
@@ -54,6 +55,7 @@ const AVAILABILITY_OPTIONS: Array<{
 export function ProviderProfileForm({
   categories,
   initialProfile,
+  onCategoryChange,
   onSave,
 }: ProviderProfileFormProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -211,7 +213,10 @@ export function ProviderProfileForm({
               tone="tonal"
               placeholder="Select a category"
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
+              onChange={(e) => {
+                setCategoryId(e.target.value);
+                onCategoryChange?.(e.target.value);
+              }}
               error={fieldErrors.categoryId}
               required
               disabled={isSubmitting}
@@ -341,8 +346,8 @@ export function ProviderProfileForm({
                       key={option.value}
                       className={`relative flex min-h-[56px] cursor-pointer items-center gap-3 overflow-hidden rounded-[7px] border px-3.5 py-2.5 transition-colors duration-300 ease-[cubic-bezier(0.19,1,0.22,1)] ${
                         selected
-                          ? 'border-white/75 text-[#FFFFFF]'
-                          : 'border-[#434343]/70 bg-[#141414] text-[#D8D8D8] hover:border-white/35 hover:text-[#FFFFFF]'
+                          ? 'border-[#E8EE26] text-[#F4EFE6]'
+                          : 'border-white/10 bg-[#121413] text-[#D6D2CA] hover:border-[#E8EE26]/45 hover:text-[#F4EFE6]'
                       } ${isSubmitting ? 'cursor-not-allowed opacity-60' : ''}`}
                     >
                       <input
@@ -362,7 +367,7 @@ export function ProviderProfileForm({
                             duration: prefersReducedMotion ? 0 : 0.3,
                             ease: TRIONN_EASE,
                           }}
-                          className="absolute inset-0 bg-[#1A1A1A]"
+                          className="absolute inset-0 bg-[#222B2E]/70"
                         />
                       )}
 
@@ -400,8 +405,8 @@ export function ProviderProfileForm({
         </div>
       </section>
 
-      <div className="flex justify-end border-t border-[#434343]/60 pt-6">
-        <Button type="submit" isLoading={isSubmitting}>
+      <div className="flex justify-end border-t border-white/10 pt-6">
+        <Button type="submit" variant="volt" isLoading={isSubmitting}>
           Save Profile
         </Button>
       </div>

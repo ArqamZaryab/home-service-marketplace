@@ -8,14 +8,16 @@
   --font-display: 'Familjen Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #0c0c0c;
-  --color-deep: #040508;
-  --color-surface: #141414;
-  --color-surface-elevated: #1a1a1a;
-  --color-silver: #d8d8d8;
+  --color-canvas: #121413;
+  --color-deep: #0b0d0c;
+  --color-surface: #181b1a;
+  --color-surface-elevated: #202423;
+  --color-silver: #d6d2ca;
+  --color-stone: #f4efe6;
+  --color-volt: #e8ee26;
   --color-graphite: #434343;
-  --color-white: #ffffff;
-  --color-black: #000000;
+  --color-white: #f4efe6;
+  --color-black: #121413;
 }
 
 @layer base {
@@ -46,7 +48,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #e8ee26;
     outline-offset: 2px;
   }
 }
@@ -68,6 +70,15 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes editorial-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -94,16 +105,16 @@
   }
 
   .surface-tonal-interactive:hover {
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: rgba(232, 238, 38, 0.35);
     background-color: var(--color-surface-elevated);
     transform: translateY(-2px);
   }
 
-  /* TRIONN horizontal 1px hairline that illuminates on row hover */
+  /* Horizontal 1px hairline that illuminates on row hover */
   .editorial-divider-line {
     height: 1px;
     width: 100%;
-    background-color: rgba(67, 67, 67, 0.6);
+    background-color: rgba(255, 255, 255, 0.1);
     transform-origin: left center;
     transition:
       background-color 350ms cubic-bezier(0.19, 1, 0.22, 1),
@@ -112,7 +123,7 @@
 
   .group:hover .editorial-divider-line,
   .editorial-row:hover .editorial-divider-line {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(232, 238, 38, 0.5);
     transform: scaleX(1.01);
   }
 
@@ -129,6 +140,14 @@
 
   .animate-toast-in {
     animation: toast-enter 220ms cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .animate-editorial-marquee {
+    animation: editorial-marquee 38s linear infinite;
+  }
+
+  .animate-editorial-marquee:hover {
+    animation-play-state: paused;
   }
 }
 
@@ -167,7 +186,8 @@
     animation: none !important;
   }
 
-  .animate-toast-in {
+  .animate-toast-in,
+  .animate-editorial-marquee {
     animation: none !important;
   }
 }

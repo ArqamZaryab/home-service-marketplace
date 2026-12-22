@@ -23,6 +23,7 @@ import type { ServiceCategory } from '../../../types/category.types';
 import type { PaginationMeta } from '../../../types/pagination.types';
 import type { ProviderSearchFilters, PublicProvider } from '../../../types/provider.types';
 import { ProviderCard } from '../components/ProviderCard';
+import { ProviderDetailDrawer } from '../components/ProviderDetailDrawer';
 import { ProviderFilters } from '../components/ProviderFilters';
 
 const EMPTY_PAGINATION: PaginationMeta = {
@@ -70,6 +71,7 @@ export function ProviderSearchPage() {
   const [pagination, setPagination] = useState<PaginationMeta>(EMPTY_PAGINATION);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [drawerProvider, setDrawerProvider] = useState<PublicProvider | null>(null);
 
   const clearPendingDebounce = useCallback(() => {
     if (debounceTimerRef.current !== null) {
@@ -292,16 +294,17 @@ export function ProviderSearchPage() {
   return (
     <PageContainer className="py-8 sm:py-10">
       <EditorialPage className="space-y-7">
-        <div className="space-y-2 border-b border-[#434343]/50 pb-6">
-          <span className="inline-flex items-center rounded-full border border-[#434343]/70 bg-[#141414] px-3 py-1 font-mono text-[11px] uppercase tracking-[-0.04em] text-[#D8D8D8]">
+        <div className="space-y-2 border-b border-white/10 pb-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EE26]/35 bg-[#181B1A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.04em] text-[#E8EE26]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E8EE26]" aria-hidden="true" />
             Provider Directory
           </span>
           <MaskText
             as="h1"
             lines={['Find Local Specialists']}
-            className="pt-1 font-editorial-display text-[clamp(2rem,5vw,3.75rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#FFFFFF]"
+            className="pt-1 font-editorial-display text-[clamp(2rem,5vw,3.75rem)] font-medium leading-[0.95] tracking-[-0.06em] text-[#F4EFE6]"
           />
-          <p className="text-sm text-[#D8D8D8] sm:text-base">
+          <p className="text-sm text-[#D6D2CA] sm:text-base">
             Filter verified professionals by trade, neighborhood, or service.
           </p>
         </div>
@@ -337,7 +340,7 @@ export function ProviderSearchPage() {
                   type="button"
                   onClick={() => removeSingleFilter(chip.key)}
                   aria-label={chip.ariaLabel}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#FFFFFF] px-3.5 py-1 font-mono text-xs font-medium text-[#000000] transition-colors hover:bg-[#E5E5E5] sm:min-h-[32px]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#E8EE26] px-3.5 py-1 font-mono text-xs font-bold text-[#121413] transition-colors hover:bg-[#DCE31E] sm:min-h-[32px]"
                 >
                   <span>{chip.label}</span>
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -402,13 +405,17 @@ export function ProviderSearchPage() {
               animate="visible"
               className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
             >
-              {providers.map((provider) => (
+              {providers.map((provider, index) => (
                 <motion.div
                   key={provider.id}
                   variants={prefersReducedMotion ? undefined : editorialItemVariants}
                   className="h-full"
                 >
-                  <ProviderCard provider={provider} />
+                  <ProviderCard
+                    provider={provider}
+                    priority={index < 3}
+                    onQuickView={(selected) => setDrawerProvider(selected)}
+                  />
                 </motion.div>
               ))}
             </motion.div>
@@ -420,6 +427,11 @@ export function ProviderSearchPage() {
           </div>
         )}
       </EditorialPage>
+
+      <ProviderDetailDrawer
+        provider={drawerProvider}
+        onClose={() => setDrawerProvider(null)}
+      />
     </PageContainer>
   );
 }
